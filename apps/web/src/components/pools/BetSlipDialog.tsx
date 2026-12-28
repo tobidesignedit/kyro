@@ -1,0 +1,429 @@
+"use client";
+
+import React, { useEffect, useMemo, useState } from "react";
+import {
+  MIN_BET_USDC,
+  MIN_TOKEN_POOL_BET_KYRO,
+  calculateEffectiveFeeBps,
+  estimatePayoutPerUnit,
+  formatUsdc,
+  type PoolDTO,
+} from "@kyro/shared";
+import { clsx } from "clsx";
+import { Sparkles, TrendingDown, TrendingUp } from "lucide-react";
+import { Dialog } from "@/components/ui/Dialog";
+import { useKyroAuth } from "@/lib/web3/auth-context";
+import {
+  executePlaceBet,
+  formatShortError,
+  triggerIndexerSync,
+  type FundingAsset,
+} from "@/lib/web3/contracts";
+
+const ETH_USD_PREVIEW_RATE = 3_000;
+
+export interface BetSlipDialogProps {
+  pool: PoolDTO | null;
+  initialSide: "beat" | "miss";
+  open: boolean;
+  onClose: () => void;
+  onSuccess?: () => void;
+}
+
+export function BetSlipDialog({
+  pool,
+  initialSide,
+  open,
+  onClose,
+  onSuccess,
+}: BetSlipDialogProps) {
+  const {
+    address,
+    isConnected,
+    chainId,
+    mode,
+    tierProfile,
+    userDashboard,
+    demoBalancesOverride,
+    updateDemoBalances,
+    getWalletClient,
+    openAuthModal,
+    notify,
+    refreshUser,
+    contractsReady,
+  } = useKyroAuth();
+
+  const [side, setSide] = useState<"beat" | "miss">(initialSide);
+  const [asset, setAsset] = useState<FundingAsset>(
+    pool?.poolType === "token" ? "KYRO" : "USDC"
+  );
+  const [amountRaw, setAmountRaw] = useState("100");
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    setSide(initialSide);
+  }, [initialSide, open]);
+
+  useEffect(() => {
+    if (!pool) return;
+    if (pool.poolType === "token") {
+      setAsset("KYRO");
+      setAmountRaw("500");
+    } else {
+      setAsset("USDC");
+      setAmountRaw("100");
+    }
+  }, [pool?.address, pool?.poolType]);
+
+  const balances = demoBalancesOverride ?? userDashboard?.balances ?? {
+    eth: 1,
+    usdc: 5000,
+    usdt: 2500,
+    kyro: 25000,
+  };
+
+  const amountNum = Number.parseFloat(amountRaw);
+  const validNum = Number.isFinite(amountNum) && amountNum > 0 ? amountNum : 0;
+
+  const effectiveUnitAmount = useMemo(() => {
+    if (!pool) return 0;
+    if (pool.poolType === "token") return validNum;
+    if (asset === "ETH") return validNum * ETH_USD_PREVIEW_RATE;
+    return validNum; // USDC / USDT 1:1 preview peg
+  }, [asset, pool, validNum]);
+
+  const tierDiscountBps = tierProfile?.feeDiscountBps ?? 0;
+  const maxBetUsdc = tierProfile?.maxBetUsdc ?? 500;
+  const effectiveFeeBps = pool
+    ? calculateEffectiveFeeBps(pool.protocolFeeBps, tierDiscountBps)
+    : 250;
+
+  const payoutPerUnit = useMemo(() => {
+    if (!pool) return 1;
+    const isBeat = side === "beat";
+    const beatTotal = pool.beatTotal + (isBeat ? effectiveUnitAmount : 0);
+    const missTotal = pool.missTotal + (!isBeat ? effectiveUnitAmount : 0);
+    return estimatePayoutPerUnit(
+      isBeat,
+      beatTotal,
+      missTotal,
+      pool.protocolFeeBps,
+      tierDiscountBps,
+      pool.poolType === "token" ? pool.boostedPrizePool : 0
+    );
+  }, [pool, side, effectiveUnitAmount, tierDiscountBps]);
+
+  const estimatedPayout = effectiveUnitAmount * payoutPerUnit;
+  const estimatedNetProfit = Math.max(0, estimatedPayout - effectiveUnitAmount);
+  const convictionBps = tierProfile?.convictionMultiplierBps ?? 0;
+  const bonusBackBps = tierProfile?.bonusBackBps ?? 500;
+
+  if (!pool) return null;
+
+  const isTokenPool = pool.poolType === "token";
+  const minBet = isTokenPool ? pool.minBet || MIN_TOKEN_POOL_BET_KYRO : pool.minBet || MIN_BET_USDC;
+  const assetOptions: FundingAsset[] = isTokenPool ? ["KYRO"] : ["USDC", "USDT", "ETH"];
+  const assetBalance =
+    asset === "USDC"
+      ? balances.usdc
+      : asset === "USDT"
+        ? balances.usdt
+        : asset === "ETH"
+          ? balances.eth
+          : balances.kyro;
+
+  const quickChips = isTokenPool
+    ? [
+        { label: "250", val: "250" },
+        { label: "500", val: "500" },
+        { label: "1,000", val: "1000" },
+        { label: "MAX", val: String(Math.min(Math.floor(assetBalance), 10000)) },
+      ]
+    : asset === "ETH"
+      ? [
+          { label: "0.02", val: "0.02" },
+          { label: "0.05", val: "0.05" },
+          { label: "0.1", val: "0.1" },
+          {
+            label: "MAX",
+            val: String(
+              +(Math.min(assetBalance, maxBetUsdc / ETH_USD_PREVIEW_RATE)).toFixed(4)
+            ),
+          },
+        ]
+      : [
+          { label: "$25", val: "25" },
+          { label: "$100", val: "100" },
+          { label: "$250", val: "250" },
+          { label: "MAX", val: String(Math.min(Math.floor(assetBalance), maxBetUsdc)) },
+        ];
+
+  const exceedsMaxBet = !isTokenPool && effectiveUnitAmount > maxBetUsdc;
+  const belowMinBet = effectiveUnitAmount > 0 && effectiveUnitAmount < minBet;
+  const insufficientBalance = isConnected && validNum > assetBalance;
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!isConnected || !address) {
+      onClose();
+      openAuthModal();
+      return;
+    }
+    if (validNum <= 0 || belowMinBet || exceedsMaxBet || insufficientBalance) {
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const walletClient = mode === "live" && contractsReady ? await getWalletClient() : null;
+      if (walletClient && mode === "live" && contractsReady) {
+        const hash = await executePlaceBet({
+          walletClient,
+          chainId,
+          owner: address,
+          pool,
+          isBeat: side === "beat",
+          fundingAsset: asset,
+          amountInput: validNum,
+        });
+        await triggerIndexerSync();
+        await refreshUser();
+        notify(
+          `Placed ${side.toUpperCase()} position on ${pool.ticker} (${hash.slice(0, 10)}...).`,
+          "success"
+        );
+      } else {
+        // Clean preview mode simulation
+        const delta: Partial<{ eth: number; usdc: number; usdt: number; kyro: number }> = {};
+        if (asset === "USDC") delta.usdc = -validNum;
+        if (asset === "USDT") delta.usdt = -validNum;
+        if (asset === "ETH") delta.eth = -validNum;
+        if (asset === "KYRO") delta.kyro = -validNum;
+        updateDemoBalances(delta);
+        notify(
+          `Preview bet recorded: ${side.toUpperCase()} ${pool.ticker} with ${validNum} ${asset}.`,
+          "success"
+        );
+      }
+      onSuccess?.();
+      onClose();
+    } catch (err) {
+      notify(formatShortError(err), "error");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <Dialog
+      open={open}
+      onClose={onClose}
+      id="kyro-betslip-dialog"
+      title={`${pool.ticker} · ${pool.quarterLabel}`}
+      description={`${pool.company} · Consensus EPS ${pool.consensusEps}`}
+      maxWidthClass="w-[min(480px,calc(100vw-24px))]"
+    >
+      <form onSubmit={handleSubmit} className="space-y-4">
+        {/* Outcome toggle */}
+        <div className="grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            onClick={() => setSide("beat")}
+            aria-pressed={side === "beat"}
+            className={clsx(
+              "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[10px] border text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-[#00C805]",
+              side === "beat"
+                ? "border-transparent bg-[#00C805] text-[#041405]"
+                : "border-[rgba(255,255,255,0.08)] bg-[#151B22] text-[#94A3B8] hover:border-[rgba(0,200,5,0.32)] hover:text-[#00C805]"
+            )}
+          >
+            <TrendingUp className="h-4 w-4" aria-hidden="true" />
+            BEAT
+          </button>
+          <button
+            type="button"
+            onClick={() => setSide("miss")}
+            aria-pressed={side === "miss"}
+            className={clsx(
+              "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[10px] border text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-[#FF3C7E]",
+              side === "miss"
+                ? "border-transparent bg-[#FF3C7E] text-[#09040A]"
+                : "border-[rgba(255,255,255,0.08)] bg-[#151B22] text-[#94A3B8] hover:border-[rgba(255,60,126,0.32)] hover:text-[#FF3C7E]"
+            )}
+          >
+            <TrendingDown className="h-4 w-4" aria-hidden="true" />
+            MISS
+          </button>
+        </div>
+
+        {/* Funding currency selector */}
+        <div>
+          <div className="mb-1.5 flex items-center justify-between text-xs">
+            <span className="font-semibold uppercase tracking-[0.04em] text-[#94A3B8]">
+              Pay with
+            </span>
+            <span className="font-mono tabular-nums text-[#7A899E]">
+              Balance: {asset === "ETH" ? assetBalance.toFixed(4) : assetBalance.toLocaleString()} {asset}
+            </span>
+          </div>
+          <div className={clsx("grid gap-2", assetOptions.length === 1 ? "grid-cols-1" : "grid-cols-3")}>
+            {assetOptions.map((item) => (
+              <button
+                key={item}
+                type="button"
+                onClick={() => {
+                  setAsset(item);
+                  if (item === "ETH") setAmountRaw("0.05");
+                  else if (item === "KYRO") setAmountRaw("500");
+                  else setAmountRaw("100");
+                }}
+                className={clsx(
+                  "min-h-[44px] rounded-[10px] border text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-[#00C805]",
+                  asset === item
+                    ? "border-[rgba(0,200,5,0.45)] bg-[rgba(0,200,5,0.12)] text-[#00C805]"
+                    : "border-[rgba(255,255,255,0.08)] bg-[#151B22] text-[#94A3B8] hover:text-[#F3F6F9]"
+                )}
+              >
+                {item}
+                {item === "USDT" || item === "ETH" ? " (auto-swap)" : ""}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Amount input & quick chips */}
+        <div>
+          <label
+            htmlFor="betslip-amount"
+            className="mb-1.5 flex items-center justify-between text-xs"
+          >
+            <span className="font-semibold uppercase tracking-[0.04em] text-[#94A3B8]">
+              Amount ({asset})
+            </span>
+            {!isTokenPool ? (
+              <span className="font-mono tabular-nums text-[#7A899E]">
+                Tier max: {formatUsdc(maxBetUsdc, { decimals: 0 })}
+              </span>
+            ) : (
+              <span className="font-mono tabular-nums text-[#7A899E]">
+                Min: {minBet} KYRO
+              </span>
+            )}
+          </label>
+          <input
+            id="betslip-amount"
+            type="number"
+            min="0"
+            step="any"
+            required
+            value={amountRaw}
+            onChange={(e) => setAmountRaw(e.target.value)}
+            className="min-h-[44px] w-full rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#151B22] px-3.5 font-mono text-base font-medium tabular-nums text-[#F3F6F9] focus:border-[#00C805] focus:outline-none"
+          />
+          <div className="mt-2 grid grid-cols-4 gap-2">
+            {quickChips.map((chip) => (
+              <button
+                key={chip.label}
+                type="button"
+                onClick={() => setAmountRaw(chip.val)}
+                className="min-h-[36px] rounded-[8px] border border-[rgba(255,255,255,0.08)] bg-[#151B22] font-mono text-xs font-medium text-[#94A3B8] transition-colors hover:border-[rgba(255,255,255,0.14)] hover:bg-[#1B222C] hover:text-[#F3F6F9]"
+              >
+                {chip.label}
+              </button>
+            ))}
+          </div>
+          {belowMinBet ? (
+            <p className="mt-2 text-xs text-[#FF3C7E]">
+              Minimum bet is {minBet} {pool.settlementSymbol}.
+            </p>
+          ) : null}
+          {exceedsMaxBet ? (
+            <p className="mt-2 text-xs text-[#FF3C7E]">
+              Exceeds your tier limit ({formatUsdc(maxBetUsdc, { decimals: 0 })} per pool).
+            </p>
+          ) : null}
+          {insufficientBalance ? (
+            <p className="mt-2 text-xs text-[#FF3C7E]">
+              Insufficient {asset} balance. Use Wallet faucet to top up.
+            </p>
+          ) : null}
+        </div>
+
+        {/* Payout breakdown */}
+        <div className="space-y-2.5 rounded-[12px] border border-[rgba(255,255,255,0.08)] bg-[#151B22] p-3.5 text-sm">
+          <p className="text-[13px] font-medium text-[#F3F6F9]">
+            If you win, you get about{" "}
+            <span
+              className={clsx(
+                "font-mono font-semibold tabular-nums",
+                side === "beat" ? "text-[#00C805]" : "text-[#FF3C7E]"
+              )}
+            >
+              {payoutPerUnit.toFixed(2)}
+            </span>{" "}
+            per 1 {pool.settlementSymbol}
+          </p>
+          <div className="space-y-1.5 border-t border-[rgba(255,255,255,0.08)] pt-2.5 text-xs">
+            <div className="flex justify-between">
+              <span className="text-[#94A3B8]">Estimated payout</span>
+              <span className="font-mono tabular-nums text-[#F3F6F9]">
+                {estimatedPayout.toFixed(2)} {pool.settlementSymbol}
+              </span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-[#94A3B8]">Estimated net profit</span>
+              <span className="font-mono tabular-nums text-[#00C805]">
+                +{estimatedNetProfit.toFixed(2)} {pool.settlementSymbol}
+              </span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-[#94A3B8]">
+                Protocol fee {tierDiscountBps > 0 ? `(${tierProfile?.tierName} discount)` : ""}
+              </span>
+              <span className="font-mono tabular-nums text-[#F3F6F9]">
+                {(effectiveFeeBps / 100).toFixed(2)}%
+              </span>
+            </div>
+            {!isTokenPool ? (
+              <div className="flex items-center justify-between text-[#00C805]">
+                <span className="inline-flex items-center gap-1">
+                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  $KYRO bonus back on profit
+                </span>
+                <span className="font-mono font-medium tabular-nums">
+                  {((bonusBackBps + convictionBps) / 100).toFixed(1)}%
+                  {convictionBps > 0 ? " (incl. lock)" : ""}
+                </span>
+              </div>
+            ) : null}
+          </div>
+        </div>
+
+        {mode === "preview" ? (
+          <p className="text-[12px] text-[#7A899E]">
+            Preview mode: simulates bet confirmation locally without gas.
+          </p>
+        ) : null}
+
+        <button
+          type="submit"
+          disabled={
+            submitting ||
+            (isConnected &&
+              (validNum <= 0 || belowMinBet || exceedsMaxBet || insufficientBalance))
+          }
+          className={clsx(
+            "w-full",
+            side === "beat" ? "kyro-btn-primary" : "kyro-btn-miss"
+          )}
+        >
+          {!isConnected
+            ? "Sign in to place bet"
+            : submitting
+              ? "Confirming..."
+              : `Confirm ${side.toUpperCase()} · ${validNum || 0} ${asset}`}
+        </button>
+      </form>
+    </Dialog>
+  );
+}

@@ -1,0 +1,17 @@
+{
+  "name": "kyro-monorepo",
+  "private": true,
+  "packageManager": "pnpm@10.0.0",
+  "scripts": {
+    "dev": "pnpm --filter @kyro/web dev",
+    "build": "pnpm --filter @kyro/web build",
+    "test": "pnpm --filter @kyro/shared test && pnpm contracts:test",
+    "contracts:build": "PATH=\"$HOME/.foundry/bin:$PATH\" forge build --root packages/contracts",
+    "contracts:test": "PATH=\"$HOME/.foundry/bin:$PATH\" forge test --root packages/contracts -vv",
+    "contracts:deploy:local": "PATH=\"$HOME/.foundry/bin:$PATH\" forge script script/DeployKyro.s.sol --root packages/contracts --rpc-url http://127.0.0.1:8545 --broadcast",
+    "contracts:seed:local": "PATH=\"$HOME/.foundry/bin:$PATH\" forge script script/SeedLocalPools.s.sol --root packages/contracts --rpc-url http://127.0.0.1:8545 --broadcast",
+    "contracts:export-abis": "node packages/contracts/script/ExportAbis.mjs",
+    "web:dev": "pnpm --filter @kyro/web dev",
+    "web:build": "pnpm --filter @kyro/web build"
+  }
+}
