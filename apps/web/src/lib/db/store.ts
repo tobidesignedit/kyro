@@ -150,6 +150,7 @@ interface DbBackend {
   insertActivity(row: ActivityLogRow): Promise<void>;
   getCursor(key: string): Promise<SyncCursorRow | null>;
   setCursor(key: string, lastBlock: number): Promise<void>;
+  ping(): Promise<boolean>;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -252,6 +253,7 @@ function createMemoryBackend(): DbBackend {
     async setCursor(key, lastBlock) {
       cursors.set(key, { key, lastBlock, updatedAt: Math.floor(Date.now() / 1000) });
     },
+    async ping() { return true; },
   };
 }
 
@@ -447,6 +449,14 @@ async function createSqliteBackend(url: string): Promise<DbBackend> {
           target: sqliteSyncCursors.key,
           set: row,
         });
+    },
+    async ping() {
+      try {
+        await client.execute("SELECT 1");
+        return true;
+      } catch {
+        return false;
+      }
     },
   };
 }
@@ -653,6 +663,14 @@ async function createPostgresBackend(url: string): Promise<DbBackend> {
           set: row,
         });
     },
+    async ping() {
+      try {
+        await sql`SELECT 1`;
+        return true;
+      } catch {
+        return false;
+      }
+    },
   };
 }
 
@@ -858,6 +876,19 @@ export class KyroStore {
 
   getStorageMode(): StorageMode {
     return this.backend.mode;
+  }
+
+  async checkDatabaseHealth(): Promise<DatabaseStatus> {
+    const databaseUrl = process.env.DATABASE_URL?.trim();
+    const isPostgresConfigured = Boolean(
+      databaseUrl &&
+        (databaseUrl.startsWith("postgres://") || databaseUrl.startsWith("postgresql://"))
+    );
+    if (!isPostgresConfigured) return "unconfigured";
+    if (this.backend.mode !== "postgres") return "fallback-memory";
+    const ok = await this.backend.ping();
+    globalForKyro.__kyroDatabaseStatus = ok ? "connected" : "fallback-memory";
+    return globalForKyro.__kyroDatabaseStatus;
   }
 
   async listPools(filters: PoolFilters = {}): Promise<PoolDTO[]> {
@@ -1335,7 +1366,7 @@ export function getDatabaseStatus(): DatabaseStatus {
   const isPostgres =
     databaseUrl &&
     (databaseUrl.startsWith("postgres://") || databaseUrl.startsWith("postgresql://"));
-  return isPostgres ? "unconfigured" : "unconfigured";
+  return isPostgres ? "fallback-memory" : "unconfigured";
 }
 
 async function initStore(): Promise<KyroStore> {

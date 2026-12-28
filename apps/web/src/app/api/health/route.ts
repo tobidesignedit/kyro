@@ -1,7 +1,7 @@
 import { DEFAULT_CHAIN_ID, getChainById } from "@kyro/shared";
 import { NextResponse } from "next/server";
 import { createPublicClient, http } from "viem";
-import { getDatabaseStatus, getKyroStore, isSeedDataEnabled } from "@/lib/db";
+import { ensureIndexerSynced, getKyroStore, isSeedDataEnabled } from "@/lib/db";
 import { resolveDeploymentAddresses } from "@/lib/web3/deployments";
 
 export const dynamic = "force-dynamic";
@@ -31,19 +31,26 @@ export async function GET() {
   }
 
   let storageMode: string = "unavailable";
+  let databaseStatus: string = "unconfigured";
   let poolCount = 0;
   try {
+    await ensureIndexerSynced();
     const store = await getKyroStore();
     storageMode = store.getStorageMode();
+    databaseStatus = await store.checkDatabaseHealth();
     const pools = await store.listPools();
     poolCount = pools.length;
   } catch {
     storageMode = "error";
+    databaseStatus = "fallback-memory";
   }
 
-  const earningsSource = process.env.FINNHUB_API_KEY
+  const earningsConfigured = Boolean(
+    process.env.FINNHUB_API_KEY?.trim() || process.env.FMP_API_KEY?.trim()
+  );
+  const earningsSource = process.env.FINNHUB_API_KEY?.trim()
     ? "finnhub"
-    : process.env.FMP_API_KEY
+    : process.env.FMP_API_KEY?.trim()
       ? "fmp"
       : isSeedDataEnabled()
         ? "curated"
@@ -63,12 +70,16 @@ export async function GET() {
       contractsDeployed,
       poolFactoryAddress: deployment?.poolFactory ?? null,
       storageMode,
-      databaseStatus: getDatabaseStatus(),
+      databaseStatus,
       poolCount,
       seedDataEnabled: isSeedDataEnabled(),
       earningsSource,
+      earningsConfigured,
       faucetEnabled: Boolean(!process.env.VERCEL && chainId === 31337),
       walletConnectConfigured: Boolean(process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID?.trim()),
+      cronSecretConfigured: Boolean(
+        process.env.CRON_SECRET?.trim() || process.env.SYNC_SECRET?.trim()
+      ),
       databaseConfigured: Boolean(
         process.env.DATABASE_URL?.trim()?.startsWith("postgres")
       ),

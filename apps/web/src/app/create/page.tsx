@@ -49,6 +49,7 @@ export default function CreateMarketPage() {
 
   const [calendar, setCalendar] = useState<EarningsCalendarItemDTO[]>([]);
   const [calendarSource, setCalendarSource] = useState<string>("unconfigured");
+  const [calendarStatus, setCalendarStatus] = useState<string>("unconfigured");
   const [loadingCalendar, setLoadingCalendar] = useState(true);
   const [useCustomTicker, setUseCustomTicker] = useState(false);
 
@@ -88,16 +89,20 @@ export default function CreateMarketPage() {
     let active = true;
     fetch("/api/earnings")
       .then((res) => res.json())
-      .then((data: { items?: EarningsCalendarItemDTO[]; source?: string }) => {
+      .then((data: { items?: EarningsCalendarItemDTO[]; source?: string; status?: string }) => {
         if (!active) return;
         const items = data.items ?? [];
         setCalendar(items);
-        setCalendarSource(data.source ?? "curated");
+        setCalendarSource(data.source ?? "unconfigured");
+        setCalendarStatus(data.status ?? data.source ?? "unconfigured");
         const firstOpen = items.find((i) => !i.poolAddress) ?? items[0];
         if (firstOpen) setSelectedTicker(firstOpen.ticker);
       })
       .catch(() => {
-        if (active) setCalendar([]);
+        if (active) {
+          setCalendar([]);
+          setCalendarStatus("error");
+        }
       })
       .finally(() => {
         if (active) setLoadingCalendar(false);
@@ -327,7 +332,11 @@ export default function CreateMarketPage() {
                   </div>
                 ) : calendar.length === 0 ? (
                   <p className="rounded-[10px] bg-[#151B22] p-4 text-sm text-[#A5B4C8]">
-                    No upcoming calendar items returned. Switch to Custom Ticker to configure manually.
+                    {calendarStatus === "rate-limited"
+                      ? "Earnings calendar feed is temporarily rate-limited. Retry shortly or switch to Custom Ticker."
+                      : calendarStatus === "error"
+                        ? "Earnings calendar feed returned an error. Switch to Custom Ticker to configure manually."
+                        : "Live earnings calendar is unconfigured (FINNHUB_API_KEY / FMP_API_KEY not set). Switch to Custom Ticker to configure manually."}
                   </p>
                 ) : (
                   <div className="grid gap-2.5 sm:grid-cols-2">

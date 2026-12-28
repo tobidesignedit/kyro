@@ -774,6 +774,19 @@ export default function PoolDetailPage() {
               </button>
             </form>
 
+            {pool.state === "Settled" || pool.state === "Cancelled" ? (
+              <div className="mt-4 border-t border-[rgba(255,255,255,0.08)] pt-4">
+                <p className="text-xs text-[#A5B4C8]">
+                  {pool.state === "Cancelled"
+                    ? "This pool was cancelled. Claim a full 0%-fee refund for any stake."
+                    : `Pool settled as ${pool.finalOutcome.toUpperCase()}. Claim winning payouts and check $KYRO bonus rewards.`}
+                </p>
+                <Link href="/closed" className="kyro-btn-primary mt-2.5 w-full">
+                  {pool.state === "Cancelled" ? "Claim Refund on /closed" : "Claim Payout on /closed"}
+                </Link>
+              </div>
+            ) : null}
+
             {/* Stale pool refund safeguard */}
             {canCancelStale ? (
               <div className="mt-4 border-t border-[rgba(255,255,255,0.08)] pt-4">

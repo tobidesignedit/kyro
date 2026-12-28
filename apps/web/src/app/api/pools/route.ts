@@ -1,7 +1,7 @@
 import { POOL_STATES, type TierId } from "@kyro/shared";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { getKyroStore } from "@/lib/db";
+import { ensureIndexerSynced, getKyroStore } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
@@ -35,6 +35,7 @@ export async function GET(req: NextRequest) {
       );
     }
 
+    await ensureIndexerSynced();
     const store = await getKyroStore();
     const q = parsed.data;
     const pools = await store.listPools({

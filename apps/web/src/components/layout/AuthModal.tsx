@@ -72,13 +72,25 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
             <span>
               {busy === "walletconnect"
                 ? "Opening WalletConnect..."
-                : "WalletConnect"}
+                : "WalletConnect (QR / Mobile)"}
             </span>
             <span className="text-xs font-semibold text-[#A5B4C8]">
-              QR / Mobile
+              Rabby / MetaMask Mobile
             </span>
           </button>
-        ) : null}
+        ) : (
+          <button
+            type="button"
+            disabled
+            aria-disabled="true"
+            className="kyro-btn-secondary w-full cursor-not-allowed justify-between opacity-60"
+          >
+            <span>WalletConnect (QR / Mobile)</span>
+            <span className="text-xs font-medium text-[#8A9AB0]">
+              Unconfigured
+            </span>
+          </button>
+        )}
 
         {!contractsReady ? (
           <p className="rounded-[10px] border border-[rgba(240,178,74,0.34)] bg-[rgba(240,178,74,0.08)] p-3 text-xs leading-relaxed text-[#F4C46B]">

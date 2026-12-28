@@ -8,6 +8,8 @@ import {
   MIN_TOKEN_POOL_SIDE_TOTAL_KYRO,
   PROTOCOL_FEE_BPS,
   getChainById,
+  poolFactoryAbi,
+  resolutionModuleAbi,
   type SyncResultDTO,
 } from "@kyro/shared";
 import {
@@ -42,6 +44,8 @@ interface GeneratedExports {
   chainAddresses: Record<string, Address>;
   abis: Abi[];
   poolAbi: Abi | null;
+  factoryAddress: Address | null;
+  resolutionAddress: Address | null;
 }
 
 async function loadGeneratedContracts(chainId: number): Promise<GeneratedExports> {
@@ -86,7 +90,13 @@ async function loadGeneratedContracts(chainId: number): Promise<GeneratedExports
     ? (sharedMod.earningsPoolAbi as Abi)
     : null;
 
-  return { chainAddresses, abis, poolAbi };
+  return {
+    chainAddresses,
+    abis,
+    poolAbi,
+    factoryAddress: chainAddresses.poolFactory ?? null,
+    resolutionAddress: chainAddresses.resolutionModule ?? null,
+  };
 }
 
 function toNum(value: unknown, decimals: number): number {
@@ -270,6 +280,32 @@ export async function syncIndexer(): Promise<SyncResultDTO> {
   }
 
   const newlyDiscoveredPools = new Set<Address>();
+
+  // Always enumerate canonical pools directly from PoolFactory.getAllPools()
+  // so cold starts and fresh empty Postgres databases recover every live pool
+  // even if deployed more than 5,000 blocks ago.
+  if (generated.factoryAddress) {
+    try {
+      const onChainPools = (await client.readContract({
+        address: generated.factoryAddress,
+        abi: poolFactoryAbi,
+        functionName: "getAllPools",
+      })) as Address[];
+      for (const rawPoolAddr of onChainPools) {
+        if (!/^0x[0-9a-fA-F]{40}$/.test(rawPoolAddr)) continue;
+        const poolAddr = rawPoolAddr.toLowerCase() as Address;
+        const wasKnown = poolsToHydrate.has(poolAddr);
+        addressSet.add(poolAddr);
+        poolsToHydrate.add(poolAddr);
+        if (!wasKnown) {
+          newlyDiscoveredPools.add(poolAddr);
+        }
+      }
+    } catch {
+      // Non-fatal: continue with log scan + already-known pools
+    }
+  }
+
   const seenLogs = new Set<string>();
 
   for (let pass = 0; pass < 2; pass++) {
@@ -648,6 +684,60 @@ export async function syncIndexer(): Promise<SyncResultDTO> {
         const waitSec = pubOpen - nowSec;
         const earlyAccessLabel =
           waitSec > 3600 ? "Apex 24h" : waitSec > 0 ? "Operator 1h" : null;
+        const beatTotal = toNum(summary.beatTotal, decimals);
+        const missTotal = toNum(summary.missTotal, decimals);
+
+        // Hydrate live resolution info so cold starts preserve proposal/dispute state
+        let proposedOutcome = existing?.proposedOutcome ?? "None";
+        let disputeDeadline = existing?.disputeDeadline ?? null;
+        let disputed = existing?.disputed ?? false;
+        let disputeChallenger = existing?.disputeChallenger ?? null;
+        let disputeReason = existing?.disputeReason ?? null;
+        let evidenceUri = existing?.evidenceUri ?? null;
+        const poolState = stateNames[Number(summary.state)] ?? existing?.state ?? "Open";
+
+        if (generated.resolutionAddress) {
+          try {
+            const info = (await client.readContract({
+              address: generated.resolutionAddress,
+              abi: resolutionModuleAbi,
+              functionName: "getResolutionInfo",
+              args: [poolAddr],
+            })) as {
+              registered: boolean;
+              proposedBeat: boolean;
+              disputeDeadline: bigint;
+              evidenceUri: string;
+              disputed: boolean;
+              challenger: Address;
+              lockedBond: bigint;
+              disputeReason: string;
+              resolved: boolean;
+            };
+            if (info.registered && Number(info.disputeDeadline) > 0) {
+              proposedOutcome = info.proposedBeat ? "Beat" : "Miss";
+              disputeDeadline = Number(info.disputeDeadline);
+              disputed = Boolean(info.disputed);
+              evidenceUri = info.evidenceUri || evidenceUri;
+              disputeChallenger =
+                info.challenger && info.challenger !== "0x0000000000000000000000000000000000000000"
+                  ? info.challenger.toLowerCase()
+                  : null;
+              disputeReason = info.disputeReason || null;
+            }
+          } catch {
+            // Keep existing cached resolution metadata on transient RPC errors
+          }
+        }
+
+        const poolBets = await store.getBetsByPool(poolAddr, 100);
+        const distinctBettors = new Set(poolBets.map((b) => b.bettor.toLowerCase())).size;
+        const bettorCount = Math.max(
+          existing?.bettorCount ?? 0,
+          distinctBettors,
+          beatTotal + missTotal > 0 ? 1 : 0
+        );
+
         await store.upsertPool({
           address: poolAddr,
           ticker: summary.ticker || existing?.ticker || "UNKNOWN",
@@ -664,21 +754,21 @@ export async function syncIndexer(): Promise<SyncResultDTO> {
           dataSource: summary.dataSource || existing?.dataSource || "SEC 8-K",
           consensusEps: summary.consensusEps || existing?.consensusEps || "—",
           actualEps: existing?.actualEps ?? null,
-          beatTotal: toNum(summary.beatTotal, decimals),
-          missTotal: toNum(summary.missTotal, decimals),
+          beatTotal,
+          missTotal,
           boostedPrizePool: toNum(summary.boostedPrizePool, 18),
           protocolFeeBps: Number(summary.protocolFeeBps ?? PROTOCOL_FEE_BPS),
-          state: stateNames[Number(summary.state)] ?? existing?.state ?? "Open",
-          proposedOutcome: existing?.proposedOutcome ?? "None",
+          state: poolState,
+          proposedOutcome,
           finalOutcome: outcomeNames[Number(summary.outcome)] ?? existing?.finalOutcome ?? "None",
-          disputeDeadline: existing?.disputeDeadline ?? null,
-          disputed: existing?.disputed ?? false,
-          disputeChallenger: existing?.disputeChallenger ?? null,
-          disputeReason: existing?.disputeReason ?? null,
-          evidenceUri: existing?.evidenceUri ?? null,
+          disputeDeadline,
+          disputed,
+          disputeChallenger,
+          disputeReason,
+          evidenceUri,
           creator: summary.creator.toLowerCase(),
           isCommunityCreated: Boolean(summary.isCommunityCreated),
-          bettorCount: existing?.bettorCount ?? 0,
+          bettorCount,
           minBet: summary.isTokenPool ? MIN_TOKEN_POOL_BET_KYRO : MIN_BET_USDC,
           minSideTotal: summary.isTokenPool ? MIN_TOKEN_POOL_SIDE_TOTAL_KYRO : MIN_SIDE_TOTAL_USDC,
           createdAt: existing?.createdAt ?? nowSec,
@@ -702,4 +792,56 @@ export async function syncIndexer(): Promise<SyncResultDTO> {
     storageMode,
     message: `Synced blocks ${startBlock.toString()}..${latestBlock.toString()} (${eventsProcessed} events).`,
   };
+}
+
+const AUTO_SYNC_TTL_MS = 30_000;
+const AUTO_SYNC_TIMEOUT_MS = 6_000;
+
+const globalForSync = globalThis as typeof globalThis & {
+  __kyroSyncInFlight?: Promise<void> | null;
+  __kyroLastAutoSyncAt?: number;
+};
+
+/**
+ * Ensures the store has synced live on-chain state recently (single-flight deduped).
+ * Runs automatically on cold starts, empty memory stores, or after the 30s TTL.
+ * Never throws on read routes so APIs remain available during transient RPC timeouts.
+ */
+export async function ensureIndexerSynced(options?: { force?: boolean }): Promise<void> {
+  const now = Date.now();
+  const lastAt = globalForSync.__kyroLastAutoSyncAt ?? 0;
+
+  if (!options?.force) {
+    const store = await getKyroStore();
+    const isFresh = lastAt > 0 && now - lastAt < AUTO_SYNC_TTL_MS;
+    if (isFresh) {
+      if (store.getStorageMode() !== "memory") return;
+      const existing = await store.listPools();
+      if (existing.length > 0) return;
+    }
+  }
+
+  if (globalForSync.__kyroSyncInFlight) {
+    await globalForSync.__kyroSyncInFlight;
+    return;
+  }
+
+  const run = (async () => {
+    try {
+      await Promise.race([
+        syncIndexer(),
+        new Promise<void>((resolve) => {
+          setTimeout(resolve, AUTO_SYNC_TIMEOUT_MS);
+        }),
+      ]);
+      globalForSync.__kyroLastAutoSyncAt = Date.now();
+    } catch {
+      // Never block or crash read endpoints on transient sync failures
+    } finally {
+      globalForSync.__kyroSyncInFlight = null;
+    }
+  })();
+
+  globalForSync.__kyroSyncInFlight = run;
+  await run;
 }

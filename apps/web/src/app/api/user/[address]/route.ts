@@ -6,7 +6,13 @@ import {
 import { NextRequest, NextResponse } from "next/server";
 import { createPublicClient, formatUnits, http, parseAbi, type Address } from "viem";
 import { z } from "zod";
-import { DEMO_BALANCES, DEMO_USER_ADDRESS, getKyroStore, isSeedDataEnabled } from "@/lib/db";
+import {
+  DEMO_BALANCES,
+  DEMO_USER_ADDRESS,
+  ensureIndexerSynced,
+  getKyroStore,
+  isSeedDataEnabled,
+} from "@/lib/db";
 import { resolveDeploymentAddresses } from "@/lib/web3/deployments";
 
 export const dynamic = "force-dynamic";
@@ -99,6 +105,7 @@ export async function GET(
     }
 
     const address = parsed.data.address.toLowerCase();
+    await ensureIndexerSynced();
     const store = await getKyroStore();
     const nowSec = Math.floor(Date.now() / 1000);
     const thirtyDaysAgo = nowSec - 30 * 86_400;

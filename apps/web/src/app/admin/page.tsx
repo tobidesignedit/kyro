@@ -34,9 +34,31 @@ import {
   type TierId,
 } from "@kyro/shared";
 import { useKyroAuth } from "@/lib/web3/auth-context";
+import { triggerIndexerSync } from "@/lib/web3/contracts";
 import { TierBadgeIcon } from "@/components/brand/TierBadgeIcon";
 
 type AdminTab = "pools" | "resolver" | "grants" | "pauser";
+
+interface TestnetPoolPreset {
+  ticker: string;
+  company: string;
+  sector: string;
+  poolType: "standard" | "token";
+  consensusEps: string;
+  daysAhead: number;
+  note: string;
+}
+
+const TESTNET_POOL_PRESETS: readonly TestnetPoolPreset[] = [
+  { ticker: "AAPL", company: "Apple Inc.", sector: "Consumer Tech", poolType: "standard", consensusEps: "TBD — confirm from EPS feed", daysAhead: 7, note: "Seed >=50 USDC/side" },
+  { ticker: "MSFT", company: "Microsoft Corporation", sector: "Cloud & AI", poolType: "standard", consensusEps: "TBD — confirm from EPS feed", daysAhead: 10, note: "Seed >=50 USDC/side" },
+  { ticker: "META", company: "Meta Platforms, Inc.", sector: "Social & AI", poolType: "standard", consensusEps: "TBD — confirm from EPS feed", daysAhead: 12, note: "Seed >=50 USDC/side" },
+  { ticker: "AMZN", company: "Amazon.com, Inc.", sector: "E-Commerce", poolType: "standard", consensusEps: "TBD — confirm from EPS feed", daysAhead: 14, note: "Seed >=50 USDC/side" },
+  { ticker: "TSLA", company: "Tesla, Inc.", sector: "Automotive & AI", poolType: "token", consensusEps: "TBD — confirm from EPS feed", daysAhead: 15, note: "$KYRO pool · boost optional" },
+  { ticker: "AMD", company: "Advanced Micro Devices, Inc.", sector: "Semiconductors", poolType: "token", consensusEps: "TBD — confirm from EPS feed", daysAhead: 16, note: "$KYRO pool · boost optional" },
+  { ticker: "HOOD", company: "Robinhood Markets, Inc.", sector: "Fintech", poolType: "standard", consensusEps: "TBD — confirm from EPS feed", daysAhead: 18, note: "Seed >=50 USDC/side" },
+  { ticker: "COIN", company: "Coinbase Global, Inc.", sector: "Crypto", poolType: "token", consensusEps: "TBD — confirm from EPS feed", daysAhead: 21, note: "$KYRO pool · boost optional" },
+];
 
 interface ActiveGrantItem {
   address: string;
@@ -103,17 +125,18 @@ export default function AdminPage() {
   });
 
   // Pool Ops form
-  const [opTicker, setOpTicker] = useState("NVDA");
-  const [opCompany, setOpCompany] = useState("NVIDIA Corp.");
+  const [opTicker, setOpTicker] = useState("AAPL");
+  const [opCompany, setOpCompany] = useState("Apple Inc.");
   const [opSector, setOpSector] = useState<string>(SECTORS[0]);
   const [opDate, setOpDate] = useState(() =>
     new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10)
   );
-  const [opEps, setOpEps] = useState("$0.89");
+  const [opTimeUtc, setOpTimeUtc] = useState("21:00");
+  const [opEps, setOpEps] = useState("TBD — confirm from EPS feed");
   const [opType, setOpType] = useState<"standard" | "token">("standard");
   const [seedPoolAddr, setSeedPoolAddr] = useState("");
-  const [seedBeatAmt, setSeedBeatAmt] = useState("500");
-  const [seedMissAmt, setSeedMissAmt] = useState("500");
+  const [seedBeatAmt, setSeedBeatAmt] = useState("50");
+  const [seedMissAmt, setSeedMissAmt] = useState("50");
   const [boostAmt, setBoostAmt] = useState("2500");
 
   // Tier Granter form
@@ -280,7 +303,8 @@ export default function AdminPage() {
     e.preventDefault();
     setBusyAction("create-pool");
     try {
-      const reportTime = Math.floor(new Date(`${opDate}T21:00:00Z`).getTime() / 1000);
+      const safeTime = /^\d{2}:\d{2}$/.test(opTimeUtc.trim()) ? opTimeUtc.trim() : "21:00";
+      const reportTime = Math.floor(new Date(`${opDate}T${safeTime}:00Z`).getTime() / 1000);
       const reqStruct = {
         ticker: opTicker.trim().toUpperCase(),
         company: opCompany.trim(),
@@ -300,7 +324,7 @@ export default function AdminPage() {
         opType === "token" ? "createTokenPool" : "createEarningsPool",
         [reqStruct]
       );
-      await fetch("/api/sync", { method: "POST" }).catch(() => {});
+      await triggerIndexerSync();
       await loadAdminData();
       notify(`Team pool ${reqStruct.ticker} deployed (0 bond).`, "success");
     } catch (err) {
@@ -331,6 +355,7 @@ export default function AdminPage() {
           parseUnits(seedMissAmt || "0", 6),
         ]);
       }
+      await triggerIndexerSync();
       await loadAdminData();
       const addBeat = Number(seedBeatAmt) || 0;
       const addMiss = Number(seedMissAmt) || 0;
@@ -364,6 +389,7 @@ export default function AdminPage() {
           Boolean(isBeat),
           evidenceUri.trim(),
         ]);
+        await triggerIndexerSync();
         await loadAdminData();
         notify(`Proposed ${isBeat ? "BEAT" : "MISS"} for ${pool.ticker}.`, "success");
       } else if (kind === "dispute") {
@@ -372,6 +398,7 @@ export default function AdminPage() {
           resolveBeat,
           upholdChallenger,
         ]);
+        await triggerIndexerSync();
         await loadAdminData();
         notify(
           `Dispute resolved (${resolveBeat ? "BEAT" : "MISS"}, challenger ${upholdChallenger ? "upheld" : "rejected"}).`,
@@ -384,6 +411,7 @@ export default function AdminPage() {
           slash ? "cancelAndSlashBond" : "cancelPool",
           [pool.address as `0x${string}`, cancelReason.trim()]
         );
+        await triggerIndexerSync();
         await loadAdminData();
         notify(
           slash
@@ -410,6 +438,7 @@ export default function AdminPage() {
       await runLiveTx(deployment.resolutionModule, resolutionModuleAbi, "finalizeOutcome", [
         pool.address as `0x${string}`,
       ]);
+      await triggerIndexerSync();
       await loadAdminData();
       notify(`Finalized ${pool.ticker} as ${pool.proposedOutcome.toUpperCase()}.`, "success");
     } catch (err) {
@@ -440,6 +469,7 @@ export default function AdminPage() {
         grantReason.trim(),
         BigInt(expiresAt),
       ]);
+      await triggerIndexerSync();
       await refreshUser();
       await loadAdminData();
       setGrantWallet("");
@@ -461,6 +491,7 @@ export default function AdminPage() {
       await runLiveTx(deployment.tierRegistry, tierRegistryAbi, "endTierGrant", [
         target as `0x${string}`,
       ]);
+      await triggerIndexerSync();
       await refreshUser();
       await loadAdminData();
       notify(`Ended Team tier grant for ${formatAddress(target)}.`, "success");
@@ -616,9 +647,61 @@ export default function AdminPage() {
           <div>
             <h2 className="text-base font-semibold text-[#F3F6F9]">Create Team Pool (No Bond)</h2>
             <p className="mt-0.5 text-xs text-[#8A9AB0]">
-              `ADMIN_ROLE` bypasses the 5,000 KYRO creation bond.
+              `ADMIN_ROLE` bypasses the 5,000 KYRO creation bond. Sign each transaction in MetaMask/Rabby.
             </p>
           </div>
+
+          <div className="space-y-2 rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#11161D] p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[#8A9AB0]">
+                Prepared testnet presets (1-click fill)
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  const report = new Date(Date.now() + 35 * 60_000);
+                  setOpTicker("REHEARSE");
+                  setOpCompany("Kyro Resolution Rehearsal Pool");
+                  setOpSector("Semiconductors");
+                  setOpDate(report.toISOString().slice(0, 10));
+                  setOpTimeUtc(report.toISOString().slice(11, 16));
+                  setOpEps("TBD — rehearsal only");
+                  setOpType("standard");
+                  notify("Loaded 5-minute short-lock rehearsal preset. Verify UTC time before signing.", "info");
+                }}
+                className="rounded-[6px] border border-[rgba(240,178,74,0.38)] bg-[rgba(240,178,74,0.10)] px-2.5 py-1 text-[11px] font-semibold text-[#F4C46B] hover:border-[#F4C46B]"
+              >
+                Short-Lock Rehearsal (Locks in 5m)
+              </button>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {TESTNET_POOL_PRESETS.map((preset) => (
+                <button
+                  key={`${preset.ticker}-${preset.poolType}`}
+                  type="button"
+                  onClick={() => {
+                    const report = new Date(Date.now() + preset.daysAhead * 86_400_000);
+                    setOpTicker(preset.ticker);
+                    setOpCompany(preset.company);
+                    setOpSector(preset.sector);
+                    setOpDate(report.toISOString().slice(0, 10));
+                    setOpTimeUtc("21:00");
+                    setOpEps(preset.consensusEps);
+                    setOpType(preset.poolType);
+                    notify(`Loaded ${preset.ticker} (${preset.poolType === "token" ? "$KYRO" : "USDC"}). Confirm report date & consensus EPS before signing.`, "info");
+                  }}
+                  title={preset.note}
+                  className="rounded-[6px] border border-[rgba(255,255,255,0.12)] bg-[#151B22] px-2.5 py-1 font-mono text-[11px] text-[#E2E8F0] hover:border-[#22B55B] hover:text-white"
+                >
+                  {preset.ticker} · {preset.poolType === "token" ? "$KYRO" : "USDC"}
+                </button>
+              ))}
+            </div>
+            <p className="text-[11px] text-[#8A9AB0]">
+              All consensus EPS values are placeholders marked <span className="text-[#F3F6F9]">TBD — confirm from EPS feed</span>. Verify date &amp; estimate from Finnhub/FMP or SEC filings before signing.
+            </p>
+          </div>
+
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label htmlFor="op-ticker" className="mb-1 block text-xs font-semibold text-[#8A9AB0]">
@@ -654,7 +737,7 @@ export default function AdminPage() {
               className="h-11 w-full rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#151B22] px-3 text-sm text-[#F3F6F9]"
             />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
               <label htmlFor="op-sector" className="mb-1 block text-xs font-semibold text-[#8A9AB0]">
                 Sector
@@ -672,13 +755,25 @@ export default function AdminPage() {
             </div>
             <div>
               <label htmlFor="op-date" className="mb-1 block text-xs font-semibold text-[#8A9AB0]">
-                Report Date
+                Report Date (UTC)
               </label>
               <input
                 id="op-date"
                 type="date"
                 value={opDate}
                 onChange={(e) => setOpDate(e.target.value)}
+                className="h-11 w-full rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#151B22] px-3 font-mono text-sm text-[#F3F6F9] tabular-nums"
+              />
+            </div>
+            <div>
+              <label htmlFor="op-time-utc" className="mb-1 block text-xs font-semibold text-[#8A9AB0]">
+                Report Time (UTC)
+              </label>
+              <input
+                id="op-time-utc"
+                type="time"
+                value={opTimeUtc}
+                onChange={(e) => setOpTimeUtc(e.target.value)}
                 className="h-11 w-full rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#151B22] px-3 font-mono text-sm text-[#F3F6F9] tabular-nums"
               />
             </div>
@@ -800,7 +895,12 @@ export default function AdminPage() {
           <div className="h-48 animate-pulse rounded-[14px] bg-[#0F1318]" />
         ) : (
           <div className="space-y-3">
-            {pools.map((pool) => (
+            {pools.map((pool) => {
+              const needsMinLiquidity =
+                pool.state === "Open" &&
+                pool.poolType === "standard" &&
+                (pool.beatTotal < 50 || pool.missTotal < 50);
+              return (
               <div
                 key={pool.address}
                 className="kyro-card flex flex-col gap-4 p-4 lg:flex-row lg:items-center lg:justify-between"
@@ -823,8 +923,13 @@ export default function AdminPage() {
                     )}
                   </div>
                   <p className="mt-1 font-mono text-xs text-[#A5B4C8] tabular-nums">
-                    Pool: {pool.settlementSymbol === "KYRO" ? formatKyro(pool.totalPool) : formatUsdc(pool.totalPool)} · Est EPS {pool.consensusEps} · Proposed: {pool.proposedOutcome} · Final: {pool.finalOutcome}
+                    Pool: {pool.settlementSymbol === "KYRO" ? formatKyro(pool.totalPool) : formatUsdc(pool.totalPool)} (B: {pool.beatTotal} / M: {pool.missTotal}) · Est EPS {pool.consensusEps} · Proposed: {pool.proposedOutcome} · Final: {pool.finalOutcome}
                   </p>
+                  {needsMinLiquidity && (
+                    <p className="mt-1 text-xs text-[#F4C46B]">
+                      Needs &gt;= $50 on BOTH Beat &amp; Miss before lockTime or lockPool() will auto-cancel for 0%-fee refunds — seed liquidity in Tab 1 first.
+                    </p>
+                  )}
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
@@ -833,24 +938,21 @@ export default function AdminPage() {
                       type="button"
                       disabled={busyAction === `lock-${pool.address}`}
                       onClick={async () => {
+                        if (!isLiveTxReady || !deployment) {
+                          notify("On-chain contracts are not deployed on this network yet.", "error");
+                          return;
+                        }
                         setBusyAction(`lock-${pool.address}`);
                         try {
-                          if (isLiveTxReady && deployment) {
-                            await runLiveTx(
-                              pool.address as `0x${string}`,
-                              pool.poolType === "token" ? tokenPoolAbi : earningsPoolAbi,
-                              "lockPool",
-                              []
-                            );
-                            await loadAdminData();
-                          } else {
-                            setPools((prev) =>
-                              prev.map((p) =>
-                                p.address === pool.address ? { ...p, state: "Locked" } : p
-                              )
-                            );
-                          }
-                          notify(`Locked ${pool.ticker} for earnings report.`, "info");
+                          await runLiveTx(
+                            pool.address as `0x${string}`,
+                            pool.poolType === "token" ? tokenPoolAbi : earningsPoolAbi,
+                            "lockPool",
+                            []
+                          );
+                          await triggerIndexerSync();
+                          await loadAdminData();
+                          notify(`Lock transaction confirmed for ${pool.ticker}.`, "info");
                         } catch (err) {
                           notify(
                             err instanceof Error ? err.message.slice(0, 140) : "Lock failed.",
@@ -866,7 +968,7 @@ export default function AdminPage() {
                     </button>
                   )}
 
-                  {(pool.state === "Locked" || pool.state === "Open") && (
+                  {pool.state === "Locked" && (
                     <>
                       <button
                         type="button"
@@ -926,7 +1028,8 @@ export default function AdminPage() {
                   )}
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>

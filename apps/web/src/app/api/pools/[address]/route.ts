@@ -7,7 +7,7 @@ import {
 } from "@kyro/shared";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { getKyroStore } from "@/lib/db";
+import { ensureIndexerSynced, getKyroStore } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
@@ -38,6 +38,7 @@ export async function GET(
     });
     const activeTier = (parsedQuery.success ? parsedQuery.data.tier ?? 1 : 1) as TierId;
 
+    await ensureIndexerSynced();
     const store = await getKyroStore();
     const pool = await store.getPoolByAddress(parsedParams.data.address, activeTier);
     if (!pool) {
