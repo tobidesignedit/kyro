@@ -28,10 +28,12 @@ import {
   APP_CHAIN_ID,
   APP_RPC_URL,
   LOCAL_EMBEDDED_AUTH_ENABLED,
+  WALLETCONNECT_ENABLED,
   getActiveDeployment,
   getAddChainParams,
   getAdminAddress,
   getRpcUrlForChain,
+  wagmiConfig,
 } from "./wagmi-config";
 
 export interface KyroToast {
@@ -53,7 +55,9 @@ export interface KyroAuthContextValue {
   userDashboard: UserDashboardDTO | null;
   isAdmin: boolean;
   loadingUser: boolean;
+  walletConnectEnabled: boolean;
   connectInjected: () => Promise<void>;
+  connectWalletConnect: () => Promise<void>;
   switchToAppChain: () => Promise<void>;
   signInWithGoogle: (email?: string) => Promise<void>;
   signInWithEmail: (email: string) => Promise<void>;
@@ -91,6 +95,7 @@ export function AuthProvider({ children, onOpenAuthModalRef }: AuthProviderProps
   const [loadingUser, setLoadingUser] = useState(false);
   const [toasts, setToasts] = useState<KyroToast[]>([]);
   const localModalListeners = useRef<Set<() => void>>(new Set());
+  const wcProviderRef = useRef<Eip1193Provider | null>(null);
 
   const notify = useCallback(
     (message: string, tone: "success" | "error" | "info" = "info") => {
@@ -179,10 +184,17 @@ export function AuthProvider({ children, onOpenAuthModalRef }: AuthProviderProps
     void fetchUserDashboard(address);
   }, [address, hydrated, fetchUserDashboard]);
 
-  // Listen to EIP-1193 account / chain changes when connected via injected wallet
+  const getActiveProvider = useCallback((): Eip1193Provider | null => {
+    if (session?.connector === "walletconnect") {
+      return wcProviderRef.current;
+    }
+    return getInjectedProvider();
+  }, [session?.connector]);
+
+  // Listen to EIP-1193 account / chain changes when connected via wallet
   useEffect(() => {
     if (session?.method !== "wallet") return;
-    const provider = getInjectedProvider();
+    const provider = getActiveProvider();
     if (!provider?.on) return;
 
     const handleAccountsChanged = (accounts: unknown) => {
@@ -222,12 +234,12 @@ export function AuthProvider({ children, onOpenAuthModalRef }: AuthProviderProps
       provider.removeListener?.("accountsChanged", handleAccountsChanged);
       provider.removeListener?.("chainChanged", handleChainChanged);
     };
-  }, [session?.method]);
+  }, [session?.method, session?.connector, getActiveProvider]);
 
   const switchToAppChain = useCallback(async () => {
-    const provider = getInjectedProvider();
+    const provider = getActiveProvider();
     if (!provider) {
-      notify("No browser wallet detected.", "error");
+      notify("No active wallet provider detected.", "error");
       return;
     }
     const targetHex = `0x${APP_CHAIN_ID.toString(16)}`;
@@ -271,7 +283,7 @@ export function AuthProvider({ children, onOpenAuthModalRef }: AuthProviderProps
     });
     const chainName = getChainById(APP_CHAIN_ID)?.name ?? `Chain ${APP_CHAIN_ID}`;
     notify(`Switched wallet to ${chainName}.`, "success");
-  }, [notify]);
+  }, [getActiveProvider, notify]);
 
   const requestFaucetIfLocal = useCallback(
     async (targetAddress: `0x${string}`, silent = false) => {
@@ -346,9 +358,11 @@ export function AuthProvider({ children, onOpenAuthModalRef }: AuthProviderProps
         // Keep reported chain ID so wrong-network banner can prompt the user
       }
 
+      wcProviderRef.current = null;
       const next: StoredAuthSession = {
         version: 1,
         method: "wallet",
+        connector: "injected",
         address: account as `0x${string}`,
         email: null,
         chainId: activeChainId,
@@ -360,6 +374,49 @@ export function AuthProvider({ children, onOpenAuthModalRef }: AuthProviderProps
     } catch (err) {
       const message =
         err instanceof Error ? err.message : "Failed to connect wallet.";
+      notify(message.slice(0, 120), "error");
+    }
+  }, [notify]);
+
+  const connectWalletConnect = useCallback(async () => {
+    if (!WALLETCONNECT_ENABLED) {
+      notify(
+        "WalletConnect is disabled until NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID is configured.",
+        "error"
+      );
+      return;
+    }
+    const connector = wagmiConfig.connectors.find(
+      (c) => c.id === "walletConnect"
+    );
+    if (!connector) {
+      notify("WalletConnect connector is unavailable.", "error");
+      return;
+    }
+    try {
+      const result = await connector.connect({ chainId: APP_CHAIN_ID });
+      const account = result.accounts?.[0];
+      if (!account || !/^0x[0-9a-fA-F]{40}$/.test(account)) {
+        notify("WalletConnect session cancelled.", "error");
+        return;
+      }
+      const provider = (await connector.getProvider()) as Eip1193Provider;
+      wcProviderRef.current = provider;
+      const next: StoredAuthSession = {
+        version: 1,
+        method: "wallet",
+        connector: "walletconnect",
+        address: account,
+        email: null,
+        chainId: result.chainId ?? APP_CHAIN_ID,
+        createdAt: Date.now(),
+      };
+      saveStoredSession(next);
+      setSession(next);
+      notify("WalletConnect connected.", "success");
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "WalletConnect failed.";
       notify(message.slice(0, 120), "error");
     }
   }, [notify]);
@@ -437,11 +494,18 @@ export function AuthProvider({ children, onOpenAuthModalRef }: AuthProviderProps
   );
 
   const disconnect = useCallback(() => {
+    if (session?.connector === "walletconnect") {
+      const connector = wagmiConfig.connectors.find(
+        (c) => c.id === "walletConnect"
+      );
+      void connector?.disconnect().catch(() => {});
+      wcProviderRef.current = null;
+    }
     clearStoredSession();
     setSession(null);
     setUserDashboard(null);
     notify("Wallet disconnected.", "info");
-  }, [notify]);
+  }, [session?.connector, notify]);
 
   const refreshUser = useCallback(async () => {
     if (!address) return;
@@ -464,7 +528,7 @@ export function AuthProvider({ children, onOpenAuthModalRef }: AuthProviderProps
     if (!chain) return null;
 
     if (session.method === "wallet") {
-      const provider = getInjectedProvider();
+      const provider = getActiveProvider();
       if (!provider) return null;
       return createWalletClient({
         account: session.address,
@@ -491,7 +555,7 @@ export function AuthProvider({ children, onOpenAuthModalRef }: AuthProviderProps
     }
 
     return null;
-  }, [session]);
+  }, [session, getActiveProvider]);
 
   const value = useMemo<KyroAuthContextValue>(
     () => ({
@@ -507,7 +571,9 @@ export function AuthProvider({ children, onOpenAuthModalRef }: AuthProviderProps
       userDashboard,
       isAdmin,
       loadingUser,
+      walletConnectEnabled: WALLETCONNECT_ENABLED,
       connectInjected,
+      connectWalletConnect,
       switchToAppChain,
       signInWithGoogle,
       signInWithEmail,
@@ -529,6 +595,7 @@ export function AuthProvider({ children, onOpenAuthModalRef }: AuthProviderProps
       isAdmin,
       loadingUser,
       connectInjected,
+      connectWalletConnect,
       switchToAppChain,
       signInWithGoogle,
       signInWithEmail,

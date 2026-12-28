@@ -6,6 +6,7 @@ export type EmbeddedAuthMethod = "google" | "email";
 export interface StoredAuthSession {
   version: 1;
   method: "wallet" | "google" | "email" | "demo";
+  connector?: "injected" | "walletconnect";
   address: `0x${string}`;
   email: string | null;
   demoRole?: "user" | "whale" | "admin";
@@ -72,6 +73,10 @@ export function loadStoredSession(): StoredAuthSession | null {
     return {
       version: 1,
       method: parsed.method,
+      connector:
+        parsed.connector === "walletconnect" || parsed.connector === "injected"
+          ? parsed.connector
+          : undefined,
       address: parsed.address as `0x${string}`,
       email: parsed.email ?? null,
       demoRole: parsed.demoRole,

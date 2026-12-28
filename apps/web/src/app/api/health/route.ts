@@ -1,7 +1,7 @@
 import { DEFAULT_CHAIN_ID, getChainById } from "@kyro/shared";
 import { NextResponse } from "next/server";
 import { createPublicClient, http } from "viem";
-import { getKyroStore, isSeedDataEnabled } from "@/lib/db";
+import { getDatabaseStatus, getKyroStore, isSeedDataEnabled } from "@/lib/db";
 import { resolveDeploymentAddresses } from "@/lib/web3/deployments";
 
 export const dynamic = "force-dynamic";
@@ -63,6 +63,7 @@ export async function GET() {
       contractsDeployed,
       poolFactoryAddress: deployment?.poolFactory ?? null,
       storageMode,
+      databaseStatus: getDatabaseStatus(),
       poolCount,
       seedDataEnabled: isSeedDataEnabled(),
       earningsSource,

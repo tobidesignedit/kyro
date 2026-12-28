@@ -16,8 +16,14 @@ export interface AuthModalProps {
 }
 
 export function AuthModal({ open, onClose }: AuthModalProps) {
-  const { connectInjected, signInWithGoogle, signInWithEmail, contractsReady } =
-    useKyroAuth();
+  const {
+    connectInjected,
+    connectWalletConnect,
+    walletConnectEnabled,
+    signInWithGoogle,
+    signInWithEmail,
+    contractsReady,
+  } = useKyroAuth();
   const [email, setEmail] = useState("");
   const [googleEmail, setGoogleEmail] = useState("");
   const [showGoogleInput, setShowGoogleInput] = useState(false);
@@ -55,6 +61,24 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
           </span>
           <span className="text-xs font-semibold">MetaMask / Rabby</span>
         </button>
+
+        {walletConnectEnabled ? (
+          <button
+            type="button"
+            disabled={busy !== null}
+            onClick={() => void runAction("walletconnect", connectWalletConnect)}
+            className="kyro-btn-secondary w-full justify-between"
+          >
+            <span>
+              {busy === "walletconnect"
+                ? "Opening WalletConnect..."
+                : "WalletConnect"}
+            </span>
+            <span className="text-xs font-semibold text-[#A5B4C8]">
+              QR / Mobile
+            </span>
+          </button>
+        ) : null}
 
         {!contractsReady ? (
           <p className="rounded-[10px] border border-[rgba(240,178,74,0.34)] bg-[rgba(240,178,74,0.08)] p-3 text-xs leading-relaxed text-[#F4C46B]">
@@ -161,8 +185,12 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
         ) : (
           <p className="text-xs leading-relaxed text-[#8A9AB0]">
             Connect with an injected Web3 wallet (MetaMask, Rabby, Coinbase
-            Wallet browser extension). Social / email embedded wallets are
-            disabled until a production auth provider is configured.
+            Wallet browser extension).{" "}
+            {!walletConnectEnabled
+              ? "WalletConnect QR/mobile wallets activate once NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID is set. "
+              : ""}
+            Social / email embedded wallets are disabled until a production auth
+            provider is configured.
           </p>
         )}
       </div>

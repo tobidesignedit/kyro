@@ -35,6 +35,8 @@ export default function SignInPage() {
   const {
     isConnected,
     connectInjected,
+    connectWalletConnect,
+    walletConnectEnabled,
     signInWithGoogle,
     signInWithEmail,
     contractsReady,
@@ -110,6 +112,24 @@ export default function SignInPage() {
             </span>
             <span className="text-xs font-semibold">MetaMask / Rabby</span>
           </button>
+
+          {walletConnectEnabled ? (
+            <button
+              type="button"
+              disabled={busy !== null}
+              onClick={() => void handleAuth("walletconnect", connectWalletConnect)}
+              className="kyro-btn-secondary w-full justify-between"
+            >
+              <span>
+                {busy === "walletconnect"
+                  ? "Opening WalletConnect..."
+                  : "WalletConnect"}
+              </span>
+              <span className="text-xs font-semibold text-[#A5B4C8]">
+                QR / Mobile
+              </span>
+            </button>
+          ) : null}
 
           {LOCAL_EMBEDDED_AUTH_ENABLED ? (
             <>
@@ -208,8 +228,12 @@ export default function SignInPage() {
           ) : (
             <p className="text-xs leading-relaxed text-[#8A9AB0]">
               Use an injected Web3 wallet extension (MetaMask, Rabby, or Coinbase
-              Wallet). Social/email embedded custody is disabled until a
-              production auth provider is integrated.
+              Wallet).{" "}
+              {!walletConnectEnabled
+                ? "WalletConnect QR/mobile wallets activate once NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID is set. "
+                : ""}
+              Social/email embedded custody is disabled until a production auth
+              provider is integrated.
             </p>
           )}
         </div>

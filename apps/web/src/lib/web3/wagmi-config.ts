@@ -9,6 +9,7 @@ import {
 } from "@kyro/shared";
 import { createPublicClient, http } from "viem";
 import { createConfig, http as wagmiHttp, injected } from "wagmi";
+import { walletConnect } from "wagmi/connectors";
 import { resolveDeploymentAddresses } from "./deployments";
 
 export const ANVIL_ACCOUNTS = {
@@ -29,6 +30,13 @@ export const APP_RPC_URL: string =
   process.env.NEXT_PUBLIC_RPC_URL?.trim() ||
   getChainById(APP_CHAIN_ID)?.rpcUrls.default.http[0] ||
   "";
+
+export const SITE_URL: string =
+  process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://kyro-one-bice.vercel.app";
+
+export const WALLETCONNECT_PROJECT_ID: string =
+  process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID?.trim() || "";
+export const WALLETCONNECT_ENABLED: boolean = Boolean(WALLETCONNECT_PROJECT_ID);
 
 export const DEMO_SWITCHER_ENABLED: boolean = false;
 export const LOCAL_EMBEDDED_AUTH_ENABLED: boolean =
@@ -73,9 +81,26 @@ export function createKyroPublicClient(chainId: number = APP_CHAIN_ID) {
   });
 }
 
+const wagmiConnectors = [injected()];
+if (typeof window !== "undefined" && WALLETCONNECT_ENABLED) {
+  wagmiConnectors.push(
+    walletConnect({
+      projectId: WALLETCONNECT_PROJECT_ID,
+      showQrModal: true,
+      metadata: {
+        name: "kyro",
+        description:
+          "On-chain parimutuel earnings prediction market on Robinhood Chain",
+        url: SITE_URL,
+        icons: [`${SITE_URL}/favicon.svg`],
+      },
+    }) as unknown as ReturnType<typeof injected>
+  );
+}
+
 export const wagmiConfig = createConfig({
   chains: [robinhoodTestnet, robinhoodMainnet, localAnvil],
-  connectors: [injected()],
+  connectors: wagmiConnectors,
   ssr: true,
   transports: {
     [robinhoodTestnet.id]: wagmiHttp(

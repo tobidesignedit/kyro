@@ -19,19 +19,7 @@
 ## 2. Smart Contract Deployment (Robinhood Chain)
 
 ### Testnet (`46630`)
-RPC: `https://rpc.testnet.chain.robinhood.com/rpc` (verified reachable)
-
-```bash
-cd packages/contracts
-# Provide deployer key via keystore/hardware wallet or temporary shell env — never commit!
-export RPC_URL="https://rpc.testnet.chain.robinhood.com/rpc"
-forge script script/DeployKyro.s.sol:DeployKyro \
-  --rpc-url "$RPC_URL" \
-  --broadcast \
-  --verify
-```
-
-`DeployKyro.s.sol` writes `packages/contracts/deployments/46630.json`.
+See the full copy-paste checklist, verified official faucet details (`0.01 ETH` / 24h), simulated gas (`41,453,713` gas / `~0.00083 ETH`), and rollback steps in **[`docs/TESTNET_DEPLOY.md`](./TESTNET_DEPLOY.md)**.
 
 ### Mainnet (`4663`)
 RPC: `https://rpc.mainnet.chain.robinhood.com` (verified reachable)
@@ -58,10 +46,10 @@ Set the deployed addresses from `deployments/<chainId>.json` in Vercel Project S
 - `NEXT_PUBLIC_ENABLE_DEMO_SWITCHER=false`
 - `NEXT_PUBLIC_ENABLE_LOCAL_EMBEDDED_AUTH=false`
 - `KYRO_ENABLE_SEED_DATA=false`
-- `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` (optional, enables mobile/QR WalletConnect)
-- `NEXT_PUBLIC_USDC_ADDRESS`, `NEXT_PUBLIC_USDT_ADDRESS`, `NEXT_PUBLIC_SWAP_ROUTER_ADDRESS`, `NEXT_PUBLIC_KYRO_TOKEN_ADDRESS`, `NEXT_PUBLIC_TIMELOCK_ADDRESS`, `NEXT_PUBLIC_GOVERNOR_ADDRESS`, `NEXT_PUBLIC_TREASURY_ADDRESS`, `NEXT_PUBLIC_TIER_BADGE_ADDRESS`, `NEXT_PUBLIC_TIER_REGISTRY_ADDRESS`, `NEXT_PUBLIC_CONVICTION_LOCK_ADDRESS`, `NEXT_PUBLIC_REWARDS_MANAGER_ADDRESS`, `NEXT_PUBLIC_POOL_FACTORY_ADDRESS`, `NEXT_PUBLIC_RESOLUTION_MODULE_ADDRESS`, `NEXT_PUBLIC_ENTRY_ROUTER_ADDRESS`
-- `DATABASE_URL` (managed Postgres — e.g., Neon / Supabase / Vercel Postgres)
-- `FINNHUB_API_KEY` or `FMP_API_KEY` (earnings calendar feed)
+- `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` (optional — Reown Cloud project ID; enables WalletConnect QR/mobile wallets alongside the default injected MetaMask/Rabby button)
+- `NEXT_PUBLIC_USDC_ADDRESS`, `NEXT_PUBLIC_USDT_ADDRESS`, `NEXT_PUBLIC_SWAP_ROUTER_ADDRESS`, `NEXT_PUBLIC_KYRO_TOKEN_ADDRESS`, `NEXT_PUBLIC_TIMELOCK_ADDRESS`, `NEXT_PUBLIC_GOVERNOR_ADDRESS`, `NEXT_PUBLIC_TREASURY_ADDRESS`, `NEXT_PUBLIC_TIER_BADGE_ADDRESS`, `NEXT_PUBLIC_TIER_REGISTRY_ADDRESS`, `NEXT_PUBLIC_CONVICTION_LOCK_ADDRESS`, `NEXT_PUBLIC_REWARDS_MANAGER_ADDRESS`, `NEXT_PUBLIC_EARNINGS_POOL_IMPL_ADDRESS`, `NEXT_PUBLIC_TOKEN_POOL_IMPL_ADDRESS`, `NEXT_PUBLIC_POOL_FACTORY_ADDRESS`, `NEXT_PUBLIC_RESOLUTION_MODULE_ADDRESS`, `NEXT_PUBLIC_ENTRY_ROUTER_ADDRESS`
+- `DATABASE_URL` (managed Postgres — e.g., Neon / Supabase / Vercel Postgres. Remote hosts automatically use `ssl: "require"`, `prepare: false`, and pool timeouts; DDL is in `apps/web/drizzle/0000_init.sql` and auto-applied on startup via `CREATE TABLE IF NOT EXISTS`. `/api/health` exposes `databaseStatus`: `"connected" | "unconfigured" | "fallback-memory"`.)
+- `FINNHUB_API_KEY` or `FMP_API_KEY` (earnings calendar feed; returns `{ items: [], source: "unconfigured" }` when absent, and `"TBD"` for null live EPS estimates instead of fake numbers)
 - `CRON_SECRET` (random 32+ byte secret used by keeper/cron to call `POST /api/sync`)
 
 ## 4. Settlement, Dispute & Keeper Operations

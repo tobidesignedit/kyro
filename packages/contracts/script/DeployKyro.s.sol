@@ -42,18 +42,29 @@ contract DeployKyro is Script {
     }
 
     function run() external returns (Deployment memory d) {
-        uint256 deployerKey = vm.envOr(
-            "PRIVATE_KEY",
-            uint256(0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80)
-        );
-        address deployer = vm.addr(deployerKey);
+        uint256 deployerKey = vm.envOr("PRIVATE_KEY", uint256(0));
+        address deployer;
+        if (deployerKey != 0) {
+            deployer = vm.addr(deployerKey);
+        } else if (block.chainid == 31337) {
+            // Local Anvil #0 default key — local devnet ONLY
+            deployerKey = 0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80;
+            deployer = vm.addr(deployerKey);
+        } else {
+            // Use --account <keystore>, --ledger, --trezor, or --private-key with forge script
+            deployer = msg.sender;
+        }
         uint256 timelockDelay = vm.envOr("TIMELOCK_DELAY", uint256(48 hours));
 
         address usdcEnv = vm.envOr("USDC_ADDRESS", address(0));
         address usdtEnv = vm.envOr("USDT_ADDRESS", address(0));
         address routerEnv = vm.envOr("SWAP_ROUTER_ADDRESS", address(0));
 
-        vm.startBroadcast(deployerKey);
+        if (deployerKey != 0) {
+            vm.startBroadcast(deployerKey);
+        } else {
+            vm.startBroadcast();
+        }
 
         // 1. Settlement tokens & router (deploy mocks on local/testnet when env vars are unset)
         bool isTestOrLocal = block.chainid == 31337 || block.chainid == 46630;
@@ -265,10 +276,33 @@ contract DeployKyro is Script {
             timelock.renounceRole(timelock.DEFAULT_ADMIN_ROLE(), deployer);
         }
 
+        // TESTNET-ONLY optional role overrides; defaults to deployer for single-wallet testing, never used on mainnet.
+        if (block.chainid == 46630) {
+            address resolverAddr = vm.envOr("RESOLVER_ADDRESS", address(0));
+            if (resolverAddr != address(0) && resolverAddr != deployer) {
+                ResolutionModule(d.resolutionModule).grantRole(
+                    ResolutionModule(d.resolutionModule).RESOLVER_ROLE(),
+                    resolverAddr
+                );
+            }
+            address pauserAddr = vm.envOr("PAUSER_ADDRESS", address(0));
+            if (pauserAddr != address(0) && pauserAddr != deployer) {
+                poolFactory.grantRole(poolFactory.PAUSER_ROLE(), pauserAddr);
+            }
+            address tierGranterAddr = vm.envOr("TIER_GRANTER_ADDRESS", address(0));
+            if (tierGranterAddr != address(0) && tierGranterAddr != deployer) {
+                tierRegistry.grantRole(tierRegistry.TIER_GRANTER_ROLE(), tierGranterAddr);
+            }
+        }
+
         vm.stopBroadcast();
 
-        _writeDeploymentJson(d);
-        console2.log("Kyro deployment saved for chainId:", block.chainid);
+        if (!vm.envOr("SKIP_WRITE_DEPLOYMENT", false)) {
+            _writeDeploymentJson(d);
+            console2.log("Kyro deployment saved for chainId:", block.chainid);
+        } else {
+            console2.log("SKIP_WRITE_DEPLOYMENT=true; dry-run complete for chainId:", block.chainid);
+        }
     }
 
     function _writeDeploymentJson(Deployment memory d) private {

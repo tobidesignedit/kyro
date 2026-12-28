@@ -58,7 +58,7 @@ function PoolsContent() {
   const initialQuick: ExtraQuickFilter[] =
     searchParams.get("early") === "true" ? ["early"] : [];
 
-  const { mode, tierProfile, notify, refreshUser } = useKyroAuth();
+  const { tierProfile, notify, refreshUser } = useKyroAuth();
   const [primaryFilter, setPrimaryFilter] = useState<PrimaryFilterKey>(initialPrimary);
   const [quickFilters, setQuickFilters] = useState<ExtraQuickFilter[]>(initialQuick);
   const [statusFilter, setStatusFilter] = useState<StatusFilterKey>("any");
@@ -66,7 +66,6 @@ function PoolsContent() {
   const [search, setSearch] = useState("");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [syncing, setSyncing] = useState(false);
-  const [lastSyncMode, setLastSyncMode] = useState<"live" | "preview" | null>(null);
   const [selectedPool, setSelectedPool] = useState<{
     pool: PoolDTO;
     side: "beat" | "miss";
@@ -115,11 +114,10 @@ function PoolsContent() {
       const res = await fetch("/api/sync", { method: "POST" });
       if (res.ok) {
         const result = (await res.json()) as SyncResultDTO;
-        setLastSyncMode(result.mode);
         notify(
           result.mode === "live"
             ? `Synced live (${result.eventsProcessed} events processed).`
-            : "Preview data refreshed.",
+            : "Markets refreshed.",
           "info"
         );
       }
@@ -200,7 +198,6 @@ function PoolsContent() {
     return sorted;
   }, [allPools, primaryFilter, quickFilters, statusFilter, search, sortBy]);
 
-  const effectiveMode = lastSyncMode ?? mode;
   const hasActiveFilters =
     primaryFilter !== "all" || extraFilterCount > 0 || search.trim().length > 0;
 
@@ -209,29 +206,9 @@ function PoolsContent() {
       {/* Header */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-[28px] font-bold leading-tight tracking-[-0.02em] text-[#F3F6F9]">
-              Markets
-            </h1>
-            <Link
-              href="/trust#status"
-              className={clsx(
-                "kyro-chip",
-                effectiveMode === "live"
-                  ? "border-[rgba(96,194,240,0.34)] bg-[rgba(96,194,240,0.12)] text-[#7DD3FC]"
-                  : "border-[rgba(240,178,74,0.36)] bg-[rgba(240,178,74,0.12)] text-[#F4C46B]"
-              )}
-            >
-              <span
-                aria-hidden="true"
-                className={clsx(
-                  "h-1.5 w-1.5 rounded-full",
-                  effectiveMode === "live" ? "bg-[#7DD3FC]" : "bg-[#F4C46B]"
-                )}
-              />
-              {effectiveMode === "live" ? "Synced live · Devnet" : "Preview · Test data"}
-            </Link>
-          </div>
+          <h1 className="text-[28px] font-bold leading-tight tracking-[-0.02em] text-[#F3F6F9]">
+            Markets
+          </h1>
           <p className="mt-1 text-[15px] text-[#A5B4C8]">
             Parimutuel earnings pools locked 30 minutes before scheduled reports.{" "}
             <Link

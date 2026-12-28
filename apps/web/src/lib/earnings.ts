@@ -78,7 +78,7 @@ async function fetchFromFinnhub(apiKey: string): Promise<EarningsCalendarItemDTO
       consensusEps:
         typeof row.epsEstimate === "number"
           ? `$${row.epsEstimate.toFixed(2)}`
-          : meta.consensusEps,
+          : "TBD",
       dataSource: "finnhub",
       poolAddress: null,
       poolState: null,
@@ -122,7 +122,7 @@ async function fetchFromFmp(apiKey: string): Promise<EarningsCalendarItemDTO[] |
       consensusEps:
         typeof row.epsEstimated === "number"
           ? `$${row.epsEstimated.toFixed(2)}`
-          : meta.consensusEps,
+          : "TBD",
       dataSource: "fmp",
       poolAddress: null,
       poolState: null,

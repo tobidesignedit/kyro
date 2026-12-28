@@ -455,13 +455,28 @@ async function createSqliteBackend(url: string): Promise<DbBackend> {
 /* Postgres backend (`postgres-js` when DATABASE_URL is postgres://)          */
 /* -------------------------------------------------------------------------- */
 
+function isRemotePostgresUrl(url: string): boolean {
+  try {
+    const parsed = new URL(url);
+    return parsed.hostname !== "localhost" && parsed.hostname !== "127.0.0.1";
+  } catch {
+    return false;
+  }
+}
+
 async function createPostgresBackend(url: string): Promise<DbBackend> {
   const [{ default: postgres }, { drizzle }] = await Promise.all([
     import("postgres"),
     import("drizzle-orm/postgres-js"),
   ]);
 
-  const sql = postgres(url, { max: 5, prepare: false });
+  const sql = postgres(url, {
+    max: 5,
+    prepare: false,
+    idle_timeout: 20,
+    connect_timeout: 10,
+    ssl: isRemotePostgresUrl(url) ? "require" : undefined,
+  });
   const db = drizzle(sql, { schema: pgSchema });
 
   return {
@@ -1305,9 +1320,23 @@ export class KyroStore {
 /* Singleton initialization with graceful fallback                            */
 /* -------------------------------------------------------------------------- */
 
+export type DatabaseStatus = "connected" | "unconfigured" | "fallback-memory";
+
 const globalForKyro = globalThis as typeof globalThis & {
   __kyroStorePromise?: Promise<KyroStore>;
+  __kyroDatabaseStatus?: DatabaseStatus;
 };
+
+export function getDatabaseStatus(): DatabaseStatus {
+  if (globalForKyro.__kyroDatabaseStatus) {
+    return globalForKyro.__kyroDatabaseStatus;
+  }
+  const databaseUrl = process.env.DATABASE_URL?.trim();
+  const isPostgres =
+    databaseUrl &&
+    (databaseUrl.startsWith("postgres://") || databaseUrl.startsWith("postgresql://"));
+  return isPostgres ? "unconfigured" : "unconfigured";
+}
 
 async function initStore(): Promise<KyroStore> {
   const databaseUrl = process.env.DATABASE_URL?.trim();
@@ -1319,14 +1348,18 @@ async function initStore(): Promise<KyroStore> {
     try {
       const pgBackend = await createPostgresBackend(databaseUrl);
       await pgBackend.init();
+      globalForKyro.__kyroDatabaseStatus = "connected";
       return new KyroStore(pgBackend);
     } catch (err) {
       console.warn("[kyro:db] Postgres initialization failed, falling back to memory store:", err);
+      globalForKyro.__kyroDatabaseStatus = "fallback-memory";
       const mem = createMemoryBackend();
       await mem.init();
       return new KyroStore(mem);
     }
   }
+
+  globalForKyro.__kyroDatabaseStatus = "unconfigured";
 
   if (!process.env.VERCEL) {
     try {
