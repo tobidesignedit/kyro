@@ -205,17 +205,54 @@ export default function HomePage() {
             </p>
           </div>
 
-          {/* Right column (~40%): Live mini market card with Beat/Miss visual */}
+          {/* Right column (~40%): Live mini market card or honest pre-deployment state */}
           <div className="kyro-card-reveal kyro-delay-2 min-w-0 lg:col-span-5">
-            {previewQuery.isLoading || !heroPool ? (
+            {previewQuery.isLoading ? (
               <PoolCardSkeleton />
-            ) : (
+            ) : heroPool ? (
               <div className="rounded-[16px] border border-[rgba(255,255,255,0.12)] bg-[#0B0F14] p-1 transition-transform duration-300 ease-out hover:-translate-y-0.5">
                 <PoolCard
                   pool={heroPool}
-                  eyebrow="Live mini market preview"
+                  eyebrow="Live market"
                   onSelectBet={(p, side) => setSelectedPool({ pool: p, side })}
                 />
+              </div>
+            ) : (
+              <div className="kyro-card space-y-4 p-5 sm:p-6">
+                <div className="space-y-1">
+                  <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#F4C46B]">
+                    Awaiting on-chain deployment
+                  </p>
+                  <h2 className="text-lg font-bold tracking-[-0.02em] text-[#F3F6F9]">
+                    Live markets not yet deployed
+                  </h2>
+                  <p className="text-sm leading-relaxed text-[#A5B4C8]">
+                    Zero live pools are indexed on Robinhood Chain yet. Smart contracts and oracle feeds must be deployed before real-money trading opens.
+                  </p>
+                </div>
+
+                <div className="space-y-2 rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#11161D] p-3.5">
+                  <div className="flex items-center justify-between text-xs text-[#8A9AB0]">
+                    <span>Beat / Miss parimutuel split</span>
+                    <span className="font-mono">Illustrative</span>
+                  </div>
+                  <div className="kyro-bar-shimmer flex h-2.5 w-full overflow-hidden rounded-full bg-[#1B222C]">
+                    <div className="kyro-bar-beat h-full bg-[#22B55B]" style={{ width: "58%" }} />
+                    <div className="kyro-bar-miss h-full bg-[#DC2626]" style={{ width: "42%" }} />
+                  </div>
+                  <p className="text-xs text-[#8A9AB0]">
+                    Real odds populate automatically from on-chain deposits once pools launch.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap gap-2.5">
+                  <Link href="/trust#contracts" className="kyro-btn-secondary flex-1">
+                    Deployment status
+                  </Link>
+                  <Link href="/docs" className="kyro-btn-secondary flex-1">
+                    Read rules
+                  </Link>
+                </div>
               </div>
             )}
           </div>
@@ -256,7 +293,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Live Preview Strip of Open Markets */}
+      {/* Open Markets */}
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -264,7 +301,9 @@ export default function HomePage() {
               Open earnings markets
             </h2>
             <p className="mt-0.5 text-[15px] text-[#A5B4C8]">
-              Preview of active pools closing soon.
+              {featuredPools.length > 0
+                ? "Active on-chain pools closing soon."
+                : "No live on-chain pools are currently open."}
             </p>
           </div>
           <Link href="/pools" className="kyro-btn-secondary">
@@ -273,17 +312,37 @@ export default function HomePage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {previewQuery.isLoading
-            ? [1, 2, 3].map((i) => <PoolCardSkeleton key={i} />)
-            : featuredPools.map((pool) => (
-                <PoolCard
-                  key={pool.address}
-                  pool={pool}
-                  onSelectBet={(p, side) => setSelectedPool({ pool: p, side })}
-                />
-              ))}
-        </div>
+        {previewQuery.isLoading ? (
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {[1, 2, 3].map((i) => (
+              <PoolCardSkeleton key={i} />
+            ))}
+          </div>
+        ) : featuredPools.length === 0 ? (
+          <div className="kyro-card flex flex-wrap items-center justify-between gap-4 p-6">
+            <div>
+              <p className="text-base font-semibold text-[#F3F6F9]">
+                No live pools deployed yet
+              </p>
+              <p className="mt-1 text-sm text-[#A5B4C8]">
+                Simulated seed markets are disabled in production. Pools will appear here as soon as the Kyro factory is deployed on Robinhood Chain and indexed.
+              </p>
+            </div>
+            <Link href="/trust#contracts" className="kyro-btn-secondary">
+              View contract status
+            </Link>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {featuredPools.map((pool) => (
+              <PoolCard
+                key={pool.address}
+                pool={pool}
+                onSelectBet={(p, side) => setSelectedPool({ pool: p, side })}
+              />
+            ))}
+          </div>
+        )}
       </section>
 
       {/* 4 Soulbound Tiers teaser */}

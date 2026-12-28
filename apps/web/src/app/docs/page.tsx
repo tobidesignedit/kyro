@@ -39,7 +39,7 @@ export default function DocsPage() {
         <div className="flex items-start gap-2.5">
           <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#F4C46B]" aria-hidden="true" />
           <p>
-            <strong className="font-semibold">Preview notice:</strong> Live preview runs with simulated/test funds and unaudited contracts. Independent security audit report and production deployment addresses are{" "}
+            <strong className="font-semibold">Status notice:</strong> Smart contracts are unaudited and not yet deployed to Robinhood Chain Testnet or Mainnet. Demo/simulated balances are disabled in production. Independent security audit report, legal review, and production deployment addresses are{" "}
             <span className="font-medium text-[#F4C46B]">placeholders / to be confirmed</span>.{" "}
             <Link href="/trust#status" className="underline underline-offset-2 hover:text-white">
               Inspect full status

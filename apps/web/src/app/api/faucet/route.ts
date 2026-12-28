@@ -70,17 +70,6 @@ async function loadLocalTokenAddresses(): Promise<{
   }
 }
 
-function demoFaucetResponse(address: string, message: string): FaucetResponseDTO {
-  return {
-    ok: true,
-    mode: "demo",
-    address,
-    credited: { ...CREDIT },
-    txHashes: [],
-    message,
-  };
-}
-
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json().catch(() => null);
@@ -98,12 +87,15 @@ export async function POST(req: NextRequest) {
       process.env.NEXT_PUBLIC_RPC_URL?.trim() ||
       (chainId === 31337 ? "http://127.0.0.1:8545" : "");
 
-    if (chainId !== 31337 || !rpcUrl || !isLoopbackRpc(rpcUrl)) {
+    if (process.env.VERCEL || chainId !== 31337 || !rpcUrl || !isLoopbackRpc(rpcUrl)) {
       return NextResponse.json(
-        demoFaucetResponse(
-          target.toLowerCase(),
-          "Demo faucet credits applied for preview mode (connect local Anvil 31337 for live minting)."
-        )
+        {
+          ok: false,
+          mode: "disabled",
+          error:
+            "In-app faucet is disabled outside local Anvil (chain 31337). Use the official Robinhood Chain faucet or bridge.",
+        },
+        { status: 403 }
       );
     }
 
@@ -117,26 +109,29 @@ export async function POST(req: NextRequest) {
       accounts = await walletClient.getAddresses();
     } catch {
       return NextResponse.json(
-        demoFaucetResponse(
-          target.toLowerCase(),
-          "Local Anvil RPC not reachable — demo faucet credits returned."
-        )
+        {
+          ok: false,
+          mode: "unavailable",
+          error: "Local Anvil RPC is not reachable on chain 31337.",
+        },
+        { status: 503 }
       );
     }
 
     const sender = accounts[0];
     if (!sender) {
       return NextResponse.json(
-        demoFaucetResponse(
-          target.toLowerCase(),
-          "No unlocked Anvil faucet account available — demo faucet credits returned."
-        )
+        {
+          ok: false,
+          mode: "unavailable",
+          error: "No unlocked Anvil faucet account available.",
+        },
+        { status: 503 }
       );
     }
 
     const txHashes: string[] = [];
 
-    // 1. Send 1 ETH gas stipend
     const ethTx = await walletClient.sendTransaction({
       account: sender,
       to: target,
@@ -145,7 +140,6 @@ export async function POST(req: NextRequest) {
     });
     txHashes.push(ethTx);
 
-    // 2. Mint mock USDC, USDT, and KYRO if local deployments are exported
     const tokens = await loadLocalTokenAddresses();
     const mintSpecs: Array<{
       token?: Address;
@@ -189,18 +183,16 @@ export async function POST(req: NextRequest) {
       txHashes,
       message:
         txHashes.length > 1
-          ? `Sent 1 ETH and minted mock USDC, USDT, and KYRO on local Anvil (${txHashes.length} txs).`
-          : "Sent 1 ETH on local Anvil (mock token contracts not yet exported).",
+          ? `Sent 1 ETH and minted local mock USDC, USDT, and KYRO on Anvil (${txHashes.length} txs).`
+          : "Sent 1 ETH on local Anvil (token contracts not yet exported).",
     };
 
     return NextResponse.json(response);
   } catch (error) {
     console.error("[api/faucet]", error);
     return NextResponse.json(
-      demoFaucetResponse(
-        "0x0000000000000000000000000000000000000000",
-        "Faucet RPC error — returned demo faucet credits."
-      )
+      { ok: false, mode: "unavailable", error: "Faucet RPC error." },
+      { status: 503 }
     );
   }
 }

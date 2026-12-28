@@ -1,6 +1,6 @@
 "use client";
 
-import { getRpcUrlForChain } from "@/lib/web3/wagmi-config";
+import { getActiveDeployment, getRpcUrlForChain } from "@/lib/web3/wagmi-config";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -37,7 +37,6 @@ import {
   formatKyro,
   formatUsdc,
   getChainById,
-  getDeploymentByChainId,
   getExplorerAddressUrl,
   getExplorerTxUrl,
   kyroTokenAbi,
@@ -85,8 +84,6 @@ export default function WalletPage() {
     refreshUser,
     getWalletClient,
     notify,
-    demoBalancesOverride,
-    updateDemoBalances,
     contractsReady,
   } = useKyroAuth();
 
@@ -99,7 +96,7 @@ export default function WalletPage() {
   const [swapAsset, setSwapAsset] = useState<SwapAsset>("ETH");
   const [swapAmount, setSwapAmount] = useState("0.25");
   const [slippagePct, setSlippagePct] = useState("0.5");
-  const [ethPriceUsd, setEthPriceUsd] = useState(3200);
+  const [ethPriceUsd, setEthPriceUsd] = useState(0);
 
   // Faucet state
   const [lastFaucetResult, setLastFaucetResult] = useState<FaucetResponseDTO | null>(null);
@@ -112,14 +109,12 @@ export default function WalletPage() {
   // Lock state
   const [lockAmount, setLockAmount] = useState("2500");
   const [lockDays, setLockDays] = useState<number>(30);
-  const [localLocks, setLocalLocks] = useState<ConvictionLockDTO[]>([]);
-  const [unlockedLocalIds, setUnlockedLocalIds] = useState<Record<string, boolean>>({});
-  const [claimedBonusLocks, setClaimedBonusLocks] = useState<Record<string, boolean>>({});
   const [localActivity, setLocalActivity] = useState<ActivityItemDTO[]>([]);
 
   const dialogRef = useRef<HTMLDialogElement | null>(null);
-  const deployment = useMemo(() => getDeploymentByChainId(chainId), [chainId]);
+  const deployment = useMemo(() => getActiveDeployment(chainId), [chainId]);
   const chain = useMemo(() => getChainById(chainId), [chainId]);
+  const isLocalAnvil = chainId === 31337;
   const isLiveTxReady = Boolean(contractsReady && mode === "live" && isConnected && deployment);
 
   useEffect(() => {
@@ -127,7 +122,7 @@ export default function WalletPage() {
     return () => window.clearInterval(timer);
   }, []);
 
-  // Load live ETH/USDC rate from MockSwapRouter if deployed
+  // Load live ETH/USDC rate from SwapRouter if deployed
   useEffect(() => {
     if (!isLiveTxReady || !deployment || !chain) return;
     let cancelled = false;
@@ -161,45 +156,35 @@ export default function WalletPage() {
   }, [activeModal]);
 
   const balances = useMemo(() => {
-    const base = userDashboard?.balances ?? {
-      eth: 0,
-      usdc: 0,
-      usdt: 0,
-      kyro: 0,
-      isDemo: mode !== "live",
-    };
-    if (demoBalancesOverride) {
-      return {
-        ...base,
-        ...demoBalancesOverride,
-      };
-    }
-    return base;
-  }, [userDashboard?.balances, demoBalancesOverride, mode]);
+    return (
+      userDashboard?.balances ?? {
+        eth: 0,
+        usdc: 0,
+        usdt: 0,
+        kyro: 0,
+        isDemo: false,
+      }
+    );
+  }, [userDashboard?.balances]);
 
   const bonusBackPct = ((tierProfile?.bonusBackBps ?? 500) / 100).toFixed(0);
   const convictionBps = useMemo(() => {
-    const existingActive = [
-      ...(userDashboard?.convictionLocks ?? []),
-      ...localLocks,
-    ]
-      .filter((l) => !l.unlocked && !unlockedLocalIds[l.lockId] && l.unlockTime > nowSec)
+    const existingActive = (userDashboard?.convictionLocks ?? [])
+      .filter((l) => !l.unlocked && l.unlockTime > nowSec)
       .reduce((sum, l) => sum + l.amountKyro, 0);
     return calculateConvictionMultiplierBps(
       BigInt(Math.round(existingActive)) * 10n ** 18n,
       CONVICTION_CAP_BPS,
       BigInt(CONVICTION_FULL_STAKE_KYRO) * 10n ** 18n
     );
-  }, [userDashboard?.convictionLocks, localLocks, unlockedLocalIds, nowSec]);
+  }, [userDashboard?.convictionLocks, nowSec]);
 
   const projectedConvictionLocks = useMemo(() => {
-    const baseLocks = userDashboard?.convictionLocks ?? [];
-    return [...localLocks, ...baseLocks].map((lock) => ({
+    return (userDashboard?.convictionLocks ?? []).map((lock) => ({
       ...lock,
-      unlocked: lock.unlocked || Boolean(unlockedLocalIds[lock.lockId]),
-      active: !lock.unlocked && !unlockedLocalIds[lock.lockId] && lock.unlockTime > nowSec,
+      active: !lock.unlocked && lock.unlockTime > nowSec,
     }));
-  }, [userDashboard?.convictionLocks, localLocks, unlockedLocalIds, nowSec]);
+  }, [userDashboard?.convictionLocks, nowSec]);
 
   const activeBonusLocks = useMemo(() => {
     return (userDashboard?.bonuses ?? []).filter(
@@ -212,10 +197,10 @@ export default function WalletPage() {
       .filter((l) => !l.unlocked)
       .reduce((sum, l) => sum + l.amountKyro, 0);
     const bonus = activeBonusLocks
-      .filter((b) => b.status === "locked" && !claimedBonusLocks[b.id])
+      .filter((b) => b.status === "locked")
       .reduce((sum, b) => sum + b.lockedBonusKyro, 0);
     return conv + bonus;
-  }, [projectedConvictionLocks, activeBonusLocks, claimedBonusLocks]);
+  }, [projectedConvictionLocks, activeBonusLocks]);
 
   const projectedLockBoostBps = useMemo(() => {
     const amt = Number(lockAmount);
@@ -276,6 +261,10 @@ export default function WalletPage() {
       openAuthModal();
       return;
     }
+    if (!isLocalAnvil) {
+      notify("Built-in faucet is only enabled on local Anvil (chain 31337). Use the official Robinhood Chain testnet faucet.", "error");
+      return;
+    }
     setBusyAction("faucet");
     try {
       const res = await fetch("/api/faucet", {
@@ -289,25 +278,16 @@ export default function WalletPage() {
         return;
       }
       setLastFaucetResult(data);
-      if (data.mode === "demo") {
-        updateDemoBalances({
-          eth: data.credited.eth,
-          usdc: data.credited.usdc,
-          usdt: data.credited.usdt,
-          kyro: data.credited.kyro,
-        });
-      } else {
-        await refreshUser();
-      }
+      await refreshUser();
       pushLocalActivity({
         type: "BonusClaimed",
-        title: "Testnet faucet credited",
+        title: "Local Anvil faucet minted",
         description: `Added ${data.credited.eth} ETH, ${formatUsdc(data.credited.usdc)}, ${data.credited.usdt.toLocaleString()} USDT, and ${formatKyro(data.credited.kyro)}.`,
         poolAddress: null,
         ticker: null,
         amount: data.credited.usdc,
         symbol: "USDC",
-        txHash: data.txHashes[0] ?? "0xpreview",
+        txHash: data.txHashes[0] ?? "",
       });
       notify(data.message, "success");
     } catch {
@@ -323,8 +303,16 @@ export default function WalletPage() {
       openAuthModal();
       return;
     }
+    if (!isLiveTxReady || !deployment || !chain) {
+      notify("On-chain swap router is not deployed on this network yet.", "error");
+      return;
+    }
     if (!Number.isFinite(swapNumeric) || swapNumeric <= 0) {
       notify("Enter a valid swap amount.", "error");
+      return;
+    }
+    if (swapAsset === "ETH" && ethPriceUsd <= 0) {
+      notify("Live ETH/USDC quote unavailable from swap router.", "error");
       return;
     }
     const available = swapAsset === "ETH" ? balances.eth : balances.usdt;
@@ -335,75 +323,56 @@ export default function WalletPage() {
 
     setBusyAction("swap");
     try {
-      if (isLiveTxReady && deployment && chain) {
-        const walletClient = await getWalletClient();
-        if (!walletClient?.account) throw new Error("Wallet signer unavailable.");
-        const rpc = getRpcUrlForChain(chain.id);
-        const publicClient = createPublicClient({ chain, transport: http(rpc) });
-        const minOut = parseUnits(swapMinOutUsdc.toFixed(6), 6);
+      const walletClient = await getWalletClient();
+      if (!walletClient?.account) throw new Error("Wallet signer unavailable.");
+      const rpc = getRpcUrlForChain(chain.id);
+      const publicClient = createPublicClient({ chain, transport: http(rpc) });
+      const minOut = parseUnits(swapMinOutUsdc.toFixed(6), 6);
 
-        let txHash: `0x${string}`;
-        if (swapAsset === "ETH") {
-          txHash = await walletClient.writeContract({
-            address: deployment.swapRouter,
-            abi: mockSwapRouterAbi,
-            functionName: "swapExactETHForToken",
-            args: [deployment.usdc, minOut, address],
-            value: parseEther(swapNumeric.toString()),
-            account: walletClient.account,
-            chain,
-          });
-        } else {
-          const amountIn = parseUnits(swapNumeric.toFixed(6), 6);
-          const approveHash = await walletClient.writeContract({
-            address: deployment.usdt,
-            abi: mockERC20Abi,
-            functionName: "approve",
-            args: [deployment.swapRouter, amountIn],
-            account: walletClient.account,
-            chain,
-          });
-          await publicClient.waitForTransactionReceipt({ hash: approveHash });
-          txHash = await walletClient.writeContract({
-            address: deployment.swapRouter,
-            abi: mockSwapRouterAbi,
-            functionName: "swapExactInputSingle",
-            args: [deployment.usdt, deployment.usdc, amountIn, minOut, address],
-            account: walletClient.account,
-            chain,
-          });
-        }
-        await publicClient.waitForTransactionReceipt({ hash: txHash });
-        await refreshUser();
-        pushLocalActivity({
-          type: "PayoutClaimed",
-          title: `Swapped ${swapAsset} to USDC`,
-          description: `${swapNumeric} ${swapAsset} swapped for approx ${formatUsdc(swapGrossUsdc)}.`,
-          poolAddress: null,
-          ticker: null,
-          amount: swapGrossUsdc,
-          symbol: "USDC",
-          txHash,
+      let txHash: `0x${string}`;
+      if (swapAsset === "ETH") {
+        txHash = await walletClient.writeContract({
+          address: deployment.swapRouter,
+          abi: mockSwapRouterAbi,
+          functionName: "swapExactETHForToken",
+          args: [deployment.usdc, minOut, address],
+          value: parseEther(swapNumeric.toString()),
+          account: walletClient.account,
+          chain,
         });
-        notify(`Swap settled (${formatAddress(txHash)}).`, "success");
       } else {
-        updateDemoBalances({
-          eth: swapAsset === "ETH" ? -swapNumeric : 0,
-          usdt: swapAsset === "USDT" ? -swapNumeric : 0,
-          usdc: swapGrossUsdc,
+        const amountIn = parseUnits(swapNumeric.toFixed(6), 6);
+        const approveHash = await walletClient.writeContract({
+          address: deployment.usdt,
+          abi: mockERC20Abi,
+          functionName: "approve",
+          args: [deployment.swapRouter, amountIn],
+          account: walletClient.account,
+          chain,
         });
-        pushLocalActivity({
-          type: "PayoutClaimed",
-          title: `Swapped ${swapAsset} to USDC (preview)`,
-          description: `${swapNumeric} ${swapAsset} converted to ${formatUsdc(swapGrossUsdc)}.`,
-          poolAddress: null,
-          ticker: null,
-          amount: swapGrossUsdc,
-          symbol: "USDC",
-          txHash: "0xpreview",
+        await publicClient.waitForTransactionReceipt({ hash: approveHash });
+        txHash = await walletClient.writeContract({
+          address: deployment.swapRouter,
+          abi: mockSwapRouterAbi,
+          functionName: "swapExactInputSingle",
+          args: [deployment.usdt, deployment.usdc, amountIn, minOut, address],
+          account: walletClient.account,
+          chain,
         });
-        notify(`Preview swap: +${formatUsdc(swapGrossUsdc)} added.`, "success");
       }
+      await publicClient.waitForTransactionReceipt({ hash: txHash });
+      await refreshUser();
+      pushLocalActivity({
+        type: "PayoutClaimed",
+        title: `Swapped ${swapAsset} to USDC`,
+        description: `${swapNumeric} ${swapAsset} swapped for approx ${formatUsdc(swapGrossUsdc)}.`,
+        poolAddress: null,
+        ticker: null,
+        amount: swapGrossUsdc,
+        symbol: "USDC",
+        txHash,
+      });
+      notify(`Swap settled (${formatAddress(txHash)}).`, "success");
       setActiveModal(null);
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Swap failed.";
@@ -440,70 +409,57 @@ export default function WalletPage() {
       notify(`Insufficient ${withdrawAsset} balance.`, "error");
       return;
     }
+    if (!chain || (withdrawAsset !== "ETH" && (!isLiveTxReady || !deployment))) {
+      notify("On-chain token contracts are not deployed on this network yet.", "error");
+      return;
+    }
 
     setBusyAction("withdraw");
     try {
-      if (isLiveTxReady && deployment && chain) {
-        const walletClient = await getWalletClient();
-        if (!walletClient?.account) throw new Error("Wallet signer unavailable.");
-        const rpc = getRpcUrlForChain(chain.id);
-        const publicClient = createPublicClient({ chain, transport: http(rpc) });
+      const walletClient = await getWalletClient();
+      if (!walletClient?.account) throw new Error("Wallet signer unavailable.");
+      const rpc = getRpcUrlForChain(chain.id);
+      const publicClient = createPublicClient({ chain, transport: http(rpc) });
 
-        let txHash: `0x${string}`;
-        if (withdrawAsset === "ETH") {
-          txHash = await walletClient.sendTransaction({
-            account: walletClient.account,
-            to: withdrawTo as `0x${string}`,
-            value: parseEther(amt.toString()),
-            chain,
-          });
-        } else {
-          const tokenAddr =
-            withdrawAsset === "USDC"
-              ? deployment.usdc
-              : withdrawAsset === "USDT"
-                ? deployment.usdt
-                : deployment.kyroToken;
-          const tokenAbi = withdrawAsset === "KYRO" ? kyroTokenAbi : mockERC20Abi;
-          const decimals = withdrawAsset === "KYRO" ? 18 : 6;
-          txHash = await walletClient.writeContract({
-            address: tokenAddr,
-            abi: tokenAbi,
-            functionName: "transfer",
-            args: [withdrawTo as `0x${string}`, parseUnits(amt.toFixed(decimals === 6 ? 6 : 4), decimals)],
-            account: walletClient.account,
-            chain,
-          });
-        }
-        await publicClient.waitForTransactionReceipt({ hash: txHash });
-        await refreshUser();
-        pushLocalActivity({
-          type: "PayoutClaimed",
-          title: `Withdrew ${withdrawAsset}`,
-          description: `Sent ${amt} ${withdrawAsset} to ${formatAddress(withdrawTo)}.`,
-          poolAddress: null,
-          ticker: null,
-          amount: amt,
-          symbol: withdrawAsset === "USDT" ? "USDC" : withdrawAsset,
-          txHash,
+      let txHash: `0x${string}`;
+      if (withdrawAsset === "ETH") {
+        txHash = await walletClient.sendTransaction({
+          account: walletClient.account,
+          to: withdrawTo as `0x${string}`,
+          value: parseEther(amt.toString()),
+          chain,
         });
-        notify(`Sent ${amt} ${withdrawAsset} to ${formatAddress(withdrawTo)}.`, "success");
       } else {
-        updateDemoBalances({
-          [withdrawAsset.toLowerCase()]: -amt,
+        const tokenAddr =
+          withdrawAsset === "USDC"
+            ? deployment!.usdc
+            : withdrawAsset === "USDT"
+              ? deployment!.usdt
+              : deployment!.kyroToken;
+        const tokenAbi = withdrawAsset === "KYRO" ? kyroTokenAbi : mockERC20Abi;
+        const decimals = withdrawAsset === "KYRO" ? 18 : 6;
+        txHash = await walletClient.writeContract({
+          address: tokenAddr,
+          abi: tokenAbi,
+          functionName: "transfer",
+          args: [withdrawTo as `0x${string}`, parseUnits(amt.toFixed(decimals === 6 ? 6 : 4), decimals)],
+          account: walletClient.account,
+          chain,
         });
-        pushLocalActivity({
-          type: "PayoutClaimed",
-          title: `Withdrew ${withdrawAsset} (preview)`,
-          description: `Simulated transfer of ${amt} ${withdrawAsset} to ${formatAddress(withdrawTo)}.`,
-          poolAddress: null,
-          ticker: null,
-          amount: amt,
-          symbol: withdrawAsset === "USDT" ? "USDC" : withdrawAsset,
-          txHash: "0xpreview",
-        });
-        notify(`Preview withdrawal recorded for ${amt} ${withdrawAsset}.`, "info");
       }
+      await publicClient.waitForTransactionReceipt({ hash: txHash });
+      await refreshUser();
+      pushLocalActivity({
+        type: "PayoutClaimed",
+        title: `Withdrew ${withdrawAsset}`,
+        description: `Sent ${amt} ${withdrawAsset} to ${formatAddress(withdrawTo)}.`,
+        poolAddress: null,
+        ticker: null,
+        amount: amt,
+        symbol: withdrawAsset === "USDT" ? "USDC" : withdrawAsset,
+        txHash,
+      });
+      notify(`Sent ${amt} ${withdrawAsset} to ${formatAddress(withdrawTo)}.`, "success");
       setActiveModal(null);
       setWithdrawTo("");
     } catch (err) {
@@ -517,6 +473,10 @@ export default function WalletPage() {
     e.preventDefault();
     if (!address) {
       openAuthModal();
+      return;
+    }
+    if (!isLiveTxReady || !deployment || !chain) {
+      notify("On-chain ConvictionLock contract is not deployed on this network yet.", "error");
       return;
     }
     const amt = Number(lockAmount);
@@ -536,70 +496,43 @@ export default function WalletPage() {
     setBusyAction("lock");
     try {
       const durationSec = BigInt(lockDays * 86_400);
-      if (isLiveTxReady && deployment && chain) {
-        const walletClient = await getWalletClient();
-        if (!walletClient?.account) throw new Error("Wallet signer unavailable.");
-        const rpc = getRpcUrlForChain(chain.id);
-        const publicClient = createPublicClient({ chain, transport: http(rpc) });
-        const amountWei = parseUnits(amt.toString(), 18);
+      const walletClient = await getWalletClient();
+      if (!walletClient?.account) throw new Error("Wallet signer unavailable.");
+      const rpc = getRpcUrlForChain(chain.id);
+      const publicClient = createPublicClient({ chain, transport: http(rpc) });
+      const amountWei = parseUnits(amt.toString(), 18);
 
-        const approveHash = await walletClient.writeContract({
-          address: deployment.kyroToken,
-          abi: kyroTokenAbi,
-          functionName: "approve",
-          args: [deployment.convictionLock, amountWei],
-          account: walletClient.account,
-          chain,
-        });
-        await publicClient.waitForTransactionReceipt({ hash: approveHash });
+      const approveHash = await walletClient.writeContract({
+        address: deployment.kyroToken,
+        abi: kyroTokenAbi,
+        functionName: "approve",
+        args: [deployment.convictionLock, amountWei],
+        account: walletClient.account,
+        chain,
+      });
+      await publicClient.waitForTransactionReceipt({ hash: approveHash });
 
-        const lockHash = await walletClient.writeContract({
-          address: deployment.convictionLock,
-          abi: convictionLockAbi,
-          functionName: "lock",
-          args: [amountWei, durationSec],
-          account: walletClient.account,
-          chain,
-        });
-        await publicClient.waitForTransactionReceipt({ hash: lockHash });
-        await refreshUser();
-        pushLocalActivity({
-          type: "BonusLocked",
-          title: "Conviction lock created",
-          description: `Locked ${formatKyro(amt)} for ${lockDays} days.`,
-          poolAddress: null,
-          ticker: null,
-          amount: amt,
-          symbol: "KYRO",
-          txHash: lockHash,
-        });
-        notify(`Locked ${formatKyro(amt)} for ${lockDays} days.`, "success");
-      } else {
-        const now = Math.floor(Date.now() / 1000);
-        const newLock: ConvictionLockDTO = {
-          lockId: String(Date.now()),
-          user: address,
-          amountKyro: amt,
-          startTime: now,
-          unlockTime: now + lockDays * 86_400,
-          durationDays: lockDays,
-          unlocked: false,
-          active: true,
-        };
-        setLocalLocks((prev) => [newLock, ...prev]);
-        updateDemoBalances({ kyro: -amt });
-        pushLocalActivity({
-          type: "BonusLocked",
-          title: "Conviction lock created (preview)",
-          description: `Locked ${formatKyro(amt)} for ${lockDays} days.`,
-          poolAddress: null,
-          ticker: null,
-          amount: amt,
-          symbol: "KYRO",
-          txHash: "0xpreview",
-        });
-        notify(`Preview lock: ${formatKyro(amt)} locked for ${lockDays} days.`, "success");
-      }
+      const lockHash = await walletClient.writeContract({
+        address: deployment.convictionLock,
+        abi: convictionLockAbi,
+        functionName: "lock",
+        args: [amountWei, durationSec],
+        account: walletClient.account,
+        chain,
+      });
+      await publicClient.waitForTransactionReceipt({ hash: lockHash });
+      await refreshUser();
+      pushLocalActivity({
+        type: "BonusLocked",
+        title: "Conviction lock created",
+        description: `Locked ${formatKyro(amt)} for ${lockDays} days.`,
+        poolAddress: null,
+        ticker: null,
+        amount: amt,
+        symbol: "KYRO",
+        txHash: lockHash,
+      });
+      notify(`Locked ${formatKyro(amt)} for ${lockDays} days.`, "success");
       setActiveModal(null);
     } catch (err) {
       notify(err instanceof Error ? err.message.slice(0, 140) : "Lock failed.", "error");
@@ -609,40 +542,28 @@ export default function WalletPage() {
   };
 
   const handleUnlockConviction = async (lock: ConvictionLockDTO) => {
+    if (!isLiveTxReady || !deployment || !chain || !/^\d+$/.test(lock.lockId)) {
+      notify("On-chain ConvictionLock contract is not deployed on this network yet.", "error");
+      return;
+    }
     setBusyAction(`unlock-${lock.lockId}`);
     try {
-      if (isLiveTxReady && deployment && chain && /^\d+$/.test(lock.lockId)) {
-        const walletClient = await getWalletClient();
-        if (!walletClient?.account) throw new Error("Wallet signer unavailable.");
-        const rpc = getRpcUrlForChain(chain.id);
-        const publicClient = createPublicClient({ chain, transport: http(rpc) });
+      const walletClient = await getWalletClient();
+      if (!walletClient?.account) throw new Error("Wallet signer unavailable.");
+      const rpc = getRpcUrlForChain(chain.id);
+      const publicClient = createPublicClient({ chain, transport: http(rpc) });
 
-        const txHash = await walletClient.writeContract({
-          address: deployment.convictionLock,
-          abi: convictionLockAbi,
-          functionName: "unlock",
-          args: [BigInt(lock.lockId)],
-          account: walletClient.account,
-          chain,
-        });
-        await publicClient.waitForTransactionReceipt({ hash: txHash });
-        await refreshUser();
-        notify(`Unlocked ${formatKyro(lock.amountKyro)}.`, "success");
-      } else {
-        setUnlockedLocalIds((prev) => ({ ...prev, [lock.lockId]: true }));
-        updateDemoBalances({ kyro: lock.amountKyro });
-        pushLocalActivity({
-          type: "BonusClaimed",
-          title: "Conviction lock unlocked (preview)",
-          description: `Returned ${formatKyro(lock.amountKyro)} to wallet.`,
-          poolAddress: null,
-          ticker: null,
-          amount: lock.amountKyro,
-          symbol: "KYRO",
-          txHash: "0xpreview",
-        });
-        notify(`Unlocked ${formatKyro(lock.amountKyro)} (preview).`, "success");
-      }
+      const txHash = await walletClient.writeContract({
+        address: deployment.convictionLock,
+        abi: convictionLockAbi,
+        functionName: "unlock",
+        args: [BigInt(lock.lockId)],
+        account: walletClient.account,
+        chain,
+      });
+      await publicClient.waitForTransactionReceipt({ hash: txHash });
+      await refreshUser();
+      notify(`Unlocked ${formatKyro(lock.amountKyro)}.`, "success");
     } catch (err) {
       notify(err instanceof Error ? err.message.slice(0, 140) : "Unlock failed.", "error");
     } finally {
@@ -651,30 +572,28 @@ export default function WalletPage() {
   };
 
   const handleClaimBonusLock = async (lockId: string, bonusId: string, amountKyro: number) => {
+    if (!isLiveTxReady || !deployment || !chain || !/^\d+$/.test(lockId)) {
+      notify("On-chain RewardsManager contract is not deployed on this network yet.", "error");
+      return;
+    }
     setBusyAction(`bonus-${bonusId}`);
     try {
-      if (isLiveTxReady && deployment && chain && /^\d+$/.test(lockId)) {
-        const walletClient = await getWalletClient();
-        if (!walletClient?.account) throw new Error("Wallet signer unavailable.");
-        const rpc = getRpcUrlForChain(chain.id);
-        const publicClient = createPublicClient({ chain, transport: http(rpc) });
+      const walletClient = await getWalletClient();
+      if (!walletClient?.account) throw new Error("Wallet signer unavailable.");
+      const rpc = getRpcUrlForChain(chain.id);
+      const publicClient = createPublicClient({ chain, transport: http(rpc) });
 
-        const txHash = await walletClient.writeContract({
-          address: deployment.rewardsManager,
-          abi: rewardsManagerAbi,
-          functionName: "claimLockedBonus",
-          args: [BigInt(lockId)],
-          account: walletClient.account,
-          chain,
-        });
-        await publicClient.waitForTransactionReceipt({ hash: txHash });
-        await refreshUser();
-        notify(`Claimed ${formatKyro(amountKyro)} 4-week bonus.`, "success");
-      } else {
-        setClaimedBonusLocks((prev) => ({ ...prev, [bonusId]: true }));
-        updateDemoBalances({ kyro: amountKyro });
-        notify(`Claimed ${formatKyro(amountKyro)} 4-week bonus (preview).`, "success");
-      }
+      const txHash = await walletClient.writeContract({
+        address: deployment.rewardsManager,
+        abi: rewardsManagerAbi,
+        functionName: "claimLockedBonus",
+        args: [BigInt(lockId)],
+        account: walletClient.account,
+        chain,
+      });
+      await publicClient.waitForTransactionReceipt({ hash: txHash });
+      await refreshUser();
+      notify(`Claimed ${formatKyro(amountKyro)} 4-week bonus.`, "success");
     } catch (err) {
       notify(err instanceof Error ? err.message.slice(0, 140) : "Claim failed.", "error");
     } finally {
@@ -708,14 +627,16 @@ export default function WalletPage() {
             <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
             Swap
           </button>
-          <button
-            type="button"
-            onClick={() => (isConnected ? setActiveModal("faucet") : openAuthModal())}
-            className="kyro-btn-secondary"
-          >
-            <Droplets className="h-4 w-4 text-[#38BDF8]" aria-hidden="true" />
-            Testnet Faucet
-          </button>
+          {isLocalAnvil && (
+            <button
+              type="button"
+              onClick={() => (isConnected ? setActiveModal("faucet") : openAuthModal())}
+              className="kyro-btn-secondary"
+            >
+              <Droplets className="h-4 w-4 text-[#38BDF8]" aria-hidden="true" />
+              Local Faucet
+            </button>
+          )}
           <button
             type="button"
             onClick={() => (isConnected ? setActiveModal("deposit") : openAuthModal())}
@@ -742,7 +663,7 @@ export default function WalletPage() {
             <div>
               <h2 className="text-base font-semibold text-[#F3F6F9]">Connect a wallet to manage funds</h2>
               <p className="mt-0.5 text-sm text-[#A5B4C8]">
-                Sign in with an injected wallet, Google, or email to receive a live address and faucet funds.
+                Connect MetaMask, Rabby, or another injected EVM wallet on {chain?.name ?? "Robinhood Chain"} to view real on-chain balances.
               </p>
             </div>
           </div>
@@ -765,14 +686,12 @@ export default function WalletPage() {
               </span>
             </div>
             <span
-              className="kyro-chip"
+              className="text-xs font-semibold"
               style={{
-                borderColor: isLiveTxReady ? "rgba(34,181,91,0.40)" : "rgba(56,189,248,0.32)",
-                color: isLiveTxReady ? "#5CE08B" : "#38BDF8",
-                backgroundColor: isLiveTxReady ? "rgba(34,181,91,0.14)" : "rgba(56,189,248,0.12)",
+                color: isLiveTxReady ? "#5CE08B" : "#F4C46B",
               }}
             >
-              {isLiveTxReady ? "Live On-Chain" : "Preview Mode"}
+              {isLiveTxReady ? "Live On-Chain" : "Contracts Not Deployed"}
             </span>
           </div>
 
@@ -1137,8 +1056,7 @@ export default function WalletPage() {
             ) : (
               <ul className="mt-4 space-y-3">
                 {activeBonusLocks.map((bonus) => {
-                  const isClaimed =
-                    bonus.status === "lock_claimed" || Boolean(claimedBonusLocks[bonus.id]);
+                  const isClaimed = bonus.status === "lock_claimed";
                   const matured =
                     !isClaimed && bonus.unlockTime !== null && nowSec >= bonus.unlockTime;
                   return (
@@ -1192,13 +1110,15 @@ export default function WalletPage() {
           <div className="kyro-card p-6 text-center">
             <p className="text-sm text-[#A5B4C8]">No wallet activity recorded yet.</p>
             <div className="mt-3 flex justify-center gap-2">
-              <button
-                type="button"
-                onClick={() => (isConnected ? setActiveModal("faucet") : openAuthModal())}
-                className="kyro-btn-secondary"
-              >
-                Use Testnet Faucet
-              </button>
+              {isLocalAnvil && (
+                <button
+                  type="button"
+                  onClick={() => (isConnected ? setActiveModal("faucet") : openAuthModal())}
+                  className="kyro-btn-secondary"
+                >
+                  Use Local Faucet
+                </button>
+              )}
               <Link href="/pools" className="kyro-btn-primary">
                 Browse Open Pools
               </Link>
@@ -1269,7 +1189,7 @@ export default function WalletPage() {
                             <ExternalLink className="h-3 w-3" aria-hidden="true" />
                           </a>
                         ) : (
-                          formatAddress(item.txHash || "preview")
+                          item.txHash ? formatAddress(item.txHash) : "—"
                         )}
                       </td>
                     </tr>
@@ -1293,7 +1213,7 @@ export default function WalletPage() {
         <div className="flex items-center justify-between border-b border-[rgba(255,255,255,0.08)] px-5 py-4">
           <h2 id="wallet-modal-title" className="text-base font-semibold text-[#F3F6F9]">
             {activeModal === "swap" && "Swap into USDC"}
-            {activeModal === "faucet" && "Buy / Testnet Faucet"}
+            {activeModal === "faucet" && "Local Anvil Faucet"}
             {activeModal === "deposit" && "Deposit Funds"}
             {activeModal === "withdraw" && "Withdraw Funds"}
             {activeModal === "lock" && "Lock $KYRO for Conviction Boost"}
@@ -1420,7 +1340,7 @@ export default function WalletPage() {
           {activeModal === "faucet" && (
             <div className="space-y-4">
               <p className="text-sm text-[#A5B4C8]">
-                Request testnet balances to try earnings markets, conviction locks, and disputes. On local Anvil (chain 31337), live tokens are minted directly; in preview mode, demo credits are applied.
+                Mints local test tokens on Anvil (chain 31337) only. The built-in faucet is disabled on Robinhood Chain Testnet and Mainnet — no simulated demo credits are issued in production.
               </p>
               <div className="grid grid-cols-2 gap-2.5 rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#151B22] p-3.5 font-mono text-sm tabular-nums">
                 <div>

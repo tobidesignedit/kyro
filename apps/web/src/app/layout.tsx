@@ -15,14 +15,34 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/$/, "") ||
+  "https://kyro-one-bice.vercel.app";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: "kyro — Earnings Prediction Market on Robinhood Chain",
   description:
     "On-chain parimutuel prediction market for tokenized stock earnings on Robinhood Chain.",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    title: "kyro — Earnings Prediction Market on Robinhood Chain",
+    description:
+      "On-chain parimutuel prediction market for tokenized stock earnings on Robinhood Chain.",
+    url: siteUrl,
+    siteName: "kyro",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "kyro — Earnings Prediction Market on Robinhood Chain",
+    description:
+      "On-chain parimutuel prediction market for tokenized stock earnings on Robinhood Chain.",
+  },
   icons: {
-    icon: [
-      { url: "/favicon.svg", type: "image/svg+xml" },
-    ],
+    icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
     shortcut: "/favicon.svg",
     apple: "/favicon.svg",
   },

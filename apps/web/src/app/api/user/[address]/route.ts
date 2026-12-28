@@ -1,13 +1,88 @@
-import type { UserDashboardDTO } from "@kyro/shared";
+import {
+  DEFAULT_CHAIN_ID,
+  getChainById,
+  type UserDashboardDTO,
+} from "@kyro/shared";
 import { NextRequest, NextResponse } from "next/server";
+import { createPublicClient, formatUnits, http, parseAbi, type Address } from "viem";
 import { z } from "zod";
-import { DEMO_BALANCES, DEMO_USER_ADDRESS, getKyroStore } from "@/lib/db";
+import { DEMO_BALANCES, DEMO_USER_ADDRESS, getKyroStore, isSeedDataEnabled } from "@/lib/db";
+import { resolveDeploymentAddresses } from "@/lib/web3/deployments";
 
 export const dynamic = "force-dynamic";
 
 const paramsSchema = z.object({
   address: z.string().regex(/^0x[0-9a-fA-F]{40}$/, "Invalid wallet address"),
 });
+
+const ERC20_BALANCE_ABI = parseAbi([
+  "function balanceOf(address account) view returns (uint256)",
+]);
+
+const ZERO_ADDR = "0x0000000000000000000000000000000000000000";
+
+async function fetchLiveBalances(address: Address): Promise<{
+  eth: number;
+  usdc: number;
+  usdt: number;
+  kyro: number;
+  isDemo: boolean;
+  contractsDeployed: boolean;
+}> {
+  const rawChainId = Number(process.env.NEXT_PUBLIC_CHAIN_ID ?? DEFAULT_CHAIN_ID);
+  const chainId = Number.isFinite(rawChainId) && rawChainId > 0 ? rawChainId : DEFAULT_CHAIN_ID;
+  const chain = getChainById(chainId);
+  const rpcUrl =
+    process.env.NEXT_PUBLIC_RPC_URL?.trim() || chain?.rpcUrls.default.http[0] || "";
+  const deployment = resolveDeploymentAddresses(chainId);
+  const contractsDeployed = Boolean(deployment);
+
+  if (!rpcUrl) {
+    return { eth: 0, usdc: 0, usdt: 0, kyro: 0, isDemo: false, contractsDeployed };
+  }
+
+  const client = createPublicClient({
+    chain,
+    transport: http(rpcUrl, { timeout: 4_000 }),
+  });
+
+  let eth = 0;
+  let usdc = 0;
+  let usdt = 0;
+  let kyro = 0;
+
+  const readToken = async (token: string | undefined, decimals: number): Promise<number> => {
+    if (!token || token.toLowerCase() === ZERO_ADDR) return 0;
+    try {
+      const bal = await client.readContract({
+        address: token as Address,
+        abi: ERC20_BALANCE_ABI,
+        functionName: "balanceOf",
+        args: [address],
+      });
+      return Number(formatUnits(bal, decimals));
+    } catch {
+      return 0;
+    }
+  };
+
+  try {
+    const [ethWei, usdcVal, usdtVal, kyroVal] = await Promise.all([
+      client.getBalance({ address }).catch(() => 0n),
+      readToken(deployment?.usdc, 6),
+      readToken(deployment?.usdt, 6),
+      readToken(deployment?.kyroToken, 18),
+    ]);
+    eth = Number(formatUnits(ethWei, 18));
+    usdc = usdcVal;
+    usdt = usdtVal;
+    kyro = kyroVal;
+  } catch {
+    // Return real zeroes if RPC call fails — never fabricate demo balances
+  }
+
+  return { eth, usdc, usdt, kyro, isDemo: false, contractsDeployed };
+}
 
 export async function GET(
   _req: NextRequest,
@@ -36,6 +111,7 @@ export async function GET(
       bonuses,
       convictionLocks,
       activity,
+      balancesResult,
     ] = await Promise.all([
       store.getTierProfile(address),
       store.getTierHistory(address),
@@ -44,6 +120,9 @@ export async function GET(
       store.getUserBonuses(address),
       store.getUserConvictionLocks(address),
       store.getUserActivity(address, 30),
+      isSeedDataEnabled() && address === DEMO_USER_ADDRESS
+        ? Promise.resolve({ ...DEMO_BALANCES, contractsDeployed: false })
+        : fetchLiveBalances(address as Address),
     ]);
 
     const activeBets = allBets.filter(
@@ -103,20 +182,11 @@ export async function GET(
       0
     );
 
-    const balances =
-      address === DEMO_USER_ADDRESS
-        ? DEMO_BALANCES
-        : {
-            eth: 0.5,
-            usdc: 2500,
-            usdt: 1000,
-            kyro: 10000,
-            isDemo: true,
-          };
+    const { contractsDeployed, ...balances } = balancesResult;
 
     const payload: UserDashboardDTO = {
       address,
-      mode: process.env.NEXT_PUBLIC_RPC_URL ? "live" : "preview",
+      mode: contractsDeployed ? "live" : "preview",
       balances,
       tierProfile,
       tierHistory,

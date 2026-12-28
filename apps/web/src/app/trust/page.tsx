@@ -67,10 +67,10 @@ export default function TrustPage() {
               Network
             </p>
             <p className="mt-1.5 text-[15px] font-semibold text-[#F3F6F9]">
-              Preview / Local devnet
+              Pre-deployment (Robinhood Chain)
             </p>
             <p className="mt-1 text-xs leading-relaxed text-[#A5B4C8]">
-              Not connected to Robinhood Chain Mainnet (<code className="font-mono text-[12px] text-[#F3F6F9]">4663</code>). Public testnet (<code className="font-mono text-[12px] text-[#F3F6F9]">46630</code>) deployment status: to be confirmed.
+              Smart contracts are <strong className="text-[#F4C46B]">not yet deployed</strong> on Robinhood Chain Testnet (<code className="font-mono text-[12px] text-[#F3F6F9]">46630</code>) or Mainnet (<code className="font-mono text-[12px] text-[#F3F6F9]">4663</code>). See <code className="font-mono text-[12px] text-[#F3F6F9]">/api/health</code> for live status.
             </p>
           </div>
           <div className="rounded-[10px] border border-[rgba(240,178,74,0.34)] bg-[rgba(240,178,74,0.08)] p-4">
@@ -89,10 +89,10 @@ export default function TrustPage() {
               Funds
             </p>
             <p className="mt-1.5 text-[15px] font-semibold text-[#F3F6F9]">
-              Test &amp; simulated funds only
+              No live deposits or trading yet
             </p>
             <p className="mt-1 text-xs leading-relaxed text-[#A5B4C8]">
-              Demo balances and local Anvil test tokens carry zero real monetary value.
+              Simulated demo balances are disabled in production. Real-money markets remain locked until contracts are deployed, audited, and legally approved.
             </p>
           </div>
         </div>

@@ -157,9 +157,10 @@ function buildCuratedFallback(nowSec: number): EarningsCalendarItemDTO[] {
  */
 export async function getEarningsCalendar(options?: {
   forceRefresh?: boolean;
-}): Promise<{ items: EarningsCalendarItemDTO[]; source: "finnhub" | "fmp" | "curated"; cached: boolean }> {
+}): Promise<{ items: EarningsCalendarItemDTO[]; source: "finnhub" | "fmp" | "curated" | "unconfigured"; cached: boolean }> {
   const nowMs = Date.now();
   const nowSec = Math.floor(nowMs / 1000);
+  const seedEnabled = process.env.KYRO_ENABLE_SEED_DATA === "true";
 
   let baseItems: EarningsCalendarItemDTO[];
   let cached = false;
@@ -188,8 +189,15 @@ export async function getEarningsCalendar(options?: {
       }
     }
 
-    baseItems = fetched ?? buildCuratedFallback(nowSec);
-    cachedEarnings = { fetchedAt: nowMs, items: baseItems };
+    if (fetched) {
+      baseItems = fetched;
+      cachedEarnings = { fetchedAt: nowMs, items: baseItems };
+    } else if (seedEnabled) {
+      baseItems = buildCuratedFallback(nowSec);
+      cachedEarnings = { fetchedAt: nowMs, items: baseItems };
+    } else {
+      return { items: [], source: "unconfigured", cached: false };
+    }
   }
 
   // Enrich with live store pool linkage
@@ -218,6 +226,6 @@ export async function getEarningsCalendar(options?: {
   const upcoming = enriched.filter((e) => e.reportTime >= nowSec - 86_400).sort((a, b) => a.reportTime - b.reportTime);
   const past = enriched.filter((e) => e.reportTime < nowSec - 86_400).sort((a, b) => b.reportTime - a.reportTime);
 
-  const source = baseItems[0]?.dataSource ?? "curated";
+  const source = baseItems[0]?.dataSource ?? "unconfigured";
   return { items: [...upcoming, ...past], source, cached };
 }

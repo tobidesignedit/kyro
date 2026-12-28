@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
+import { verifyMessage, type Address } from "viem";
 import { z } from "zod";
 import { getKyroStore } from "@/lib/db";
+import { buildSuggestionMessage } from "@/lib/web3/governance-message";
 
 export const dynamic = "force-dynamic";
+
+const MAX_SIGNATURE_AGE_SEC = 10 * 60;
 
 const suggestionSchema = z.object({
   ticker: z
@@ -19,6 +23,8 @@ const suggestionSchema = z.object({
     .regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD date format"),
   rationale: z.string().trim().min(10).max(400),
   submittedBy: z.string().regex(/^0x[0-9a-fA-F]{40}$/, "Invalid wallet address"),
+  timestamp: z.number().int().positive(),
+  signature: z.string().regex(/^0x[0-9a-fA-F]+$/, "Invalid signature"),
 });
 
 export async function GET() {
@@ -53,6 +59,33 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         { error: "Invalid ticker suggestion", details: parsed.error.flatten() },
         { status: 400 }
+      );
+    }
+
+    const nowSec = Math.floor(Date.now() / 1000);
+    if (Math.abs(nowSec - parsed.data.timestamp) > MAX_SIGNATURE_AGE_SEC) {
+      return NextResponse.json(
+        { error: "Signature timestamp expired. Please sign again." },
+        { status: 401 }
+      );
+    }
+
+    const message = buildSuggestionMessage(parsed.data);
+    let validSig = false;
+    try {
+      validSig = await verifyMessage({
+        address: parsed.data.submittedBy as Address,
+        message,
+        signature: parsed.data.signature as `0x${string}`,
+      });
+    } catch {
+      validSig = false;
+    }
+
+    if (!validSig) {
+      return NextResponse.json(
+        { error: "Invalid wallet signature for submitted address." },
+        { status: 401 }
       );
     }
 

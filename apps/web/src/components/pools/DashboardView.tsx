@@ -36,7 +36,6 @@ export function DashboardView() {
     mode,
     tierProfile,
     userDashboard,
-    demoBalancesOverride,
     loadingUser,
     openAuthModal,
     refreshUser,
@@ -71,10 +70,10 @@ export function DashboardView() {
           <Wallet className="h-6 w-6" aria-hidden="true" />
         </div>
         <h1 className="text-2xl font-bold tracking-[-0.02em] text-[#F3F6F9]">
-          Sign in to view your dashboard
+          Connect wallet to view your dashboard
         </h1>
         <p className="mx-auto mt-2 max-w-md text-sm text-[#A5B4C8]">
-          Connect a wallet or continue with Google or email to track your earnings positions, tier progress, and $KYRO bonuses.
+          Connect a browser wallet to view your real balances, earnings positions, tier progress, and $KYRO rewards.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <button
@@ -82,17 +81,17 @@ export function DashboardView() {
             onClick={openAuthModal}
             className="kyro-btn-primary"
           >
-            Sign in
+            Connect wallet
           </button>
           <Link href="/pools" className="kyro-btn-secondary">
-            Browse open markets
+            Browse markets
           </Link>
         </div>
       </div>
     );
   }
 
-  const balances = demoBalancesOverride ?? userDashboard?.balances ?? {
+  const balances = userDashboard?.balances ?? {
     eth: 0,
     usdc: 0,
     usdt: 0,
@@ -413,7 +412,7 @@ export function DashboardView() {
             Active positions
           </h2>
           <span className="kyro-chip">
-            {mode === "live" ? "On-chain synced" : "Preview data"}
+            {mode === "live" ? "On-chain synced" : "Awaiting contracts"}
           </span>
         </div>
 

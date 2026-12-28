@@ -1,6 +1,6 @@
 "use client";
 
-import { getRpcUrlForChain } from "@/lib/web3/wagmi-config";
+import { getActiveDeployment, getRpcUrlForChain } from "@/lib/web3/wagmi-config";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -24,7 +24,6 @@ import {
   formatKyro,
   formatUsdc,
   getChainById,
-  getDeploymentByChainId,
   poolFactoryAbi,
   resolutionModuleAbi,
   tierRegistryAbi,
@@ -82,7 +81,6 @@ export default function AdminPage() {
     chainId,
     mode,
     isAdmin,
-    switchDemoAccount,
     openAuthModal,
     refreshUser,
     getWalletClient,
@@ -132,7 +130,7 @@ export default function AdminPage() {
   const [upholdChallenger, setUpholdChallenger] = useState(true);
   const dialogRef = useRef<HTMLDialogElement | null>(null);
 
-  const deployment = useMemo(() => getDeploymentByChainId(chainId), [chainId]);
+  const deployment = useMemo(() => getActiveDeployment(chainId), [chainId]);
   const chain = useMemo(() => getChainById(chainId), [chainId]);
   const isLiveTxReady = Boolean(contractsReady && mode === "live" && isConnected && deployment);
 
@@ -292,19 +290,19 @@ export default function AdminPage() {
         dataSource: "SEC EDGAR / Team Verified",
         consensusEps: opEps.trim(),
       };
-      if (isLiveTxReady && deployment) {
-        await runLiveTx(
-          deployment.poolFactory,
-          poolFactoryAbi,
-          opType === "token" ? "createTokenPool" : "createEarningsPool",
-          [reqStruct]
-        );
-        await fetch("/api/sync", { method: "POST" }).catch(() => {});
-        await loadAdminData();
-        notify(`Team pool ${reqStruct.ticker} deployed (0 bond).`, "success");
-      } else {
-        notify(`Preview: Team pool ${reqStruct.ticker} queued (0 bond).`, "success");
+      if (!isLiveTxReady || !deployment) {
+        notify("On-chain contracts are not deployed on this network yet.", "error");
+        return;
       }
+      await runLiveTx(
+        deployment.poolFactory,
+        poolFactoryAbi,
+        opType === "token" ? "createTokenPool" : "createEarningsPool",
+        [reqStruct]
+      );
+      await fetch("/api/sync", { method: "POST" }).catch(() => {});
+      await loadAdminData();
+      notify(`Team pool ${reqStruct.ticker} deployed (0 bond).`, "success");
     } catch (err) {
       notify(err instanceof Error ? err.message.slice(0, 140) : "Create failed.", "error");
     } finally {
@@ -315,40 +313,28 @@ export default function AdminPage() {
   const handleSeedLiquidity = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedSeedPool) return;
+    if (!isLiveTxReady || !deployment) {
+      notify("On-chain contracts are not deployed on this network yet.", "error");
+      return;
+    }
     setBusyAction("seed");
     try {
-      if (isLiveTxReady && deployment) {
-        if (selectedSeedPool.poolType === "token") {
-          await runLiveTx(deployment.treasury, treasuryAbi, "fundTokenPoolBoost", [
-            selectedSeedPool.address as `0x${string}`,
-            parseUnits(boostAmt || "0", 18),
-          ]);
-        } else {
-          await runLiveTx(deployment.treasury, treasuryAbi, "seedEarningsPool", [
-            selectedSeedPool.address as `0x${string}`,
-            parseUnits(seedBeatAmt || "0", 6),
-            parseUnits(seedMissAmt || "0", 6),
-          ]);
-        }
-        await loadAdminData();
+      if (selectedSeedPool.poolType === "token") {
+        await runLiveTx(deployment.treasury, treasuryAbi, "fundTokenPoolBoost", [
+          selectedSeedPool.address as `0x${string}`,
+          parseUnits(boostAmt || "0", 18),
+        ]);
+      } else {
+        await runLiveTx(deployment.treasury, treasuryAbi, "seedEarningsPool", [
+          selectedSeedPool.address as `0x${string}`,
+          parseUnits(seedBeatAmt || "0", 6),
+          parseUnits(seedMissAmt || "0", 6),
+        ]);
       }
+      await loadAdminData();
       const addBeat = Number(seedBeatAmt) || 0;
       const addMiss = Number(seedMissAmt) || 0;
       const addBoost = Number(boostAmt) || 0;
-      setPools((prev) =>
-        prev.map((p) => {
-          if (p.address !== selectedSeedPool.address) return p;
-          if (p.poolType === "token") {
-            return { ...p, boostedPrizePool: p.boostedPrizePool + addBoost };
-          }
-          return {
-            ...p,
-            beatTotal: p.beatTotal + addBeat,
-            missTotal: p.missTotal + addMiss,
-            totalPool: p.totalPool + addBeat + addMiss,
-          };
-        })
-      );
       notify(
         selectedSeedPool.poolType === "token"
           ? `Boosted ${selectedSeedPool.ticker} by ${formatKyro(addBoost)}.`
@@ -365,67 +351,40 @@ export default function AdminPage() {
   const handleConfirmResolverAction = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!resolverModal) return;
+    if (!isLiveTxReady || !deployment) {
+      notify("On-chain contracts are not deployed on this network yet.", "error");
+      return;
+    }
     const { kind, pool, isBeat, slash } = resolverModal;
     setBusyAction(`resolver-${pool.address}`);
     try {
       if (kind === "propose") {
-        if (isLiveTxReady && deployment) {
-          await runLiveTx(deployment.resolutionModule, resolutionModuleAbi, "proposeOutcome", [
-            pool.address as `0x${string}`,
-            Boolean(isBeat),
-            evidenceUri.trim(),
-          ]);
-        }
-        setPools((prev) =>
-          prev.map((p) =>
-            p.address === pool.address
-              ? {
-                  ...p,
-                  state: "Resolving",
-                  proposedOutcome: isBeat ? "Beat" : "Miss",
-                  evidenceUri: evidenceUri.trim(),
-                  disputeDeadline: Math.floor(Date.now() / 1000) + 86_400,
-                }
-              : p
-          )
-        );
+        await runLiveTx(deployment.resolutionModule, resolutionModuleAbi, "proposeOutcome", [
+          pool.address as `0x${string}`,
+          Boolean(isBeat),
+          evidenceUri.trim(),
+        ]);
+        await loadAdminData();
         notify(`Proposed ${isBeat ? "BEAT" : "MISS"} for ${pool.ticker}.`, "success");
       } else if (kind === "dispute") {
-        if (isLiveTxReady && deployment) {
-          await runLiveTx(deployment.resolutionModule, resolutionModuleAbi, "resolveDispute", [
-            pool.address as `0x${string}`,
-            resolveBeat,
-            upholdChallenger,
-          ]);
-        }
-        setPools((prev) =>
-          prev.map((p) =>
-            p.address === pool.address
-              ? {
-                  ...p,
-                  state: "Settled",
-                  disputed: false,
-                  finalOutcome: resolveBeat ? "Beat" : "Miss",
-                }
-              : p
-          )
-        );
+        await runLiveTx(deployment.resolutionModule, resolutionModuleAbi, "resolveDispute", [
+          pool.address as `0x${string}`,
+          resolveBeat,
+          upholdChallenger,
+        ]);
+        await loadAdminData();
         notify(
           `Dispute resolved (${resolveBeat ? "BEAT" : "MISS"}, challenger ${upholdChallenger ? "upheld" : "rejected"}).`,
           "success"
         );
       } else if (kind === "cancel") {
-        if (isLiveTxReady && deployment) {
-          await runLiveTx(
-            deployment.resolutionModule,
-            resolutionModuleAbi,
-            slash ? "cancelAndSlashBond" : "cancelPool",
-            [pool.address as `0x${string}`, cancelReason.trim()]
-          );
-        }
-        setPools((prev) =>
-          prev.map((p) => (p.address === pool.address ? { ...p, state: "Cancelled" } : p))
+        await runLiveTx(
+          deployment.resolutionModule,
+          resolutionModuleAbi,
+          slash ? "cancelAndSlashBond" : "cancelPool",
+          [pool.address as `0x${string}`, cancelReason.trim()]
         );
+        await loadAdminData();
         notify(
           slash
             ? `Cancelled ${pool.ticker} and slashed creator bond.`
@@ -442,20 +401,16 @@ export default function AdminPage() {
   };
 
   const handleFinalizeOutcome = async (pool: PoolDTO) => {
+    if (!isLiveTxReady || !deployment) {
+      notify("On-chain contracts are not deployed on this network yet.", "error");
+      return;
+    }
     setBusyAction(`finalize-${pool.address}`);
     try {
-      if (isLiveTxReady && deployment) {
-        await runLiveTx(deployment.resolutionModule, resolutionModuleAbi, "finalizeOutcome", [
-          pool.address as `0x${string}`,
-        ]);
-      }
-      setPools((prev) =>
-        prev.map((p) =>
-          p.address === pool.address
-            ? { ...p, state: "Settled", finalOutcome: p.proposedOutcome }
-            : p
-        )
-      );
+      await runLiveTx(deployment.resolutionModule, resolutionModuleAbi, "finalizeOutcome", [
+        pool.address as `0x${string}`,
+      ]);
+      await loadAdminData();
       notify(`Finalized ${pool.ticker} as ${pool.proposedOutcome.toUpperCase()}.`, "success");
     } catch (err) {
       notify(err instanceof Error ? err.message.slice(0, 140) : "Finalize failed.", "error");
@@ -470,29 +425,23 @@ export default function AdminPage() {
       notify("Enter a valid recipient wallet address.", "error");
       return;
     }
+    if (!isLiveTxReady || !deployment) {
+      notify("On-chain contracts are not deployed on this network yet.", "error");
+      return;
+    }
     setBusyAction("grant-tier");
     try {
       const expiresAt = grantExpiryDate
         ? Math.floor(new Date(`${grantExpiryDate}T23:59:59Z`).getTime() / 1000)
         : 0;
-      if (isLiveTxReady && deployment) {
-        await runLiveTx(deployment.tierRegistry, tierRegistryAbi, "grantTier", [
-          grantWallet as `0x${string}`,
-          grantTier,
-          grantReason.trim(),
-          BigInt(expiresAt),
-        ]);
-        await refreshUser();
-      }
-      setGrants((prev) => [
-        {
-          address: grantWallet.toLowerCase(),
-          tier: grantTier,
-          reason: grantReason.trim(),
-          expiresAt,
-        },
-        ...prev.filter((g) => g.address.toLowerCase() !== grantWallet.toLowerCase()),
+      await runLiveTx(deployment.tierRegistry, tierRegistryAbi, "grantTier", [
+        grantWallet as `0x${string}`,
+        grantTier,
+        grantReason.trim(),
+        BigInt(expiresAt),
       ]);
+      await refreshUser();
+      await loadAdminData();
       setGrantWallet("");
       notify(`Granted Tier ${grantTier} (${TIERS[grantTier - 1].name}) with Team mark.`, "success");
     } catch (err) {
@@ -503,15 +452,17 @@ export default function AdminPage() {
   };
 
   const handleEndGrant = async (target: string) => {
+    if (!isLiveTxReady || !deployment) {
+      notify("On-chain contracts are not deployed on this network yet.", "error");
+      return;
+    }
     setBusyAction(`end-grant-${target}`);
     try {
-      if (isLiveTxReady && deployment) {
-        await runLiveTx(deployment.tierRegistry, tierRegistryAbi, "endTierGrant", [
-          target as `0x${string}`,
-        ]);
-        await refreshUser();
-      }
-      setGrants((prev) => prev.filter((g) => g.address !== target));
+      await runLiveTx(deployment.tierRegistry, tierRegistryAbi, "endTierGrant", [
+        target as `0x${string}`,
+      ]);
+      await refreshUser();
+      await loadAdminData();
       notify(`Ended Team tier grant for ${formatAddress(target)}.`, "success");
     } catch (err) {
       notify(err instanceof Error ? err.message.slice(0, 140) : "End grant failed.", "error");
@@ -521,12 +472,14 @@ export default function AdminPage() {
   };
 
   const handleTogglePause = async () => {
+    if (!isLiveTxReady || !deployment) {
+      notify("On-chain contracts are not deployed on this network yet.", "error");
+      return;
+    }
     const nextPaused = !bettingPaused;
     setBusyAction("toggle-pause");
     try {
-      if (isLiveTxReady && deployment) {
-        await runLiveTx(deployment.poolFactory, poolFactoryAbi, "setBettingPaused", [nextPaused]);
-      }
+      await runLiveTx(deployment.poolFactory, poolFactoryAbi, "setBettingPaused", [nextPaused]);
       setBettingPaused(nextPaused);
       notify(
         nextPaused
@@ -565,24 +518,8 @@ export default function AdminPage() {
             Connected wallet ({address ? formatAddress(address) : "none"}) does not hold Admin, Resolver, Tier Granter, or Pauser roles.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
-            {!isConnected && (
-              <button type="button" onClick={openAuthModal} className="kyro-btn-primary">
-                Connect Team Wallet
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={async () => {
-                if (typeof switchDemoAccount === "function") {
-                  await switchDemoAccount("admin");
-                  notify("Switched to Demo Team Admin wallet.", "success");
-                } else {
-                  openAuthModal();
-                }
-              }}
-              className="kyro-btn-secondary"
-            >
-              Switch to Demo Team Admin
+            <button type="button" onClick={openAuthModal} className="kyro-btn-primary">
+              {isConnected ? "Switch Wallet" : "Connect Team Wallet"}
             </button>
           </div>
         </div>

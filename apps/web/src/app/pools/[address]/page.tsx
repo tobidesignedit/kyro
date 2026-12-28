@@ -88,8 +88,6 @@ export default function PoolDetailPage() {
     mode,
     tierProfile,
     userDashboard,
-    demoBalancesOverride,
-    updateDemoBalances,
     getWalletClient,
     openAuthModal,
     notify,
@@ -152,11 +150,11 @@ export default function PoolDetailPage() {
     );
   }, [pool, side, unitStake, tierDiscountBps, isTokenPool]);
 
-  const balances = demoBalancesOverride ?? userDashboard?.balances ?? {
-    eth: 1,
-    usdc: 5000,
-    usdt: 2500,
-    kyro: 25000,
+  const balances = userDashboard?.balances ?? {
+    eth: 0,
+    usdc: 0,
+    usdt: 0,
+    kyro: 0,
   };
 
   if (detailQuery.isLoading) {
@@ -202,35 +200,33 @@ export default function PoolDetailPage() {
       openAuthModal();
       return;
     }
+    if (!contractsReady || mode !== "live") {
+      notify(
+        `Smart contracts are not yet deployed on chain ${chainId}. Live betting is disabled.`,
+        "error"
+      );
+      return;
+    }
     if (validNum <= 0 || !canBet) return;
     setPlacing(true);
     try {
-      const walletClient = mode === "live" && contractsReady ? await getWalletClient() : null;
-      if (walletClient && mode === "live" && contractsReady) {
-        const hash = await executePlaceBet({
-          walletClient,
-          chainId,
-          owner: address,
-          pool,
-          isBeat: side === "beat",
-          fundingAsset: effectiveAsset,
-          amountInput: validNum,
-        });
-        await triggerIndexerSync();
-        await Promise.all([detailQuery.refetch(), refreshUser()]);
-        notify(`Bet placed on ${pool.ticker} (${hash.slice(0, 10)}...).`, "success");
-      } else {
-        const delta: Partial<{ eth: number; usdc: number; usdt: number; kyro: number }> = {};
-        if (effectiveAsset === "USDC") delta.usdc = -validNum;
-        if (effectiveAsset === "USDT") delta.usdt = -validNum;
-        if (effectiveAsset === "ETH") delta.eth = -validNum;
-        if (effectiveAsset === "KYRO") delta.kyro = -validNum;
-        updateDemoBalances(delta);
-        notify(
-          `Preview bet recorded: ${side.toUpperCase()} ${pool.ticker} (${validNum} ${effectiveAsset}).`,
-          "success"
-        );
+      const walletClient = await getWalletClient();
+      if (!walletClient) {
+        notify("Wallet signer unavailable. Reconnect your browser wallet.", "error");
+        return;
       }
+      const hash = await executePlaceBet({
+        walletClient,
+        chainId,
+        owner: address,
+        pool,
+        isBeat: side === "beat",
+        fundingAsset: effectiveAsset,
+        amountInput: validNum,
+      });
+      await triggerIndexerSync();
+      await Promise.all([detailQuery.refetch(), refreshUser()]);
+      notify(`Bet placed on ${pool.ticker} (${hash.slice(0, 10)}...).`, "success");
     } catch (err) {
       notify(formatShortError(err), "error");
     } finally {
@@ -245,28 +241,31 @@ export default function PoolDetailPage() {
       openAuthModal();
       return;
     }
+    if (!contractsReady || mode !== "live") {
+      notify(
+        `Smart contracts are not yet deployed on chain ${chainId}. Disputes are disabled.`,
+        "error"
+      );
+      return;
+    }
     if (!disputeReason.trim()) return;
     setDisputeBusy(true);
     try {
-      const walletClient = mode === "live" && contractsReady ? await getWalletClient() : null;
-      if (walletClient && mode === "live" && contractsReady) {
-        const hash = await executeDisputeOutcome({
-          walletClient,
-          chainId,
-          owner: address,
-          poolAddress: pool.address as `0x${string}`,
-          reason: disputeReason,
-        });
-        await triggerIndexerSync();
-        await detailQuery.refetch();
-        notify(`Dispute filed (${hash.slice(0, 10)}...).`, "success");
-      } else {
-        updateDemoBalances({ usdc: -DISPUTE_BOND_USDC });
-        notify(
-          `Preview dispute filed with ${DISPUTE_BOND_USDC} USDC bond. Team review pending.`,
-          "info"
-        );
+      const walletClient = await getWalletClient();
+      if (!walletClient) {
+        notify("Wallet signer unavailable. Reconnect your browser wallet.", "error");
+        return;
       }
+      const hash = await executeDisputeOutcome({
+        walletClient,
+        chainId,
+        owner: address,
+        poolAddress: pool.address as `0x${string}`,
+        reason: disputeReason,
+      });
+      await triggerIndexerSync();
+      await detailQuery.refetch();
+      notify(`Dispute filed (${hash.slice(0, 10)}...).`, "success");
       setDisputeReason("");
       setDisputeOpen(false);
     } catch (err) {
@@ -281,21 +280,28 @@ export default function PoolDetailPage() {
       openAuthModal();
       return;
     }
+    if (!contractsReady || mode !== "live") {
+      notify(
+        `Smart contracts are not yet deployed on chain ${chainId}. Finalization is disabled.`,
+        "error"
+      );
+      return;
+    }
     setActionBusy("finalize");
     try {
-      const walletClient = mode === "live" && contractsReady ? await getWalletClient() : null;
-      if (walletClient && mode === "live" && contractsReady) {
-        const hash = await executeFinalizeOutcome({
-          walletClient,
-          chainId,
-          poolAddress: pool.address as `0x${string}`,
-        });
-        await triggerIndexerSync();
-        await Promise.all([detailQuery.refetch(), refreshUser()]);
-        notify(`Outcome finalized (${hash.slice(0, 10)}...).`, "success");
-      } else {
-        notify("Preview mode: outcome finalized cleanly.", "success");
+      const walletClient = await getWalletClient();
+      if (!walletClient) {
+        notify("Wallet signer unavailable. Reconnect your browser wallet.", "error");
+        return;
       }
+      const hash = await executeFinalizeOutcome({
+        walletClient,
+        chainId,
+        poolAddress: pool.address as `0x${string}`,
+      });
+      await triggerIndexerSync();
+      await Promise.all([detailQuery.refetch(), refreshUser()]);
+      notify(`Outcome finalized (${hash.slice(0, 10)}...).`, "success");
     } catch (err) {
       notify(formatShortError(err), "error");
     } finally {
@@ -308,22 +314,29 @@ export default function PoolDetailPage() {
       openAuthModal();
       return;
     }
+    if (!contractsReady || mode !== "live") {
+      notify(
+        `Smart contracts are not yet deployed on chain ${chainId}. Cancellation is disabled.`,
+        "error"
+      );
+      return;
+    }
     setActionBusy("cancel");
     try {
-      const walletClient = mode === "live" && contractsReady ? await getWalletClient() : null;
-      if (walletClient && mode === "live" && contractsReady) {
-        const hash = await executeCancelStalePool({
-          walletClient,
-          chainId,
-          poolAddress: pool.address as `0x${string}`,
-          poolType: pool.poolType,
-        });
-        await triggerIndexerSync();
-        await Promise.all([detailQuery.refetch(), refreshUser()]);
-        notify(`Stale pool cancelled (${hash.slice(0, 10)}...).`, "success");
-      } else {
-        notify("Preview mode: pool cancelled and refunds enabled.", "info");
+      const walletClient = await getWalletClient();
+      if (!walletClient) {
+        notify("Wallet signer unavailable. Reconnect your browser wallet.", "error");
+        return;
       }
+      const hash = await executeCancelStalePool({
+        walletClient,
+        chainId,
+        poolAddress: pool.address as `0x${string}`,
+        poolType: pool.poolType,
+      });
+      await triggerIndexerSync();
+      await Promise.all([detailQuery.refetch(), refreshUser()]);
+      notify(`Stale pool cancelled (${hash.slice(0, 10)}...).`, "success");
     } catch (err) {
       notify(formatShortError(err), "error");
     } finally {

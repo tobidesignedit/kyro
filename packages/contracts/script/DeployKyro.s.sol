@@ -210,15 +210,47 @@ contract DeployKyro is Script {
             }
         }
 
-        // On mainnet hand admin exclusively over to Timelock
+        // On mainnet enforce timelock floor and hand all admin, operational roles, and remaining KYRO off the deployer key
         if (block.chainid == 4663) {
+            require(timelockDelay >= 48 hours, "TIMELOCK_DELAY must be >= 48h on mainnet");
+            address opsMultisig = vm.envAddress("OPS_MULTISIG_ADDRESS");
+            require(opsMultisig != address(0), "OPS_MULTISIG_ADDRESS required on mainnet");
+            address resolverAddr = vm.envOr("RESOLVER_ADDRESS", opsMultisig);
+            address pauserAddr = vm.envOr("PAUSER_ADDRESS", opsMultisig);
+            address tierGranterAddr = vm.envOr("TIER_GRANTER_ADDRESS", opsMultisig);
+            address treasuryMultisig = vm.envOr("TREASURY_MULTISIG_ADDRESS", opsMultisig);
+
+            ResolutionModule resolution = ResolutionModule(d.resolutionModule);
+
+            // Grant operational roles to multisig/dedicated signers
+            treasury.grantRole(treasury.SEEDER_ROLE(), opsMultisig);
+            tierRegistry.grantRole(tierRegistry.TIER_GRANTER_ROLE(), tierGranterAddr);
+            resolution.grantRole(resolution.RESOLVER_ROLE(), resolverAddr);
+            poolFactory.grantRole(poolFactory.PAUSER_ROLE(), pauserAddr);
+
+            // Revoke all deployer operational roles
+            treasury.revokeRole(treasury.SEEDER_ROLE(), deployer);
+            tierRegistry.revokeRole(tierRegistry.FACTORY_ROLE(), deployer);
+            tierRegistry.revokeRole(tierRegistry.TIER_GRANTER_ROLE(), deployer);
+            rewardsManager.revokeRole(rewardsManager.FACTORY_ROLE(), deployer);
+            resolution.revokeRole(resolution.FACTORY_ROLE(), deployer);
+            resolution.revokeRole(resolution.RESOLVER_ROLE(), deployer);
+            poolFactory.revokeRole(poolFactory.PAUSER_ROLE(), deployer);
+
+            // Move remaining 20M $KYRO from deployer to treasury multisig
+            uint256 deployerKyro = kyroToken.balanceOf(deployer);
+            if (deployerKyro > 0) {
+                kyroToken.transfer(treasuryMultisig, deployerKyro);
+            }
+
+            // Hand DEFAULT_ADMIN_ROLE exclusively to KyroTimelock
             bytes32 adminRole = treasury.DEFAULT_ADMIN_ROLE();
             treasury.grantRole(adminRole, d.timelock);
             tierRegistry.grantRole(adminRole, d.timelock);
             ConvictionLock(d.convictionLock).grantRole(adminRole, d.timelock);
             rewardsManager.grantRole(adminRole, d.timelock);
             poolFactory.grantRole(adminRole, d.timelock);
-            ResolutionModule(d.resolutionModule).grantRole(adminRole, d.timelock);
+            resolution.grantRole(adminRole, d.timelock);
             EntryRouter(d.entryRouter).grantRole(adminRole, d.timelock);
             tierBadge.grantRole(adminRole, d.timelock);
 
@@ -227,7 +259,7 @@ contract DeployKyro is Script {
             ConvictionLock(d.convictionLock).renounceRole(adminRole, deployer);
             rewardsManager.renounceRole(adminRole, deployer);
             poolFactory.renounceRole(adminRole, deployer);
-            ResolutionModule(d.resolutionModule).renounceRole(adminRole, deployer);
+            resolution.renounceRole(adminRole, deployer);
             EntryRouter(d.entryRouter).renounceRole(adminRole, deployer);
             tierBadge.renounceRole(adminRole, deployer);
             timelock.renounceRole(timelock.DEFAULT_ADMIN_ROLE(), deployer);

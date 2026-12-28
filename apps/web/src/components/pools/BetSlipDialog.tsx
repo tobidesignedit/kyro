@@ -46,8 +46,6 @@ export function BetSlipDialog({
     mode,
     tierProfile,
     userDashboard,
-    demoBalancesOverride,
-    updateDemoBalances,
     getWalletClient,
     openAuthModal,
     notify,
@@ -77,11 +75,11 @@ export function BetSlipDialog({
     }
   }, [pool?.address, pool?.poolType]);
 
-  const balances = demoBalancesOverride ?? userDashboard?.balances ?? {
-    eth: 1,
-    usdc: 5000,
-    usdt: 2500,
-    kyro: 25000,
+  const balances = userDashboard?.balances ?? {
+    eth: 0,
+    usdc: 0,
+    usdt: 0,
+    kyro: 0,
   };
 
   const amountNum = Number.parseFloat(amountRaw);
@@ -171,42 +169,39 @@ export function BetSlipDialog({
       openAuthModal();
       return;
     }
+    if (!contractsReady || mode !== "live") {
+      notify(
+        `Smart contracts are not yet deployed on chain ${chainId}. Live betting is disabled.`,
+        "error"
+      );
+      return;
+    }
     if (validNum <= 0 || belowMinBet || exceedsMaxBet || insufficientBalance) {
       return;
     }
 
     setSubmitting(true);
     try {
-      const walletClient = mode === "live" && contractsReady ? await getWalletClient() : null;
-      if (walletClient && mode === "live" && contractsReady) {
-        const hash = await executePlaceBet({
-          walletClient,
-          chainId,
-          owner: address,
-          pool,
-          isBeat: side === "beat",
-          fundingAsset: asset,
-          amountInput: validNum,
-        });
-        await triggerIndexerSync();
-        await refreshUser();
-        notify(
-          `Placed ${side.toUpperCase()} position on ${pool.ticker} (${hash.slice(0, 10)}...).`,
-          "success"
-        );
-      } else {
-        // Clean preview mode simulation
-        const delta: Partial<{ eth: number; usdc: number; usdt: number; kyro: number }> = {};
-        if (asset === "USDC") delta.usdc = -validNum;
-        if (asset === "USDT") delta.usdt = -validNum;
-        if (asset === "ETH") delta.eth = -validNum;
-        if (asset === "KYRO") delta.kyro = -validNum;
-        updateDemoBalances(delta);
-        notify(
-          `Preview bet recorded: ${side.toUpperCase()} ${pool.ticker} with ${validNum} ${asset}.`,
-          "success"
-        );
+      const walletClient = await getWalletClient();
+      if (!walletClient) {
+        notify("Wallet signer unavailable. Reconnect your browser wallet.", "error");
+        return;
       }
+      const hash = await executePlaceBet({
+        walletClient,
+        chainId,
+        owner: address,
+        pool,
+        isBeat: side === "beat",
+        fundingAsset: asset,
+        amountInput: validNum,
+      });
+      await triggerIndexerSync();
+      await refreshUser();
+      notify(
+        `Placed ${side.toUpperCase()} position on ${pool.ticker} (${hash.slice(0, 10)}...).`,
+        "success"
+      );
       onSuccess?.();
       onClose();
     } catch (err) {
@@ -406,8 +401,8 @@ export function BetSlipDialog({
         </div>
 
         {mode === "preview" ? (
-          <p className="text-[12px] text-[#8A9AB0]">
-            Preview mode: simulates bet confirmation locally without gas.
+          <p className="text-[12px] text-[#F4C46B]">
+            Smart contracts are not yet deployed on this network. Live betting is disabled.
           </p>
         ) : null}
 

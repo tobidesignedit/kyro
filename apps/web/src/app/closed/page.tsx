@@ -23,13 +23,11 @@ export default function ClosedPage() {
     userDashboard,
     openAuthModal,
     getWalletClient,
-    updateDemoBalances,
     refreshUser,
     notify,
     contractsReady,
   } = useKyroAuth();
 
-  const [claimedIds, setClaimedIds] = useState<Set<string>>(new Set());
   const [busyKey, setBusyKey] = useState<string | null>(null);
 
   const settledBets = userDashboard?.settledBets ?? [];
@@ -40,8 +38,7 @@ export default function ClosedPage() {
     let refundedUsdc = 0;
 
     for (const bet of settledBets) {
-      const isLocallyClaimed = claimedIds.has(bet.id);
-      const isClaimable = bet.claimable && !bet.claimed && !isLocallyClaimed;
+      const isClaimable = bet.claimable && !bet.claimed;
       const won =
         bet.poolState === "Settled" &&
         ((bet.isBeat && bet.finalOutcome === "Beat") ||
@@ -65,14 +62,11 @@ export default function ClosedPage() {
       claimableKyroBonus,
       refundedUsdc,
     };
-  }, [settledBets, claimedIds, userDashboard?.stats.claimableKyro]);
+  }, [settledBets, userDashboard?.stats.claimableKyro]);
 
   const claimableRows = useMemo(
-    () =>
-      settledBets.filter(
-        (b) => b.claimable && !b.claimed && !claimedIds.has(b.id)
-      ),
-    [settledBets, claimedIds]
+    () => settledBets.filter((b) => b.claimable && !b.claimed),
+    [settledBets]
   );
 
   if (!isConnected || !address) {
@@ -82,7 +76,7 @@ export default function ClosedPage() {
           <Wallet className="h-6 w-6" aria-hidden="true" />
         </div>
         <h1 className="text-2xl font-bold tracking-[-0.02em] text-[#F3F6F9]">
-          Sign in to view settled results
+          Connect wallet to view settled results
         </h1>
         <p className="mx-auto mt-2 max-w-md text-sm text-[#A5B4C8]">
           Check completed earnings pools, refunds, and batch-claim winning payouts in one transaction.
@@ -92,7 +86,7 @@ export default function ClosedPage() {
           onClick={openAuthModal}
           className="kyro-btn-primary mt-6"
         >
-          Sign in
+          Connect Wallet
         </button>
       </div>
     );
@@ -100,39 +94,28 @@ export default function ClosedPage() {
 
   const handleClaimAll = async () => {
     if (claimableRows.length === 0) return;
+    if (!contractsReady || mode !== "live") {
+      notify("On-chain contracts are not deployed on this network yet. Claims cannot be submitted.", "error");
+      return;
+    }
     setBusyKey("all");
     try {
       const uniquePools = Array.from(
         new Set(claimableRows.map((b) => b.poolAddress as `0x${string}`))
       );
-      const walletClient = mode === "live" && contractsReady ? await getWalletClient() : null;
-      if (walletClient && mode === "live" && contractsReady) {
-        const hash = await executeClaimAll({
-          walletClient,
-          chainId,
-          poolAddresses: uniquePools,
-        });
-        await triggerIndexerSync();
-        await refreshUser();
-        notify(`Claimed all payouts (${hash.slice(0, 10)}...).`, "success");
-      } else {
-        const usdcGain = claimableRows
-          .filter((b) => b.settlementSymbol === "USDC")
-          .reduce((s, b) => s + b.estimatedPayout, 0);
-        const kyroGain = claimableRows
-          .filter((b) => b.settlementSymbol === "KYRO")
-          .reduce((s, b) => s + b.estimatedPayout, 0);
-        updateDemoBalances({ usdc: usdcGain, kyro: kyroGain });
-        setClaimedIds((prev) => {
-          const next = new Set(prev);
-          for (const row of claimableRows) next.add(row.id);
-          return next;
-        });
-        notify(
-          `Preview claim complete: +${formatUsdc(usdcGain)}${kyroGain > 0 ? ` and +${Math.round(kyroGain)} KYRO` : ""}.`,
-          "success"
-        );
+      const walletClient = await getWalletClient();
+      if (!walletClient) {
+        notify("Wallet signer unavailable. Reconnect your wallet.", "error");
+        return;
       }
+      const hash = await executeClaimAll({
+        walletClient,
+        chainId,
+        poolAddresses: uniquePools,
+      });
+      await triggerIndexerSync();
+      await refreshUser();
+      notify(`Claimed all payouts (${hash.slice(0, 10)}...).`, "success");
     } catch (err) {
       notify(formatShortError(err), "error");
     } finally {
@@ -141,44 +124,31 @@ export default function ClosedPage() {
   };
 
   const handleClaimRow = async (bet: BetDTO) => {
+    if (!contractsReady || mode !== "live") {
+      notify("On-chain contracts are not deployed on this network yet. Claims cannot be submitted.", "error");
+      return;
+    }
     setBusyKey(bet.id);
     try {
       const isRefund = bet.poolState === "Cancelled";
-      const walletClient = mode === "live" && contractsReady ? await getWalletClient() : null;
-      if (walletClient && mode === "live" && contractsReady) {
-        const hash = await executeClaimSingle({
-          walletClient,
-          chainId,
-          poolAddress: bet.poolAddress as `0x${string}`,
-          poolType: bet.poolType,
-          isRefund,
-        });
-        await triggerIndexerSync();
-        await refreshUser();
-        notify(
-          `${isRefund ? "Refund" : "Payout"} claimed for ${bet.ticker} (${hash.slice(0, 10)}...).`,
-          "success"
-        );
-      } else {
-        if (bet.settlementSymbol === "USDC") {
-          updateDemoBalances({
-            usdc: isRefund ? bet.amount : bet.estimatedPayout,
-          });
-        } else {
-          updateDemoBalances({
-            kyro: isRefund ? bet.amount : bet.estimatedPayout,
-          });
-        }
-        setClaimedIds((prev) => {
-          const next = new Set(prev);
-          next.add(bet.id);
-          return next;
-        });
-        notify(
-          `Preview ${isRefund ? "refund" : "payout"} claimed for ${bet.ticker}.`,
-          "success"
-        );
+      const walletClient = await getWalletClient();
+      if (!walletClient) {
+        notify("Wallet signer unavailable. Reconnect your wallet.", "error");
+        return;
       }
+      const hash = await executeClaimSingle({
+        walletClient,
+        chainId,
+        poolAddress: bet.poolAddress as `0x${string}`,
+        poolType: bet.poolType,
+        isRefund,
+      });
+      await triggerIndexerSync();
+      await refreshUser();
+      notify(
+        `${isRefund ? "Refund" : "Payout"} claimed for ${bet.ticker} (${hash.slice(0, 10)}...).`,
+        "success"
+      );
     } catch (err) {
       notify(formatShortError(err), "error");
     } finally {
@@ -292,7 +262,7 @@ export default function ClosedPage() {
                   !isCancelled &&
                   ((bet.isBeat && bet.finalOutcome === "Beat") ||
                     (!bet.isBeat && bet.finalOutcome === "Miss"));
-                const alreadyClaimed = bet.claimed || claimedIds.has(bet.id);
+                const alreadyClaimed = bet.claimed;
                 const canClaim = bet.claimable && !alreadyClaimed;
 
                 return (

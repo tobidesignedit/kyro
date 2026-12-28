@@ -1,6 +1,6 @@
 "use client";
 
-import { getRpcUrlForChain } from "@/lib/web3/wagmi-config";
+import { getActiveDeployment, getRpcUrlForChain } from "@/lib/web3/wagmi-config";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -24,13 +24,13 @@ import {
   formatCountdown,
   formatKyro,
   getChainById,
-  getDeploymentByChainId,
   kyroGovernorAbi,
   kyroTokenAbi,
   type ProposalDTO,
   type TickerSuggestionDTO,
 } from "@kyro/shared";
 import { useKyroAuth } from "@/lib/web3/auth-context";
+import { buildSuggestionMessage } from "@/lib/web3/governance-message";
 import { TierBadgeIcon } from "@/components/brand/TierBadgeIcon";
 
 function attachLightDismissFallback(
@@ -60,7 +60,6 @@ export default function GovernancePage() {
     openAuthModal,
     getWalletClient,
     notify,
-    demoBalancesOverride,
     contractsReady,
   } = useKyroAuth();
 
@@ -86,10 +85,10 @@ export default function GovernancePage() {
   const [rationale, setRationale] = useState("");
   const dialogRef = useRef<HTMLDialogElement | null>(null);
 
-  const deployment = useMemo(() => getDeploymentByChainId(chainId), [chainId]);
+  const deployment = useMemo(() => getActiveDeployment(chainId), [chainId]);
   const chain = useMemo(() => getChainById(chainId), [chainId]);
   const isLiveTxReady = Boolean(contractsReady && mode === "live" && isConnected && deployment);
-  const kyroBalance = demoBalancesOverride?.kyro ?? userDashboard?.balances.kyro ?? 0;
+  const kyroBalance = userDashboard?.balances.kyro ?? 0;
   const effectiveTier = tierProfile?.effectiveTier ?? 1;
   const canSuggestTicker = effectiveTier >= 3;
 
@@ -160,38 +159,36 @@ export default function GovernancePage() {
     };
   }, [isLiveTxReady, deployment, chain, address]);
 
-  const displayedPower = votingPowerKyro ?? (isDelegated ? kyroBalance : 0);
+  const displayedPower = votingPowerKyro ?? 0;
 
   const handleDelegateSelf = async () => {
     if (!address) {
       openAuthModal();
       return;
     }
+    if (!isLiveTxReady || !deployment || !chain) {
+      notify("On-chain contracts are not deployed on this network yet. Delegation is unavailable.", "error");
+      return;
+    }
     setBusyAction("delegate");
     try {
-      if (isLiveTxReady && deployment && chain) {
-        const walletClient = await getWalletClient();
-        if (!walletClient?.account) throw new Error("Wallet signer unavailable.");
-        const rpc = getRpcUrlForChain(chain.id);
-        const publicClient = createPublicClient({ chain, transport: http(rpc) });
+      const walletClient = await getWalletClient();
+      if (!walletClient?.account) throw new Error("Wallet signer unavailable.");
+      const rpc = getRpcUrlForChain(chain.id);
+      const publicClient = createPublicClient({ chain, transport: http(rpc) });
 
-        const txHash = await walletClient.writeContract({
-          address: deployment.kyroToken,
-          abi: kyroTokenAbi,
-          functionName: "delegate",
-          args: [address],
-          account: walletClient.account,
-          chain,
-        });
-        await publicClient.waitForTransactionReceipt({ hash: txHash });
-        setIsDelegated(true);
-        setVotingPowerKyro(kyroBalance);
-        notify("Voting power delegated to your wallet.", "success");
-      } else {
-        setIsDelegated(true);
-        setVotingPowerKyro(kyroBalance);
-        notify("Preview mode: delegated voting power to self.", "success");
-      }
+      const txHash = await walletClient.writeContract({
+        address: deployment.kyroToken,
+        abi: kyroTokenAbi,
+        functionName: "delegate",
+        args: [address],
+        account: walletClient.account,
+        chain,
+      });
+      await publicClient.waitForTransactionReceipt({ hash: txHash });
+      setIsDelegated(true);
+      setVotingPowerKyro(kyroBalance);
+      notify("Voting power delegated to your wallet.", "success");
     } catch (err) {
       notify(err instanceof Error ? err.message.slice(0, 140) : "Delegation failed.", "error");
     } finally {
@@ -204,27 +201,29 @@ export default function GovernancePage() {
       openAuthModal();
       return;
     }
+    if (!isLiveTxReady || !deployment || !chain || !/^\d+$/.test(proposal.id)) {
+      notify("On-chain governance contract is not deployed on this network yet.", "error");
+      return;
+    }
     const supportCode = choice === "against" ? 0 : choice === "for" ? 1 : 2;
     const weight = Math.max(displayedPower, kyroBalance, 1);
 
     setBusyAction(`vote-${proposal.id}`);
     try {
-      if (isLiveTxReady && deployment && chain && /^\d+$/.test(proposal.id)) {
-        const walletClient = await getWalletClient();
-        if (!walletClient?.account) throw new Error("Wallet signer unavailable.");
-        const rpc = getRpcUrlForChain(chain.id);
-        const publicClient = createPublicClient({ chain, transport: http(rpc) });
+      const walletClient = await getWalletClient();
+      if (!walletClient?.account) throw new Error("Wallet signer unavailable.");
+      const rpc = getRpcUrlForChain(chain.id);
+      const publicClient = createPublicClient({ chain, transport: http(rpc) });
 
-        const txHash = await walletClient.writeContract({
-          address: deployment.governor,
-          abi: kyroGovernorAbi,
-          functionName: "castVote",
-          args: [BigInt(proposal.id), supportCode],
-          account: walletClient.account,
-          chain,
-        });
-        await publicClient.waitForTransactionReceipt({ hash: txHash });
-      }
+      const txHash = await walletClient.writeContract({
+        address: deployment.governor,
+        abi: kyroGovernorAbi,
+        functionName: "castVote",
+        args: [BigInt(proposal.id), supportCode],
+        account: walletClient.account,
+        chain,
+      });
+      await publicClient.waitForTransactionReceipt({ hash: txHash });
       setVotedMap((prev) => ({ ...prev, [proposal.id]: choice }));
       setProposals((prev) =>
         prev.map((p) => {
@@ -256,16 +255,36 @@ export default function GovernancePage() {
     }
     setBusyAction("suggest");
     try {
+      const walletClient = await getWalletClient();
+      if (!walletClient?.account) {
+        notify("Connect a signing wallet to authenticate your ticker suggestion.", "error");
+        return;
+      }
+      const normalizedTicker = ticker.trim().toUpperCase();
+      const timestamp = Math.floor(Date.now() / 1000);
+      const message = buildSuggestionMessage({
+        ticker: normalizedTicker,
+        expectedReportDate: expectedDate,
+        submittedBy: address,
+        timestamp,
+      });
+      const signature = await walletClient.signMessage({
+        account: walletClient.account,
+        message,
+      });
+
       const res = await fetch("/api/governance", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          ticker: ticker.trim().toUpperCase(),
+          ticker: normalizedTicker,
           company: company.trim(),
           sector,
           expectedReportDate: expectedDate,
           rationale: rationale.trim(),
           submittedBy: address,
+          timestamp,
+          signature,
         }),
       });
       const data = (await res.json()) as { suggestion?: TickerSuggestionDTO; error?: string };
@@ -281,8 +300,8 @@ export default function GovernancePage() {
       setRationale("");
       setSuggestOpen(false);
       notify("Ticker suggestion posted to governance queue.", "success");
-    } catch {
-      notify("Failed to submit ticker suggestion.", "error");
+    } catch (err) {
+      notify(err instanceof Error ? err.message.slice(0, 140) : "Failed to submit ticker suggestion.", "error");
     } finally {
       setBusyAction(null);
     }

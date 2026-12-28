@@ -156,6 +156,10 @@ interface DbBackend {
 /* Memory backend (Vercel serverless fallback without DATABASE_URL)           */
 /* -------------------------------------------------------------------------- */
 
+export function isSeedDataEnabled(): boolean {
+  return process.env.KYRO_ENABLE_SEED_DATA === "true";
+}
+
 function createMemoryBackend(): DbBackend {
   const pools = new Map<string, PoolRow>();
   const bets = new Map<string, BetRow>();
@@ -174,17 +178,19 @@ function createMemoryBackend(): DbBackend {
     mode: "memory",
     async init() {
       if (seeded) return;
-      const seed: Snapshot = buildSeedData();
-      for (const r of seed.pools) pools.set(normAddr(r.address), { ...r, address: normAddr(r.address) });
-      for (const r of seed.bets) bets.set(r.id, { ...r, poolAddress: normAddr(r.poolAddress), bettor: normAddr(r.bettor) });
-      for (const r of seed.claims) claims.set(r.id, { ...r, poolAddress: normAddr(r.poolAddress), user: normAddr(r.user) });
-      for (const r of seed.bonuses) bonuses.set(r.id, { ...r, poolAddress: normAddr(r.poolAddress), user: normAddr(r.user) });
-      for (const r of seed.convictionLocks) convictionLocks.set(r.lockId, { ...r, user: normAddr(r.user) });
-      for (const r of seed.tierProfiles) tierProfiles.set(normAddr(r.address), { ...r, address: normAddr(r.address) });
-      for (const r of seed.tierEvents) tierEvents.set(r.id, { ...r, user: normAddr(r.user) });
-      for (const r of seed.proposals) proposals.set(r.id, { ...r });
-      for (const r of seed.tickerSuggestions) tickerSuggestions.set(r.id, { ...r, submittedBy: normAddr(r.submittedBy) });
-      for (const r of seed.activityLog) activityLog.set(r.id, { ...r, address: normAddr(r.address) });
+      if (isSeedDataEnabled()) {
+        const seed: Snapshot = buildSeedData();
+        for (const r of seed.pools) pools.set(normAddr(r.address), { ...r, address: normAddr(r.address) });
+        for (const r of seed.bets) bets.set(r.id, { ...r, poolAddress: normAddr(r.poolAddress), bettor: normAddr(r.bettor) });
+        for (const r of seed.claims) claims.set(r.id, { ...r, poolAddress: normAddr(r.poolAddress), user: normAddr(r.user) });
+        for (const r of seed.bonuses) bonuses.set(r.id, { ...r, poolAddress: normAddr(r.poolAddress), user: normAddr(r.user) });
+        for (const r of seed.convictionLocks) convictionLocks.set(r.lockId, { ...r, user: normAddr(r.user) });
+        for (const r of seed.tierProfiles) tierProfiles.set(normAddr(r.address), { ...r, address: normAddr(r.address) });
+        for (const r of seed.tierEvents) tierEvents.set(r.id, { ...r, user: normAddr(r.user) });
+        for (const r of seed.proposals) proposals.set(r.id, { ...r });
+        for (const r of seed.tickerSuggestions) tickerSuggestions.set(r.id, { ...r, submittedBy: normAddr(r.submittedBy) });
+        for (const r of seed.activityLog) activityLog.set(r.id, { ...r, address: normAddr(r.address) });
+      }
       seeded = true;
     },
     async listPools() { return [...pools.values()]; },
@@ -278,7 +284,7 @@ async function createSqliteBackend(url: string): Promise<DbBackend> {
       }
 
       const existing = await db.select().from(sqlitePools).limit(1);
-      if (existing.length === 0) {
+      if (existing.length === 0 && isSeedDataEnabled()) {
         const seed = buildSeedData();
         for (const r of seed.pools) {
           await db.insert(sqlitePools).values({ ...r, address: normAddr(r.address) }).onConflictDoNothing();
@@ -466,7 +472,7 @@ async function createPostgresBackend(url: string): Promise<DbBackend> {
       }
 
       const existing = await db.select().from(pgPools).limit(1);
-      if (existing.length === 0) {
+      if (existing.length === 0 && isSeedDataEnabled()) {
         const seed = buildSeedData();
         for (const r of seed.pools) {
           await db.insert(pgPools).values({ ...r, address: normAddr(r.address) }).onConflictDoNothing();

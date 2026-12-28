@@ -19,6 +19,7 @@ import {
   type Address,
 } from "viem";
 import { getKyroStore } from "./store";
+import { resolveDeploymentAddresses } from "../web3/deployments";
 
 const CHUNK_SIZE = 2_000n;
 const TRACKED_EVENTS = new Set([
@@ -45,15 +46,23 @@ interface GeneratedExports {
 
 async function loadGeneratedContracts(chainId: number): Promise<GeneratedExports> {
   const sharedMod = (await import("@kyro/shared")) as Record<string, unknown>;
+  const resolved = resolveDeploymentAddresses(chainId);
   const rawDeployments = (sharedMod.kyroDeployments ??
     sharedMod.DEPLOYMENTS ??
     sharedMod.deployments ??
     {}) as Record<string, Record<string, string>>;
-  const chainMap = rawDeployments[String(chainId)] ?? {};
+  const chainMap = (resolved ?? rawDeployments[String(chainId)] ?? {}) as Record<
+    string,
+    string | number
+  >;
 
   const chainAddresses: Record<string, Address> = {};
   for (const [k, v] of Object.entries(chainMap)) {
-    if (typeof v === "string" && /^0x[0-9a-fA-F]{40}$/.test(v)) {
+    if (
+      typeof v === "string" &&
+      /^0x[0-9a-fA-F]{40}$/.test(v) &&
+      v.toLowerCase() !== "0x0000000000000000000000000000000000000000"
+    ) {
       chainAddresses[k] = v.toLowerCase() as Address;
     }
   }
@@ -111,8 +120,7 @@ function outcomeName(val: unknown): "None" | "Beat" | "Miss" {
 function resolveRpcUrl(chainId: number): string | null {
   const configured = process.env.NEXT_PUBLIC_RPC_URL?.trim();
   if (configured) return configured;
-  if (chainId === 31337) return "http://127.0.0.1:8545";
-  return null;
+  return getChainById(chainId)?.rpcUrls.default.http[0] ?? null;
 }
 
 /**

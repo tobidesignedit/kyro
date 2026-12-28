@@ -27,20 +27,12 @@ import {
   ANVIL_ACCOUNTS,
   APP_CHAIN_ID,
   APP_RPC_URL,
-  DEMO_USER_ADDRESS,
+  LOCAL_EMBEDDED_AUTH_ENABLED,
   getActiveDeployment,
   getAddChainParams,
   getAdminAddress,
   getRpcUrlForChain,
-  isLoopbackRpcUrl,
 } from "./wagmi-config";
-
-export interface DemoBalancesState {
-  eth: number;
-  usdc: number;
-  usdt: number;
-  kyro: number;
-}
 
 export interface KyroToast {
   id: string;
@@ -54,22 +46,22 @@ export interface KyroAuthContextValue {
   authMethod: "wallet" | "google" | "email" | "demo" | null;
   email: string | null;
   chainId: number;
+  targetChainId: number;
+  isWrongNetwork: boolean;
   mode: "live" | "preview";
   tierProfile: TierProfileDTO | null;
   userDashboard: UserDashboardDTO | null;
   isAdmin: boolean;
   loadingUser: boolean;
   connectInjected: () => Promise<void>;
+  switchToAppChain: () => Promise<void>;
   signInWithGoogle: (email?: string) => Promise<void>;
   signInWithEmail: (email: string) => Promise<void>;
-  switchDemoAccount: (role: "user" | "whale" | "admin") => Promise<void>;
   disconnect: () => void;
   refreshUser: () => Promise<void>;
   openAuthModal: () => void;
   getWalletClient: () => Promise<any | null>;
   notify: (message: string, tone?: "success" | "error" | "info") => void;
-  demoBalancesOverride: DemoBalancesState | null;
-  updateDemoBalances: (delta: Partial<DemoBalancesState>) => void;
   contractsReady: boolean;
 }
 
@@ -97,8 +89,6 @@ export function AuthProvider({ children, onOpenAuthModalRef }: AuthProviderProps
   const [hydrated, setHydrated] = useState(false);
   const [userDashboard, setUserDashboard] = useState<UserDashboardDTO | null>(null);
   const [loadingUser, setLoadingUser] = useState(false);
-  const [demoBalancesOverride, setDemoBalancesOverride] =
-    useState<DemoBalancesState | null>(null);
   const [toasts, setToasts] = useState<KyroToast[]>([]);
   const localModalListeners = useRef<Set<() => void>>(new Set());
 
@@ -120,7 +110,17 @@ export function AuthProvider({ children, onOpenAuthModalRef }: AuthProviderProps
   useEffect(() => {
     const stored = loadStoredSession();
     if (stored) {
-      setSession(stored);
+      // Drop any legacy demo session left in localStorage from earlier builds
+      if (stored.method === "demo") {
+        clearStoredSession();
+      } else if (
+        (stored.method === "google" || stored.method === "email") &&
+        !LOCAL_EMBEDDED_AUTH_ENABLED
+      ) {
+        clearStoredSession();
+      } else {
+        setSession(stored);
+      }
     }
     setHydrated(true);
   }, []);
@@ -128,64 +128,52 @@ export function AuthProvider({ children, onOpenAuthModalRef }: AuthProviderProps
   const chainId = session?.chainId ?? APP_CHAIN_ID;
   const address = session?.address ?? null;
   const contractsReady = useMemo(
-    () => Boolean(getActiveDeployment(chainId) || getActiveDeployment(APP_CHAIN_ID)),
-    [chainId]
+    () => Boolean(getActiveDeployment(APP_CHAIN_ID)),
+    []
+  );
+
+  const isWrongNetwork = Boolean(
+    address && session?.method === "wallet" && chainId !== APP_CHAIN_ID
   );
 
   const mode: "live" | "preview" = useMemo(() => {
-    if (userDashboard?.mode === "live" && contractsReady && APP_RPC_URL) {
-      return "live";
-    }
-    if (APP_RPC_URL && contractsReady) return "live";
-    return "preview";
-  }, [contractsReady, userDashboard?.mode]);
+    return APP_RPC_URL && contractsReady ? "live" : "preview";
+  }, [contractsReady]);
 
   const isAdmin = useMemo(() => {
     if (!address) return false;
-    if (session?.method === "demo" && session.demoRole === "admin") return true;
     const normalized = address.toLowerCase();
-    return (
-      normalized === getAdminAddress() ||
-      normalized === ANVIL_ACCOUNTS.admin.toLowerCase()
-    );
-  }, [address, session?.demoRole, session?.method]);
+    const envAdmin = process.env.NEXT_PUBLIC_ADMIN_ADDRESS?.trim().toLowerCase();
+    if (envAdmin && normalized === envAdmin) return true;
+    if (APP_CHAIN_ID === 31337 && normalized === getAdminAddress()) return true;
+    if (APP_CHAIN_ID === 31337 && normalized === ANVIL_ACCOUNTS.admin.toLowerCase()) {
+      return true;
+    }
+    return false;
+  }, [address]);
 
-  const fetchUserDashboard = useCallback(
-    async (targetAddress: `0x${string}`) => {
-      setLoadingUser(true);
-      try {
-        const res = await fetch(`/api/user/${targetAddress}`, {
-          cache: "no-store",
-        });
-        if (!res.ok) {
-          throw new Error(`Failed to fetch profile (${res.status})`);
-        }
-        const data = (await res.json()) as UserDashboardDTO;
-        setUserDashboard(data);
-        setDemoBalancesOverride((prev) =>
-          prev
-            ? prev
-            : {
-                eth: data.balances.eth,
-                usdc: data.balances.usdc,
-                usdt: data.balances.usdt,
-                kyro: data.balances.kyro,
-              }
-        );
-      } catch {
-        setUserDashboard(null);
-      } finally {
-        setLoadingUser(false);
+  const fetchUserDashboard = useCallback(async (targetAddress: `0x${string}`) => {
+    setLoadingUser(true);
+    try {
+      const res = await fetch(`/api/user/${targetAddress}`, {
+        cache: "no-store",
+      });
+      if (!res.ok) {
+        throw new Error(`Failed to fetch profile (${res.status})`);
       }
-    },
-    []
-  );
+      const data = (await res.json()) as UserDashboardDTO;
+      setUserDashboard(data);
+    } catch {
+      setUserDashboard(null);
+    } finally {
+      setLoadingUser(false);
+    }
+  }, []);
 
   useEffect(() => {
     if (!hydrated) return;
     if (!address) {
       setUserDashboard(null);
-      setDemoBalancesOverride(null);
       return;
     }
     void fetchUserDashboard(address);
@@ -203,7 +191,6 @@ export function AuthProvider({ children, onOpenAuthModalRef }: AuthProviderProps
       if (!first || !/^0x[0-9a-fA-F]{40}$/.test(first)) {
         clearStoredSession();
         setSession(null);
-        setDemoBalancesOverride(null);
         return;
       }
       setSession((prev) => {
@@ -237,8 +224,58 @@ export function AuthProvider({ children, onOpenAuthModalRef }: AuthProviderProps
     };
   }, [session?.method]);
 
-  const requestFaucetIfNew = useCallback(
+  const switchToAppChain = useCallback(async () => {
+    const provider = getInjectedProvider();
+    if (!provider) {
+      notify("No browser wallet detected.", "error");
+      return;
+    }
+    const targetHex = `0x${APP_CHAIN_ID.toString(16)}`;
+    try {
+      await provider.request({
+        method: "wallet_switchEthereumChain",
+        params: [{ chainId: targetHex }],
+      });
+    } catch (switchErr) {
+      const errCode = (switchErr as { code?: number })?.code;
+      if (errCode === 4902) {
+        try {
+          await provider.request({
+            method: "wallet_addEthereumChain",
+            params: [getAddChainParams(APP_CHAIN_ID)],
+          });
+        } catch (addErr) {
+          notify(
+            addErr instanceof Error
+              ? addErr.message.slice(0, 120)
+              : "Failed to add Robinhood Chain to your wallet.",
+            "error"
+          );
+          return;
+        }
+      } else {
+        notify(
+          switchErr instanceof Error
+            ? switchErr.message.slice(0, 120)
+            : "Network switch rejected.",
+          "error"
+        );
+        return;
+      }
+    }
+    setSession((prev) => {
+      if (!prev) return prev;
+      const next: StoredAuthSession = { ...prev, chainId: APP_CHAIN_ID };
+      saveStoredSession(next);
+      return next;
+    });
+    const chainName = getChainById(APP_CHAIN_ID)?.name ?? `Chain ${APP_CHAIN_ID}`;
+    notify(`Switched wallet to ${chainName}.`, "success");
+  }, [notify]);
+
+  const requestFaucetIfLocal = useCallback(
     async (targetAddress: `0x${string}`, silent = false) => {
+      if (APP_CHAIN_ID !== 31337) return;
       try {
         const res = await fetch("/api/faucet", {
           method: "POST",
@@ -247,16 +284,14 @@ export function AuthProvider({ children, onOpenAuthModalRef }: AuthProviderProps
         });
         if (!res.ok) return;
         const data = (await res.json()) as FaucetResponseDTO;
-        if (data.ok && !silent) {
+        if (data.ok && data.mode === "live" && !silent) {
           notify(
-            data.mode === "live"
-              ? `Funded with ${data.credited.usdc.toLocaleString()} USDC, ${data.credited.kyro.toLocaleString()} KYRO, and ${data.credited.eth} ETH.`
-              : `Demo wallet ready with ${data.credited.usdc.toLocaleString()} USDC and ${data.credited.kyro.toLocaleString()} KYRO.`,
+            `Funded with ${data.credited.usdc.toLocaleString()} USDC, ${data.credited.kyro.toLocaleString()} KYRO, and ${data.credited.eth} ETH.`,
             "success"
           );
         }
       } catch {
-        // Non-blocking
+        // Non-blocking on local dev
       }
     },
     [notify]
@@ -266,7 +301,7 @@ export function AuthProvider({ children, onOpenAuthModalRef }: AuthProviderProps
     const provider = getInjectedProvider();
     if (!provider) {
       notify(
-        "No browser wallet detected. Install MetaMask or Rabby, or continue with Google/Email.",
+        "No browser wallet detected. Install MetaMask, Rabby, or another EIP-1193 wallet.",
         "error"
       );
       return;
@@ -308,7 +343,7 @@ export function AuthProvider({ children, onOpenAuthModalRef }: AuthProviderProps
           }
         }
       } catch {
-        // Proceed with reported chain ID
+        // Keep reported chain ID so wrong-network banner can prompt the user
       }
 
       const next: StoredAuthSession = {
@@ -320,7 +355,6 @@ export function AuthProvider({ children, onOpenAuthModalRef }: AuthProviderProps
         createdAt: Date.now(),
       };
       saveStoredSession(next);
-      setDemoBalancesOverride(null);
       setSession(next);
       notify("Wallet connected.", "success");
     } catch (err) {
@@ -332,6 +366,13 @@ export function AuthProvider({ children, onOpenAuthModalRef }: AuthProviderProps
 
   const signInWithGoogle = useCallback(
     async (email?: string) => {
+      if (!LOCAL_EMBEDDED_AUTH_ENABLED) {
+        notify(
+          "Google embedded wallet sign-in requires a production auth provider. Connect a browser wallet instead.",
+          "error"
+        );
+        return;
+      }
       const cleanEmail = email?.trim().toLowerCase() || "trader@gmail.com";
       const account = getEmbeddedAccount("google", cleanEmail);
       const existing = loadStoredSession();
@@ -344,22 +385,28 @@ export function AuthProvider({ children, onOpenAuthModalRef }: AuthProviderProps
         address: account.address,
         email: cleanEmail,
         chainId: APP_CHAIN_ID,
-        funded: true,
+        funded: false,
         createdAt: Date.now(),
       };
       saveStoredSession(next);
-      setDemoBalancesOverride(null);
       setSession(next);
       if (shouldFund) {
-        await requestFaucetIfNew(account.address, true);
+        await requestFaucetIfLocal(account.address, true);
       }
-      notify(`Signed in with Google as ${cleanEmail}.`, "success");
+      notify(`Signed in with local embedded wallet (${cleanEmail}).`, "success");
     },
-    [notify, requestFaucetIfNew]
+    [notify, requestFaucetIfLocal]
   );
 
   const signInWithEmail = useCallback(
     async (email: string) => {
+      if (!LOCAL_EMBEDDED_AUTH_ENABLED) {
+        notify(
+          "Email embedded wallet sign-in requires a production auth provider. Connect a browser wallet instead.",
+          "error"
+        );
+        return;
+      }
       const cleanEmail = email.trim().toLowerCase();
       if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
         notify("Enter a valid email address.", "error");
@@ -376,67 +423,24 @@ export function AuthProvider({ children, onOpenAuthModalRef }: AuthProviderProps
         address: account.address,
         email: cleanEmail,
         chainId: APP_CHAIN_ID,
-        funded: true,
+        funded: false,
         createdAt: Date.now(),
       };
       saveStoredSession(next);
-      setDemoBalancesOverride(null);
       setSession(next);
       if (shouldFund) {
-        await requestFaucetIfNew(account.address, true);
+        await requestFaucetIfLocal(account.address, true);
       }
-      notify(`Signed in as ${cleanEmail}.`, "success");
+      notify(`Signed in with local embedded wallet (${cleanEmail}).`, "success");
     },
-    [notify, requestFaucetIfNew]
-  );
-
-  const switchDemoAccount = useCallback(
-    async (role: "user" | "whale" | "admin") => {
-      const isLocalLive = Boolean(APP_RPC_URL) && APP_CHAIN_ID === 31337;
-      let targetAddress: `0x${string}`;
-      if (role === "admin") {
-        targetAddress = ANVIL_ACCOUNTS.admin;
-      } else if (role === "whale") {
-        targetAddress = ANVIL_ACCOUNTS.whale;
-      } else {
-        targetAddress = isLocalLive ? ANVIL_ACCOUNTS.user : DEMO_USER_ADDRESS;
-      }
-
-      const next: StoredAuthSession = {
-        version: 1,
-        method: "demo",
-        address: targetAddress,
-        email:
-          role === "admin"
-            ? "admin@kyro.local"
-            : role === "whale"
-              ? "whale@kyro.local"
-              : "operator@kyro.local",
-        demoRole: role,
-        chainId: APP_CHAIN_ID,
-        funded: true,
-        createdAt: Date.now(),
-      };
-      saveStoredSession(next);
-      setDemoBalancesOverride(null);
-      setSession(next);
-      const roleLabel =
-        role === "admin"
-          ? "Team Admin"
-          : role === "whale"
-            ? "Whale · Runner"
-            : "Demo User · Operator";
-      notify(`Switched to ${roleLabel}.`, "info");
-    },
-    [notify]
+    [notify, requestFaucetIfLocal]
   );
 
   const disconnect = useCallback(() => {
     clearStoredSession();
     setSession(null);
     setUserDashboard(null);
-    setDemoBalancesOverride(null);
-    notify("Signed out.", "info");
+    notify("Wallet disconnected.", "info");
   }, [notify]);
 
   const refreshUser = useCallback(async () => {
@@ -469,10 +473,12 @@ export function AuthProvider({ children, onOpenAuthModalRef }: AuthProviderProps
       });
     }
 
-    const rpcUrl = getRpcUrlForChain(chain.id);
-    if (!rpcUrl) return null;
-
-    if (session.method === "google" || session.method === "email") {
+    if (
+      LOCAL_EMBEDDED_AUTH_ENABLED &&
+      (session.method === "google" || session.method === "email")
+    ) {
+      const rpcUrl = getRpcUrlForChain(chain.id);
+      if (!rpcUrl) return null;
       const account = getEmbeddedAccount(
         session.method,
         session.email ?? `${session.method}@kyro.local`
@@ -484,37 +490,8 @@ export function AuthProvider({ children, onOpenAuthModalRef }: AuthProviderProps
       });
     }
 
-    // Demo account on local Anvil uses unlocked Anvil RPC accounts
-    if (session.method === "demo" && isLoopbackRpcUrl(rpcUrl)) {
-      return createWalletClient({
-        account: session.address,
-        chain,
-        transport: http(rpcUrl),
-      });
-    }
-
     return null;
   }, [session]);
-
-  const updateDemoBalances = useCallback(
-    (delta: Partial<DemoBalancesState>) => {
-      setDemoBalancesOverride((prev) => {
-        const base: DemoBalancesState = prev ?? {
-          eth: userDashboard?.balances.eth ?? 1,
-          usdc: userDashboard?.balances.usdc ?? 5000,
-          usdt: userDashboard?.balances.usdt ?? 2500,
-          kyro: userDashboard?.balances.kyro ?? 25000,
-        };
-        return {
-          eth: Math.max(0, +(base.eth + (delta.eth ?? 0)).toFixed(6)),
-          usdc: Math.max(0, +(base.usdc + (delta.usdc ?? 0)).toFixed(2)),
-          usdt: Math.max(0, +(base.usdt + (delta.usdt ?? 0)).toFixed(2)),
-          kyro: Math.max(0, +(base.kyro + (delta.kyro ?? 0)).toFixed(2)),
-        };
-      });
-    },
-    [userDashboard?.balances]
-  );
 
   const value = useMemo<KyroAuthContextValue>(
     () => ({
@@ -523,22 +500,22 @@ export function AuthProvider({ children, onOpenAuthModalRef }: AuthProviderProps
       authMethod: session?.method ?? null,
       email: session?.email ?? null,
       chainId,
+      targetChainId: APP_CHAIN_ID,
+      isWrongNetwork,
       mode,
       tierProfile: userDashboard?.tierProfile ?? null,
       userDashboard,
       isAdmin,
       loadingUser,
       connectInjected,
+      switchToAppChain,
       signInWithGoogle,
       signInWithEmail,
-      switchDemoAccount,
       disconnect,
       refreshUser,
       openAuthModal,
       getWalletClient,
       notify,
-      demoBalancesOverride,
-      updateDemoBalances,
       contractsReady,
     }),
     [
@@ -546,21 +523,20 @@ export function AuthProvider({ children, onOpenAuthModalRef }: AuthProviderProps
       session?.method,
       session?.email,
       chainId,
+      isWrongNetwork,
       mode,
       userDashboard,
       isAdmin,
       loadingUser,
       connectInjected,
+      switchToAppChain,
       signInWithGoogle,
       signInWithEmail,
-      switchDemoAccount,
       disconnect,
       refreshUser,
       openAuthModal,
       getWalletClient,
       notify,
-      demoBalancesOverride,
-      updateDemoBalances,
       contractsReady,
     ]
   );
@@ -572,7 +548,7 @@ export function AuthProvider({ children, onOpenAuthModalRef }: AuthProviderProps
       <div
         aria-live="polite"
         aria-atomic="true"
-        className="pointer-events-none fixed bottom-4 right-4 z-50 flex w-[min(360px,calc(100vw-32px))] flex-col gap-2"
+        className="pointer-events-none fixed bottom-20 right-4 z-50 flex w-[min(360px,calc(100vw-32px))] flex-col gap-2 md:bottom-4"
       >
         {toasts.map((toast) => (
           <div

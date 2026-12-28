@@ -20,20 +20,36 @@ const TRUST_LINKS = [
 export interface TrustFooterProps {
   mode: "live" | "preview";
   chainId: number;
+  contractsReady?: boolean;
 }
 
-export function TrustFooter({ mode, chainId }: TrustFooterProps) {
+export function TrustFooter({
+  mode,
+  chainId,
+  contractsReady = false,
+}: TrustFooterProps) {
   const isLocal = mode === "live" && chainId === 31337;
   const isTestnet = chainId === 46630;
+  const isMainnet = chainId === 4663;
   const networkSummary = isLocal
     ? "Local devnet (Anvil 31337) — NOT mainnet"
-    : isTestnet && mode === "live"
-      ? "Robinhood Chain Testnet (46630) — NOT mainnet"
-      : "Preview / demo mode (no mainnet connection) — Testnet/Mainnet live status: to be confirmed";
+    : isTestnet
+      ? contractsReady
+        ? "Robinhood Chain Testnet (46630) — contracts live (NOT mainnet)"
+        : "Robinhood Chain Testnet (46630) — contracts NOT yet deployed"
+      : isMainnet
+        ? contractsReady
+          ? "Robinhood Chain Mainnet (4663)"
+          : "Robinhood Chain Mainnet (4663) — contracts NOT yet deployed"
+        : `Chain ${chainId} — contracts NOT yet deployed`;
 
   const fundsSummary = isLocal
     ? "Local test tokens only — no real money or production assets"
-    : "Simulated / test funds only — no real deposits or payouts are live in this preview";
+    : isMainnet && contractsReady
+      ? "Mainnet assets — trade only what you can afford to lose"
+      : contractsReady
+        ? "Testnet tokens only — no real money at risk"
+        : "No contracts deployed on this network yet — real-money trading is NOT active";
 
   return (
     <footer className="border-t border-[rgba(255,255,255,0.08)] bg-[#080A0D] pb-20 md:pb-0">

@@ -4,6 +4,11 @@ import React, { useState } from "react";
 import { Mail, Wallet } from "lucide-react";
 import { Dialog } from "@/components/ui/Dialog";
 import { useKyroAuth } from "@/lib/web3/auth-context";
+import {
+  APP_CHAIN,
+  APP_CHAIN_ID,
+  LOCAL_EMBEDDED_AUTH_ENABLED,
+} from "@/lib/web3/wagmi-config";
 
 export interface AuthModalProps {
   open: boolean;
@@ -11,13 +16,10 @@ export interface AuthModalProps {
 }
 
 export function AuthModal({ open, onClose }: AuthModalProps) {
-  const {
-    connectInjected,
-    signInWithGoogle,
-    signInWithEmail,
-  } = useKyroAuth();
+  const { connectInjected, signInWithGoogle, signInWithEmail, contractsReady } =
+    useKyroAuth();
   const [email, setEmail] = useState("");
-  const [googleEmail, setGoogleEmail] = useState("trader@gmail.com");
+  const [googleEmail, setGoogleEmail] = useState("");
   const [showGoogleInput, setShowGoogleInput] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
 
@@ -36,8 +38,8 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
       open={open}
       onClose={onClose}
       id="kyro-auth-dialog"
-      title="Sign in to kyro"
-      description="Connect a wallet or continue with Google or email to get an instant Robinhood Chain address."
+      title="Connect wallet"
+      description={`Connect a browser wallet for ${APP_CHAIN.name} (chain ${APP_CHAIN_ID}).`}
       maxWidthClass="w-[min(460px,calc(100vw-24px))]"
     >
       <div className="space-y-4">
@@ -51,134 +53,118 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
             <Wallet className="h-4 w-4" aria-hidden="true" />
             <span>{busy === "wallet" ? "Connecting..." : "Connect Wallet"}</span>
           </span>
-          <span className="text-xs font-semibold">
-            MetaMask / Rabby
-          </span>
+          <span className="text-xs font-semibold">MetaMask / Rabby</span>
         </button>
 
-        <div className="relative flex items-center py-0.5">
-          <div className="flex-grow border-t border-[rgba(255,255,255,0.08)]" />
-          <span className="mx-3 text-xs font-semibold uppercase tracking-[0.05em] text-[#8A9AB0]">
-            Or instant account
-          </span>
-          <div className="flex-grow border-t border-[rgba(255,255,255,0.08)]" />
-        </div>
+        {!contractsReady ? (
+          <p className="rounded-[10px] border border-[rgba(240,178,74,0.34)] bg-[rgba(240,178,74,0.08)] p-3 text-xs leading-relaxed text-[#F4C46B]">
+            Note: Kyro smart contracts are not yet deployed on {APP_CHAIN.name}{" "}
+            (chain {APP_CHAIN_ID}). You can connect your wallet and view real
+            native ETH balances, while pool trading and claims unlock once
+            contracts are deployed.
+          </p>
+        ) : null}
 
-        {!showGoogleInput ? (
-          <button
-            type="button"
-            disabled={busy !== null}
-            onClick={() => setShowGoogleInput(true)}
-            className="kyro-btn-secondary w-full justify-between"
-          >
-            <span className="inline-flex items-center gap-2.5">
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                aria-hidden="true"
-                className="shrink-0"
-              >
-                <path
-                  d="M21.8 12.23c0-.72-.06-1.41-.19-2.08H12v3.94h5.49a4.7 4.7 0 0 1-2.04 3.08v2.56h3.3c1.93-1.78 3.05-4.4 3.05-7.5Z"
-                  fill="#4285F4"
-                />
-                <path
-                  d="M12 22c2.76 0 5.07-.91 6.76-2.47l-3.3-2.56c-.91.61-2.08.98-3.46.98-2.66 0-4.91-1.8-5.72-4.21H2.87v2.64A10 10 0 0 0 12 22Z"
-                  fill="#34A853"
-                />
-                <path
-                  d="M6.28 13.74A6 6 0 0 1 5.96 12c0-.6.11-1.19.32-1.74V7.62H2.87A10 10 0 0 0 2 12c0 1.61.39 3.14 1.07 4.38l3.21-2.64Z"
-                  fill="#FBBC05"
-                />
-                <path
-                  d="M12 6.05c1.5 0 2.84.52 3.9 1.53l2.92-2.92C17.06 2.99 14.75 2 12 2a10 10 0 0 0-9.13 5.62l3.41 2.64c.81-2.41 3.06-4.21 5.72-4.21Z"
-                  fill="#EA4335"
-                />
-              </svg>
-              <span>Continue with Google</span>
-            </span>
-            <span className="text-xs text-[#8A9AB0]">Embedded</span>
-          </button>
-        ) : (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              void runAction("google", () => signInWithGoogle(googleEmail));
-            }}
-            className="space-y-2.5 rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#151B22] p-3"
-          >
-            <label
-              htmlFor="kyro-google-email"
-              className="block text-xs font-semibold text-[#A5B4C8]"
-            >
-              Google account email (local embedded wallet)
-            </label>
-            <input
-              id="kyro-google-email"
-              type="email"
-              required
-              value={googleEmail}
-              onChange={(e) => setGoogleEmail(e.target.value)}
-              placeholder="name@gmail.com"
-              className="min-h-[44px] w-full rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#0F1318] px-3 text-sm text-[#F3F6F9] placeholder-[#8595AA] focus:border-[#22B55B]"
-            />
-            <div className="flex gap-2">
-              <button
-                type="submit"
-                disabled={busy !== null}
-                className="kyro-btn-primary flex-1"
-              >
-                {busy === "google" ? "Creating wallet..." : "Continue"}
-              </button>
+        {LOCAL_EMBEDDED_AUTH_ENABLED ? (
+          <>
+            <div className="relative flex items-center py-0.5">
+              <div className="flex-grow border-t border-[rgba(255,255,255,0.08)]" />
+              <span className="mx-3 text-xs font-semibold uppercase tracking-[0.05em] text-[#8A9AB0]">
+                Local dev embedded wallet
+              </span>
+              <div className="flex-grow border-t border-[rgba(255,255,255,0.08)]" />
+            </div>
+
+            {!showGoogleInput ? (
               <button
                 type="button"
-                onClick={() => setShowGoogleInput(false)}
-                className="kyro-btn-secondary"
+                disabled={busy !== null}
+                onClick={() => setShowGoogleInput(true)}
+                className="kyro-btn-secondary w-full justify-between"
               >
-                Cancel
+                <span>Continue with Google (local dev)</span>
+                <span className="text-xs text-[#8A9AB0]">Embedded</span>
               </button>
-            </div>
-          </form>
-        )}
+            ) : (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void runAction("google", () => signInWithGoogle(googleEmail));
+                }}
+                className="space-y-2.5 rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#151B22] p-3"
+              >
+                <label
+                  htmlFor="kyro-google-email"
+                  className="block text-xs font-semibold text-[#A5B4C8]"
+                >
+                  Email (local dev embedded wallet)
+                </label>
+                <input
+                  id="kyro-google-email"
+                  type="email"
+                  required
+                  value={googleEmail}
+                  onChange={(e) => setGoogleEmail(e.target.value)}
+                  placeholder="name@gmail.com"
+                  className="min-h-[44px] w-full rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#0F1318] px-3 text-sm text-[#F3F6F9] placeholder-[#8595AA] focus:border-[#E2E8F0]"
+                />
+                <div className="flex gap-2">
+                  <button
+                    type="submit"
+                    disabled={busy !== null}
+                    className="kyro-btn-primary flex-1"
+                  >
+                    {busy === "google" ? "Creating wallet..." : "Continue"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowGoogleInput(false)}
+                    className="kyro-btn-secondary"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            )}
 
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            void runAction("email", () => signInWithEmail(email));
-          }}
-          className="space-y-2.5"
-        >
-          <label
-            htmlFor="kyro-signin-email"
-            className="sr-only"
-          >
-            Email address
-          </label>
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <input
-              id="kyro-signin-email"
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@domain.com"
-              className="min-h-[44px] flex-1 rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#151B22] px-3 text-sm text-[#F3F6F9] placeholder-[#8A9AB0] focus:border-[#22B55B]"
-            />
-            <button
-              type="submit"
-              disabled={busy !== null}
-              className="kyro-btn-secondary shrink-0"
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void runAction("email", () => signInWithEmail(email));
+              }}
+              className="space-y-2.5"
             >
-              <Mail className="h-4 w-4" aria-hidden="true" />
-              <span>{busy === "email" ? "Signing in..." : "Email"}</span>
-            </button>
-          </div>
-          <p className="text-[12px] leading-relaxed text-[#8A9AB0]">
-            Google and email create a deterministic local embedded wallet stored only in this browser and auto-funded on local Anvil / preview.
+              <label htmlFor="kyro-signin-email" className="sr-only">
+                Email address
+              </label>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <input
+                  id="kyro-signin-email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@domain.com"
+                  className="min-h-[44px] flex-1 rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#151B22] px-3 text-sm text-[#F3F6F9] placeholder-[#8A9AB0] focus:border-[#E2E8F0]"
+                />
+                <button
+                  type="submit"
+                  disabled={busy !== null}
+                  className="kyro-btn-secondary shrink-0"
+                >
+                  <Mail className="h-4 w-4" aria-hidden="true" />
+                  <span>{busy === "email" ? "Signing in..." : "Email"}</span>
+                </button>
+              </div>
+            </form>
+          </>
+        ) : (
+          <p className="text-xs leading-relaxed text-[#8A9AB0]">
+            Connect with an injected Web3 wallet (MetaMask, Rabby, Coinbase
+            Wallet browser extension). Social / email embedded wallets are
+            disabled until a production auth provider is configured.
           </p>
-        </form>
+        )}
       </div>
     </Dialog>
   );

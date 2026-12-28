@@ -26,7 +26,7 @@ import {
 import { KyroLogo } from "@/components/brand/KyroLogo";
 import { TierBadgeIcon, type TierLevel } from "@/components/brand/TierBadgeIcon";
 import { useKyroAuth } from "@/lib/web3/auth-context";
-import { DEMO_SWITCHER_ENABLED } from "@/lib/web3/wagmi-config";
+import { APP_CHAIN } from "@/lib/web3/wagmi-config";
 import { AuthModal } from "./AuthModal";
 import { TrustFooter } from "./TrustFooter";
 
@@ -54,6 +54,10 @@ export function AppShell({ children, openAuthModalRef }: AppShellProps) {
     address,
     isConnected,
     chainId,
+    targetChainId,
+    isWrongNetwork,
+    switchToAppChain,
+    contractsReady,
     mode,
     tierProfile,
     isAdmin,
@@ -345,11 +349,35 @@ export function AppShell({ children, openAuthModalRef }: AppShellProps) {
         </div>
       </header>
 
+      {isWrongNetwork ? (
+        <div
+          role="alert"
+          className="border-b border-[rgba(240,178,74,0.34)] bg-[rgba(240,178,74,0.10)]"
+        >
+          <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-3 px-4 py-2.5 text-sm md:px-6 lg:px-8">
+            <p className="text-[#F4C46B]">
+              Wrong network connected (chain <span className="font-mono font-semibold">{chainId}</span>). Switch to{" "}
+              <span className="font-semibold text-[#F3F6F9]">
+                {APP_CHAIN.name} ({targetChainId})
+              </span>{" "}
+              to interact with kyro.
+            </p>
+            <button
+              type="button"
+              onClick={() => void switchToAppChain()}
+              className="kyro-btn-secondary min-h-[44px] border-[rgba(240,178,74,0.4)] px-4 text-xs text-[#F4C46B] hover:border-[#F4C46B]"
+            >
+              Switch network
+            </button>
+          </div>
+        </div>
+      ) : null}
+
       <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-6 md:px-6 md:py-8 lg:px-8">
         {children}
       </main>
 
-      <TrustFooter mode={mode} chainId={chainId} />
+      <TrustFooter mode={mode} chainId={chainId} contractsReady={contractsReady} />
 
       {/* Mobile Bottom Navigation Bar: 4 items (>= 44px touch targets) */}
       <nav

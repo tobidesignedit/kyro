@@ -491,21 +491,40 @@ function PoolsContent() {
           </button>
         </div>
       ) : filteredPools.length === 0 ? (
-        <div className="kyro-card p-8 text-center">
-          <p className="text-base font-semibold text-[#F3F6F9]">
-            No markets match this filter
-          </p>
-          <p className="mt-1 text-[15px] text-[#A5B4C8]">
-            Clear your search or reset filters to view all pools.
-          </p>
-          <button
-            type="button"
-            onClick={resetAllFilters}
-            className="kyro-btn-secondary mt-4"
-          >
-            Reset filters
-          </button>
-        </div>
+        allPools.length === 0 ? (
+          <div className="kyro-card p-8 text-center">
+            <p className="text-base font-semibold text-[#F3F6F9]">
+              No live markets deployed yet
+            </p>
+            <p className="mx-auto mt-1.5 max-w-lg text-[15px] text-[#A5B4C8]">
+              Simulated seed pools are disabled in production. On-chain markets will appear automatically once Kyro contracts are deployed on Robinhood Chain and indexed.
+            </p>
+            <div className="mt-4 flex flex-wrap justify-center gap-2.5">
+              <Link href="/trust#contracts" className="kyro-btn-secondary">
+                Contract deployment status
+              </Link>
+              <Link href="/docs" className="kyro-btn-secondary">
+                Read protocol docs
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <div className="kyro-card p-8 text-center">
+            <p className="text-base font-semibold text-[#F3F6F9]">
+              No markets match this filter
+            </p>
+            <p className="mt-1 text-[15px] text-[#A5B4C8]">
+              Clear your search or reset filters to view all pools.
+            </p>
+            <button
+              type="button"
+              onClick={resetAllFilters}
+              className="kyro-btn-secondary mt-4"
+            >
+              Reset filters
+            </button>
+          </div>
+        )
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {filteredPools.map((pool) => (

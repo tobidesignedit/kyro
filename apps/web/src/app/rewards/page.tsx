@@ -1,6 +1,6 @@
 "use client";
 
-import { getRpcUrlForChain } from "@/lib/web3/wagmi-config";
+import { getActiveDeployment, getRpcUrlForChain } from "@/lib/web3/wagmi-config";
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
@@ -16,7 +16,6 @@ import {
 } from "lucide-react";
 import { createPublicClient, http } from "viem";
 import {
-  BONUS_LOCK_DAYS,
   PROTOCOL_FEE_BPS,
   TIERS,
   calculateEffectiveFeeBps,
@@ -24,7 +23,6 @@ import {
   formatKyro,
   formatUsdc,
   getChainById,
-  getDeploymentByChainId,
   rewardsManagerAbi,
   type BonusDTO,
 } from "@kyro/shared";
@@ -73,33 +71,19 @@ export default function RewardsPage() {
     refreshUser,
     getWalletClient,
     notify,
-    updateDemoBalances,
     contractsReady,
   } = useKyroAuth();
 
   const [busyAction, setBusyAction] = useState<string | null>(null);
-  const [localStatusMap, setLocalStatusMap] = useState<
-    Record<string, { status: BonusDTO["status"]; unlockTime?: number | null }>
-  >({});
 
-  const deployment = useMemo(() => getDeploymentByChainId(chainId), [chainId]);
+  const deployment = useMemo(() => getActiveDeployment(chainId), [chainId]);
   const chain = useMemo(() => getChainById(chainId), [chainId]);
   const isLiveTxReady = Boolean(contractsReady && mode === "live" && isConnected && deployment);
   const nowSec = Math.floor(Date.now() / 1000);
 
   const effectiveTier = tierProfile?.effectiveTier ?? 1;
 
-  const bonuses = useMemo(() => {
-    return (userDashboard?.bonuses ?? []).map((b) => {
-      const override = localStatusMap[b.id];
-      if (!override) return b;
-      return {
-        ...b,
-        status: override.status,
-        unlockTime: override.unlockTime !== undefined ? override.unlockTime : b.unlockTime,
-      };
-    });
-  }, [userDashboard?.bonuses, localStatusMap]);
+  const bonuses = useMemo(() => userDashboard?.bonuses ?? [], [userDashboard?.bonuses]);
 
   const pendingBonuses = useMemo(
     () => bonuses.filter((b) => b.status === "pending"),
@@ -135,53 +119,37 @@ export default function RewardsPage() {
       return;
     }
     if (pendingBonuses.length === 0) return;
+    if (!isLiveTxReady || !deployment || !chain) {
+      notify("On-chain contracts are not deployed on this network yet.", "error");
+      return;
+    }
 
     const actionKey = lockFourWeeks ? "batch-lock" : "batch-claim";
     setBusyAction(actionKey);
     try {
-      if (isLiveTxReady && deployment && chain) {
-        const walletClient = await getWalletClient();
-        if (!walletClient?.account) throw new Error("Wallet signer unavailable.");
-        const rpc = getRpcUrlForChain(chain.id);
-        const publicClient = createPublicClient({ chain, transport: http(rpc) });
+      const walletClient = await getWalletClient();
+      if (!walletClient?.account) throw new Error("Wallet signer unavailable.");
+      const rpc = getRpcUrlForChain(chain.id);
+      const publicClient = createPublicClient({ chain, transport: http(rpc) });
 
-        for (const bonus of pendingBonuses) {
-          const txHash = await walletClient.writeContract({
-            address: deployment.rewardsManager,
-            abi: rewardsManagerAbi,
-            functionName: lockFourWeeks ? "lockBonusFourWeeks" : "claimBonusInstant",
-            args: [bonus.poolAddress as `0x${string}`],
-            account: walletClient.account,
-            chain,
-          });
-          await publicClient.waitForTransactionReceipt({ hash: txHash });
-        }
-        await refreshUser();
-        notify(
-          lockFourWeeks
-            ? `Locked ${pendingBonuses.length} bonus payout(s) for 4 weeks at 2x base rate.`
-            : `Claimed ${formatKyro(totals.instantTotal)} instantly.`,
-          "success"
-        );
-      } else {
-        const unlockAt = nowSec + BONUS_LOCK_DAYS * 86_400;
-        const updates: Record<string, { status: BonusDTO["status"]; unlockTime?: number | null }> = {};
-        for (const bonus of pendingBonuses) {
-          updates[bonus.id] = lockFourWeeks
-            ? { status: "locked", unlockTime: unlockAt }
-            : { status: "claimed", unlockTime: null };
-        }
-        setLocalStatusMap((prev) => ({ ...prev, ...updates }));
-        if (!lockFourWeeks) {
-          updateDemoBalances({ kyro: totals.instantTotal });
-        }
-        notify(
-          lockFourWeeks
-            ? `Preview: locked ${formatKyro(totals.lockedTotal)} for 28 days (2x base bonus).`
-            : `Preview: claimed ${formatKyro(totals.instantTotal)} instantly.`,
-          "success"
-        );
+      for (const bonus of pendingBonuses) {
+        const txHash = await walletClient.writeContract({
+          address: deployment.rewardsManager,
+          abi: rewardsManagerAbi,
+          functionName: lockFourWeeks ? "lockBonusFourWeeks" : "claimBonusInstant",
+          args: [bonus.poolAddress as `0x${string}`],
+          account: walletClient.account,
+          chain,
+        });
+        await publicClient.waitForTransactionReceipt({ hash: txHash });
       }
+      await refreshUser();
+      notify(
+        lockFourWeeks
+          ? `Locked ${pendingBonuses.length} bonus payout(s) for 4 weeks at 2x base rate.`
+          : `Claimed ${formatKyro(totals.instantTotal)} instantly.`,
+        "success"
+      );
     } catch (err) {
       notify(err instanceof Error ? err.message.slice(0, 140) : "Reward action failed.", "error");
     } finally {
@@ -194,35 +162,27 @@ export default function RewardsPage() {
       openAuthModal();
       return;
     }
+    if (!isLiveTxReady || !deployment || !chain) {
+      notify("On-chain contracts are not deployed on this network yet.", "error");
+      return;
+    }
     setBusyAction(`${bonus.id}-${lockFourWeeks ? "lock" : "claim"}`);
     try {
-      if (isLiveTxReady && deployment && chain) {
-        const walletClient = await getWalletClient();
-        if (!walletClient?.account) throw new Error("Wallet signer unavailable.");
-        const rpc = getRpcUrlForChain(chain.id);
-        const publicClient = createPublicClient({ chain, transport: http(rpc) });
+      const walletClient = await getWalletClient();
+      if (!walletClient?.account) throw new Error("Wallet signer unavailable.");
+      const rpc = getRpcUrlForChain(chain.id);
+      const publicClient = createPublicClient({ chain, transport: http(rpc) });
 
-        const txHash = await walletClient.writeContract({
-          address: deployment.rewardsManager,
-          abi: rewardsManagerAbi,
-          functionName: lockFourWeeks ? "lockBonusFourWeeks" : "claimBonusInstant",
-          args: [bonus.poolAddress as `0x${string}`],
-          account: walletClient.account,
-          chain,
-        });
-        await publicClient.waitForTransactionReceipt({ hash: txHash });
-        await refreshUser();
-      } else {
-        setLocalStatusMap((prev) => ({
-          ...prev,
-          [bonus.id]: lockFourWeeks
-            ? { status: "locked", unlockTime: nowSec + BONUS_LOCK_DAYS * 86_400 }
-            : { status: "claimed", unlockTime: null },
-        }));
-        if (!lockFourWeeks) {
-          updateDemoBalances({ kyro: bonus.instantBonusKyro });
-        }
-      }
+      const txHash = await walletClient.writeContract({
+        address: deployment.rewardsManager,
+        abi: rewardsManagerAbi,
+        functionName: lockFourWeeks ? "lockBonusFourWeeks" : "claimBonusInstant",
+        args: [bonus.poolAddress as `0x${string}`],
+        account: walletClient.account,
+        chain,
+      });
+      await publicClient.waitForTransactionReceipt({ hash: txHash });
+      await refreshUser();
       notify(
         lockFourWeeks
           ? `Locked ${bonus.ticker} bonus for 4 weeks (${formatKyro(bonus.lockedBonusKyro)}).`
@@ -237,31 +197,27 @@ export default function RewardsPage() {
   };
 
   const handleClaimMatured = async (bonus: BonusDTO) => {
+    if (!isLiveTxReady || !deployment || !chain || !bonus.lockId || !/^\d+$/.test(bonus.lockId)) {
+      notify("On-chain contracts are not deployed on this network yet.", "error");
+      return;
+    }
     setBusyAction(`matured-${bonus.id}`);
     try {
-      if (isLiveTxReady && deployment && chain && bonus.lockId && /^\d+$/.test(bonus.lockId)) {
-        const walletClient = await getWalletClient();
-        if (!walletClient?.account) throw new Error("Wallet signer unavailable.");
-        const rpc = getRpcUrlForChain(chain.id);
-        const publicClient = createPublicClient({ chain, transport: http(rpc) });
+      const walletClient = await getWalletClient();
+      if (!walletClient?.account) throw new Error("Wallet signer unavailable.");
+      const rpc = getRpcUrlForChain(chain.id);
+      const publicClient = createPublicClient({ chain, transport: http(rpc) });
 
-        const txHash = await walletClient.writeContract({
-          address: deployment.rewardsManager,
-          abi: rewardsManagerAbi,
-          functionName: "claimLockedBonus",
-          args: [BigInt(bonus.lockId)],
-          account: walletClient.account,
-          chain,
-        });
-        await publicClient.waitForTransactionReceipt({ hash: txHash });
-        await refreshUser();
-      } else {
-        setLocalStatusMap((prev) => ({
-          ...prev,
-          [bonus.id]: { status: "lock_claimed" },
-        }));
-        updateDemoBalances({ kyro: bonus.lockedBonusKyro });
-      }
+      const txHash = await walletClient.writeContract({
+        address: deployment.rewardsManager,
+        abi: rewardsManagerAbi,
+        functionName: "claimLockedBonus",
+        args: [BigInt(bonus.lockId)],
+        account: walletClient.account,
+        chain,
+      });
+      await publicClient.waitForTransactionReceipt({ hash: txHash });
+      await refreshUser();
       notify(`Claimed matured ${formatKyro(bonus.lockedBonusKyro)} bonus.`, "success");
     } catch (err) {
       notify(err instanceof Error ? err.message.slice(0, 140) : "Claim failed.", "error");

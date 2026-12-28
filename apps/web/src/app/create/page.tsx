@@ -1,6 +1,6 @@
 "use client";
 
-import { getRpcUrlForChain } from "@/lib/web3/wagmi-config";
+import { getActiveDeployment, getRpcUrlForChain } from "@/lib/web3/wagmi-config";
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -24,7 +24,6 @@ import {
   formatKyro,
   formatUsdc,
   getChainById,
-  getDeploymentByChainId,
   kyroTokenAbi,
   poolFactoryAbi,
   type EarningsCalendarItemDTO,
@@ -45,13 +44,11 @@ export default function CreateMarketPage() {
     refreshUser,
     getWalletClient,
     notify,
-    demoBalancesOverride,
-    updateDemoBalances,
     contractsReady,
   } = useKyroAuth();
 
   const [calendar, setCalendar] = useState<EarningsCalendarItemDTO[]>([]);
-  const [calendarSource, setCalendarSource] = useState<string>("curated");
+  const [calendarSource, setCalendarSource] = useState<string>("unconfigured");
   const [loadingCalendar, setLoadingCalendar] = useState(true);
   const [useCustomTicker, setUseCustomTicker] = useState(false);
 
@@ -75,16 +72,15 @@ export default function CreateMarketPage() {
     poolType: "standard" | "token";
     txHash: string;
     bondKyro: number;
-    isPreview: boolean;
   } | null>(null);
 
-  const deployment = useMemo(() => getDeploymentByChainId(chainId), [chainId]);
+  const deployment = useMemo(() => getActiveDeployment(chainId), [chainId]);
   const chain = useMemo(() => getChainById(chainId), [chainId]);
   const isLiveTxReady = Boolean(contractsReady && mode === "live" && isConnected && deployment);
 
   const isApex = (tierProfile?.effectiveTier ?? 1) === 4;
   const bondKyro = isApex ? APEX_CREATION_BOND_KYRO : MARKET_CREATION_BOND_KYRO;
-  const kyroBalance = demoBalancesOverride?.kyro ?? userDashboard?.balances.kyro ?? 0;
+  const kyroBalance = userDashboard?.balances.kyro ?? 0;
   const hasEnoughBond = kyroBalance >= bondKyro;
 
   useEffect(() => {
@@ -177,7 +173,11 @@ export default function CreateMarketPage() {
       notify("Select an earnings event or enter ticker and company name.", "error");
       return;
     }
-    if (!hasEnoughBond && !isLiveTxReady) {
+    if (!isLiveTxReady || !deployment || !chain) {
+      notify("On-chain contracts are not deployed on this network yet. Pool creation is disabled until deployment.", "error");
+      return;
+    }
+    if (!hasEnoughBond) {
       notify(`Need ${formatKyro(bondKyro)} for the market creation bond.`, "error");
       return;
     }
@@ -194,55 +194,39 @@ export default function CreateMarketPage() {
         consensusEps: resolvedDetails.consensusEps,
       };
 
-      if (isLiveTxReady && deployment && chain) {
-        const walletClient = await getWalletClient();
-        if (!walletClient?.account) throw new Error("Wallet signer unavailable.");
-        const rpc = getRpcUrlForChain(chain.id);
-        const publicClient = createPublicClient({ chain, transport: http(rpc) });
+      const walletClient = await getWalletClient();
+      if (!walletClient?.account) throw new Error("Wallet signer unavailable.");
+      const rpc = getRpcUrlForChain(chain.id);
+      const publicClient = createPublicClient({ chain, transport: http(rpc) });
 
-        const bondWei = parseUnits(String(bondKyro), 18);
-        const approveHash = await walletClient.writeContract({
-          address: deployment.kyroToken,
-          abi: kyroTokenAbi,
-          functionName: "approve",
-          args: [deployment.poolFactory, bondWei],
-          account: walletClient.account,
-          chain,
-        });
-        await publicClient.waitForTransactionReceipt({ hash: approveHash });
+      const bondWei = parseUnits(String(bondKyro), 18);
+      const approveHash = await walletClient.writeContract({
+        address: deployment.kyroToken,
+        abi: kyroTokenAbi,
+        functionName: "approve",
+        args: [deployment.poolFactory, bondWei],
+        account: walletClient.account,
+        chain,
+      });
+      await publicClient.waitForTransactionReceipt({ hash: approveHash });
 
-        const createHash = await walletClient.writeContract({
-          address: deployment.poolFactory,
-          abi: poolFactoryAbi,
-          functionName: poolType === "token" ? "createTokenPool" : "createEarningsPool",
-          args: [reqStruct],
-          account: walletClient.account,
-          chain,
-        });
-        await publicClient.waitForTransactionReceipt({ hash: createHash });
-        await refreshUser();
-        setCreatedResult({
-          ticker: resolvedDetails.ticker,
-          poolType,
-          txHash: createHash,
-          bondKyro,
-          isPreview: false,
-        });
-        notify(`Created ${resolvedDetails.ticker} earnings pool on-chain.`, "success");
-      } else {
-        updateDemoBalances({ kyro: -bondKyro });
-        setCreatedResult({
-          ticker: resolvedDetails.ticker,
-          poolType,
-          txHash: "0xpreview",
-          bondKyro,
-          isPreview: true,
-        });
-        notify(
-          `Preview pool submitted for ${resolvedDetails.ticker} (${formatKyro(bondKyro)} bond reserved).`,
-          "success"
-        );
-      }
+      const createHash = await walletClient.writeContract({
+        address: deployment.poolFactory,
+        abi: poolFactoryAbi,
+        functionName: poolType === "token" ? "createTokenPool" : "createEarningsPool",
+        args: [reqStruct],
+        account: walletClient.account,
+        chain,
+      });
+      await publicClient.waitForTransactionReceipt({ hash: createHash });
+      await refreshUser();
+      setCreatedResult({
+        ticker: resolvedDetails.ticker,
+        poolType,
+        txHash: createHash,
+        bondKyro,
+      });
+      notify(`Created ${resolvedDetails.ticker} earnings pool on-chain.`, "success");
     } catch (err) {
       notify(err instanceof Error ? err.message.slice(0, 140) : "Pool creation failed.", "error");
     } finally {
@@ -265,10 +249,19 @@ export default function CreateMarketPage() {
           </p>
         </div>
 
-        <span className="kyro-chip shrink-0 font-mono text-xs">
-          Calendar source: {calendarSource}
+        <span className="shrink-0 font-mono text-xs text-[#8A9AB0]">
+          Calendar source: {calendarSource === "unconfigured" ? "Not configured" : calendarSource}
         </span>
       </div>
+
+      {!isLiveTxReady && (
+        <div
+          role="status"
+          className="mt-6 rounded-[12px] border border-[rgba(240,178,74,0.34)] bg-[rgba(240,178,74,0.08)] p-4 text-sm text-[#F4C46B]"
+        >
+          Smart contracts are not deployed on {chain?.name ?? `chain ${chainId}`} yet. You can preview pool parameters here, but on-chain pool creation is disabled until deployment.
+        </div>
+      )}
 
       {createdResult && (
         <div className="kyro-card-accent mt-6 flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
@@ -276,8 +269,7 @@ export default function CreateMarketPage() {
             <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#5CE08B]" aria-hidden="true" />
             <div>
               <h2 className="text-sm font-semibold text-[#F3F6F9]">
-                {createdResult.ticker} {createdResult.poolType === "token" ? "$KYRO POOL" : "USDC Pool"} submitted
-                {createdResult.isPreview ? " (preview mode)" : ""}
+                {createdResult.ticker} {createdResult.poolType === "token" ? "$KYRO POOL" : "USDC Pool"} created on-chain
               </h2>
               <p className="mt-0.5 font-mono text-xs text-[#A5B4C8] tabular-nums">
                 Bond locked: {formatKyro(createdResult.bondKyro)} · Ref: {createdResult.txHash.slice(0, 14)}...

@@ -1,7 +1,6 @@
 import {
   DEFAULT_CHAIN_ID,
   getChainById,
-  getDeploymentByChainId,
   localAnvil,
   robinhoodMainnet,
   robinhoodTestnet,
@@ -10,9 +9,7 @@ import {
 } from "@kyro/shared";
 import { createPublicClient, http } from "viem";
 import { createConfig, http as wagmiHttp, injected } from "wagmi";
-
-export const DEMO_USER_ADDRESS =
-  "0x71c9a2e1b4d80f6532a100000000000000003a9f" as `0x${string}`;
+import { resolveDeploymentAddresses } from "./deployments";
 
 export const ANVIL_ACCOUNTS = {
   admin: "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266" as `0x${string}`,
@@ -30,9 +27,12 @@ export const APP_CHAIN_ID: number = (() => {
 
 export const APP_RPC_URL: string =
   process.env.NEXT_PUBLIC_RPC_URL?.trim() ||
-  (APP_CHAIN_ID === 31337 ? "http://127.0.0.1:8545" : "");
+  getChainById(APP_CHAIN_ID)?.rpcUrls.default.http[0] ||
+  "";
 
 export const DEMO_SWITCHER_ENABLED: boolean = false;
+export const LOCAL_EMBEDDED_AUTH_ENABLED: boolean =
+  process.env.NEXT_PUBLIC_ENABLE_LOCAL_EMBEDDED_AUTH === "true";
 
 export const APP_CHAIN: SupportedChain =
   getChainById(APP_CHAIN_ID) ?? robinhoodTestnet;
@@ -40,7 +40,7 @@ export const APP_CHAIN: SupportedChain =
 export function getActiveDeployment(
   chainId: number = APP_CHAIN_ID
 ): KyroDeploymentAddresses | undefined {
-  return getDeploymentByChainId(chainId);
+  return resolveDeploymentAddresses(chainId);
 }
 
 export function isLoopbackRpcUrl(url: string): boolean {
@@ -83,7 +83,11 @@ export const wagmiConfig = createConfig({
         ? APP_RPC_URL
         : robinhoodTestnet.rpcUrls.default.http[0]
     ),
-    [robinhoodMainnet.id]: wagmiHttp(robinhoodMainnet.rpcUrls.default.http[0]),
+    [robinhoodMainnet.id]: wagmiHttp(
+      APP_CHAIN_ID === robinhoodMainnet.id && APP_RPC_URL
+        ? APP_RPC_URL
+        : robinhoodMainnet.rpcUrls.default.http[0]
+    ),
     [localAnvil.id]: wagmiHttp(
       typeof window !== "undefined"
         ? `${window.location.origin}/api/rpc`

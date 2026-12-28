@@ -1,6 +1,6 @@
 "use client";
 
-import { getRpcUrlForChain } from "@/lib/web3/wagmi-config";
+import { getActiveDeployment, getRpcUrlForChain } from "@/lib/web3/wagmi-config";
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -19,7 +19,6 @@ import {
   formatKyro,
   formatUsdc,
   getChainById,
-  getDeploymentByChainId,
   getExplorerAddressUrl,
   tierBadgeAbi,
   type LeaderboardRowDTO,
@@ -63,7 +62,7 @@ export default function ProfilePage() {
   const [badgeTokenId, setBadgeTokenId] = useState<string | null>(null);
   const [liveBadgeImageUri, setLiveBadgeImageUri] = useState<string | null>(null);
 
-  const deployment = useMemo(() => getDeploymentByChainId(chainId), [chainId]);
+  const deployment = useMemo(() => getActiveDeployment(chainId), [chainId]);
   const chain = useMemo(() => getChainById(chainId), [chainId]);
   const isLiveReadReady = Boolean(contractsReady && mode === "live" && isConnected && deployment && address);
 
@@ -378,7 +377,7 @@ export default function ProfilePage() {
                   <div className="flex items-center justify-between">
                     <span className="text-[#8A9AB0]">Token ID</span>
                     <span className="font-mono font-semibold text-[#F3F6F9] tabular-nums">
-                      {badgeTokenId ? `#${badgeTokenId}` : "Preview (unminted)"}
+                      {badgeTokenId ? `#${badgeTokenId}` : "Not minted yet"}
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
