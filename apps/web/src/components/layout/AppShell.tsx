@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { formatAddress, getChainById } from "@kyro/shared";
+import { formatAddress } from "@kyro/shared";
 import { clsx } from "clsx";
 import {
   Award,
@@ -157,13 +157,6 @@ export function AppShell({ children, openAuthModalRef }: AppShellProps) {
 
   const isMobileMoreActive = isMoreActive || pathname === "/tiers";
 
-  const chainLabel =
-    mode === "preview"
-      ? "Preview · Test funds"
-      : chainId === 31337
-        ? "Anvil 31337 · Local"
-        : getChainById(chainId)?.name.replace(" Chain ", " ") ?? `Chain ${chainId}`;
-
   const effectiveTier = (tierProfile?.effectiveTier ?? 1) as TierLevel;
 
   return (
@@ -312,26 +305,6 @@ export function AppShell({ children, openAuthModalRef }: AppShellProps) {
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
-            {/* Non-green network status pill linked to /trust#status */}
-            <Link
-              href="/trust#status"
-              className={clsx(
-                "hidden min-h-[36px] items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold whitespace-nowrap lg:inline-flex",
-                mode === "live"
-                  ? "border-[rgba(96,194,240,0.34)] bg-[rgba(96,194,240,0.12)] text-[#7DD3FC]"
-                  : "border-[rgba(240,178,74,0.36)] bg-[rgba(240,178,74,0.12)] text-[#F4C46B]"
-              )}
-            >
-              <span
-                aria-hidden="true"
-                className={clsx(
-                  "h-1.5 w-1.5 rounded-full",
-                  mode === "live" ? "bg-[#7DD3FC]" : "bg-[#F4C46B]"
-                )}
-              />
-              <span className="font-mono">{chainLabel}</span>
-            </Link>
-
             {isConnected && address ? (
               <div className="flex items-center gap-1.5">
                 <Link
