@@ -2,6 +2,15 @@
 
 > **Status:** Pre-deployment. Contracts are **unaudited**. Never paste private keys or seed phrases into chat, Git, or Vercel env vars. Deploy locally using Foundry's encrypted keystore (`--account`) or a hardware wallet (`--ledger`).
 
+## Funded Testnet Deployer Status (Chain `46630`)
+
+- **Public Deployer Address (testnet only — no secrets):** `0x13b75f4119daaa4c86d319244053373c8b1cb399` (checksum: `0x13B75f4119Daaa4c86d319244053373C8B1cB399`)
+- **Verified RPC Snapshot (`https://rpc.testnet.chain.robinhood.com/rpc`, chain `46630`, block `169,926,695`, `2026-12-28`):**
+  - **Balance:** `0.010000000000000000` testnet ETH (`10000000000000000 wei`)
+  - **Nonce:** `0`
+  - **Gas Price:** `0.01 gwei` (`10000000 wei`) · `maxPriorityFeePerGas`: `0`
+- **Buffer Verdict:** **`0.01 ETH` is sufficient (~12× buffer)** over Foundry's simulated max-fee deploy cost (`~0.000829 ETH` at `0.020000001 gwei` across `36` transactions / `41,453,713` gas). No additional faucet claim is needed before deploying.
+
 ## 1. Verified Official Network & Faucet Details
 
 | Item | Value | Source |
@@ -65,13 +74,13 @@ cast wallet address --account kyro-testnet
 ```
 *(Or connect a hardware wallet and pass `--ledger` instead of `--account kyro-testnet`.)*
 
-### Step B — Fund the deployer wallet from the official faucet
-1. Open **`https://faucet.testnet.chain.robinhood.com/`**
-2. Paste your public deployer address (`0x...`) and click **Send tokens**.
-3. You receive **`0.01` testnet ETH** (plus 5 each of TSLA, AMZN, PLTR, NFLX, AMD testnet stock tokens). Cooldown is 24 hours.
-4. Confirm balance:
+### Step B — Confirm balance for funded deployer wallet
+1. Official faucet (if you ever need more): **`https://faucet.testnet.chain.robinhood.com/`** (`0.01` testnet ETH + 5 each of TSLA, AMZN, PLTR, NFLX, AMD testnet stock tokens per 24h cooldown).
+2. Confirm balance and nonce locally:
    ```bash
-   cast balance <DEPLOYER_ADDRESS> --rpc-url https://rpc.testnet.chain.robinhood.com/rpc --ether
+   export DEPLOYER_ADDRESS="0x13b75f4119daaa4c86d319244053373c8b1cb399"
+   cast balance "$DEPLOYER_ADDRESS" --rpc-url https://rpc.testnet.chain.robinhood.com/rpc --ether
+   cast nonce "$DEPLOYER_ADDRESS" --rpc-url https://rpc.testnet.chain.robinhood.com/rpc
    ```
 
 ### Step C — Dry-run simulate first (no gas spent)
@@ -79,7 +88,7 @@ cast wallet address --account kyro-testnet
 cd packages/contracts
 SKIP_WRITE_DEPLOYMENT=true forge script script/DeployKyro.s.sol:DeployKyro \
   --fork-url robinhood_testnet \
-  --sender <DEPLOYER_ADDRESS>
+  --sender "$DEPLOYER_ADDRESS"
 ```
 
 ### Step D — Broadcast & verify on Blockscout
@@ -87,13 +96,15 @@ SKIP_WRITE_DEPLOYMENT=true forge script script/DeployKyro.s.sol:DeployKyro \
 cd packages/contracts
 forge script script/DeployKyro.s.sol:DeployKyro \
   --rpc-url robinhood_testnet \
-  --account kyro-testnet \
-  --sender <DEPLOYER_ADDRESS> \
+  --account <my-keystore> \
+  --sender "$DEPLOYER_ADDRESS" \
   --broadcast \
   --verify \
   --verifier blockscout \
   --verifier-url https://explorer.testnet.chain.robinhood.com/api/
 ```
+*(Replace `--account <my-keystore>` with `--ledger` if signing with a Ledger hardware wallet.)*
+
 If verification hits a transient rate limit, re-run verification separately:
 ```bash
 forge verify-contract <CONTRACT_ADDRESS> <CONTRACT_NAME> \
