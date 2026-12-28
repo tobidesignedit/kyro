@@ -76,7 +76,8 @@ export default function CreateMarketPage() {
 
   const deployment = useMemo(() => getActiveDeployment(chainId), [chainId]);
   const chain = useMemo(() => getChainById(chainId), [chainId]);
-  const isLiveTxReady = Boolean(contractsReady && mode === "live" && isConnected && deployment);
+  const contractsDeployed = Boolean(contractsReady && deployment);
+  const isLiveTxReady = Boolean(contractsDeployed && mode === "live" && isConnected);
 
   const isApex = (tierProfile?.effectiveTier ?? 1) === 4;
   const bondKyro = isApex ? APEX_CREATION_BOND_KYRO : MARKET_CREATION_BOND_KYRO;
@@ -112,16 +113,14 @@ export default function CreateMarketPage() {
   );
 
   const resolvedDetails = useMemo(() => {
+    const parsedTs = Math.floor(new Date(`${customReportDate}T21:00:00Z`).getTime() / 1000);
+    const fallbackReportTime = Number.isFinite(parsedTs) ? parsedTs : 1798923600;
     if (useCustomTicker) {
-      const parsedTs = Math.floor(new Date(`${customReportDate}T21:00:00Z`).getTime() / 1000);
-      const reportTime = Number.isFinite(parsedTs)
-        ? parsedTs
-        : Math.floor(Date.now() / 1000) + 5 * 86_400;
       return {
         ticker: customTicker.trim().toUpperCase(),
         company: customCompany.trim(),
         sector: customSector,
-        reportTime,
+        reportTime: fallbackReportTime,
         consensusEps: customConsensusEps.trim(),
         dataSource: customDataSource.trim() || "SEC EDGAR / Company IR",
       };
@@ -130,7 +129,7 @@ export default function CreateMarketPage() {
       ticker: selectedItem?.ticker ?? "",
       company: selectedItem?.company ?? "",
       sector: selectedItem?.sector ?? SECTORS[0],
-      reportTime: selectedItem?.reportTime ?? Math.floor(Date.now() / 1000) + 5 * 86_400,
+      reportTime: selectedItem?.reportTime ?? fallbackReportTime,
       consensusEps: selectedItem?.consensusEps ?? "$0.00",
       dataSource:
         selectedItem?.dataSource === "finnhub"
@@ -254,7 +253,7 @@ export default function CreateMarketPage() {
         </span>
       </div>
 
-      {!isLiveTxReady && (
+      {!contractsDeployed && (
         <div
           role="status"
           className="mt-6 rounded-[12px] border border-[rgba(240,178,74,0.34)] bg-[rgba(240,178,74,0.08)] p-4 text-sm text-[#F4C46B]"
@@ -533,7 +532,10 @@ export default function CreateMarketPage() {
               <CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-[#38BDF8]" aria-hidden="true" />
               <div className="text-xs">
                 <p className="font-semibold text-[#F3F6F9]">Automatic Lock Schedule</p>
-                <p className="mt-1 font-mono text-[#A5B4C8] tabular-nums">
+                <p
+                  className="mt-1 font-mono text-[#A5B4C8] tabular-nums"
+                  suppressHydrationWarning
+                >
                   Report:{" "}
                   {new Date(resolvedDetails.reportTime * 1000).toLocaleString("en-US", {
                     month: "short",

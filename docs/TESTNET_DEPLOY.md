@@ -12,7 +12,7 @@
   - **Nonce:** `36`
   - **Post-Setup Balances & Roles Verified:** Deployer `1,000,000` test USDC, `500,000` test USDT, `20,000,000` test `$KYRO` (self-delegated); Treasury `250,000` test USDC, `80,000,000` test `$KYRO`; `PoolFactory.resolutionModule()` = `0xfe3C109d09ED3D6Fc04bD168eacFB0c9c4C8f69e`; `PoolFactory.poolCount()` = `0`.
 - **Canonical Address Registry:** [`packages/contracts/deployments/46630.json`](../packages/contracts/deployments/46630.json)
-- **Blockscout Verification:** Submitted `23 / 23` contracts (9 standalone/mocks/clone-impls + 7 UUPS impls + 7 `ERC1967Proxy` proxies) via `forge verify-contract --verifier blockscout`; all 23 submissions returned `OK`.
+- **Blockscout Verification:** **`22 / 23` verified** on Blockscout (all `16 / 16` canonical addresses + `6 / 7` UUPS implementation contracts; `ResolutionModule` implementation [`0x8fD7E3d5f59852150fBCAE2F58B1228Ea4be1068`](https://explorer.testnet.chain.robinhood.com/address/0x8fD7E3d5f59852150fBCAE2F58B1228Ea4be1068) returned `Fail - Unable to verify` via both standard and `--flatten`).
 
 ### Deployed Contracts (`46630`)
 

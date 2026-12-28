@@ -115,7 +115,8 @@ export default function WalletPage() {
   const deployment = useMemo(() => getActiveDeployment(chainId), [chainId]);
   const chain = useMemo(() => getChainById(chainId), [chainId]);
   const isLocalAnvil = chainId === 31337;
-  const isLiveTxReady = Boolean(contractsReady && mode === "live" && isConnected && deployment);
+  const contractsDeployed = Boolean(contractsReady && deployment);
+  const isLiveTxReady = Boolean(contractsDeployed && mode === "live" && isConnected);
 
   useEffect(() => {
     const timer = window.setInterval(() => setNowSec(Math.floor(Date.now() / 1000)), 1000);
@@ -688,10 +689,14 @@ export default function WalletPage() {
             <span
               className="text-xs font-semibold"
               style={{
-                color: isLiveTxReady ? "#5CE08B" : "#F4C46B",
+                color: contractsDeployed ? "#5CE08B" : "#F4C46B",
               }}
             >
-              {isLiveTxReady ? "Live On-Chain" : "Contracts Not Deployed"}
+              {isLiveTxReady
+                ? "Live On-Chain"
+                : contractsDeployed
+                  ? "Connect Wallet"
+                  : "Contracts Not Deployed"}
             </span>
           </div>
 

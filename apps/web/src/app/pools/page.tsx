@@ -58,7 +58,7 @@ function PoolsContent() {
   const initialQuick: ExtraQuickFilter[] =
     searchParams.get("early") === "true" ? ["early"] : [];
 
-  const { tierProfile, notify, refreshUser } = useKyroAuth();
+  const { tierProfile, notify, refreshUser, contractsReady } = useKyroAuth();
   const [primaryFilter, setPrimaryFilter] = useState<PrimaryFilterKey>(initialPrimary);
   const [quickFilters, setQuickFilters] = useState<ExtraQuickFilter[]>(initialQuick);
   const [statusFilter, setStatusFilter] = useState<StatusFilterKey>("any");
@@ -471,12 +471,19 @@ function PoolsContent() {
         allPools.length === 0 ? (
           <div className="kyro-card p-8 text-center">
             <p className="text-base font-semibold text-[#F3F6F9]">
-              No live markets deployed yet
+              {contractsReady ? "No live markets created yet" : "No live markets deployed yet"}
             </p>
             <p className="mx-auto mt-1.5 max-w-lg text-[15px] text-[#A5B4C8]">
-              Simulated seed pools are disabled in production. On-chain markets will appear automatically once Kyro contracts are deployed on Robinhood Chain and indexed.
+              {contractsReady
+                ? "Kyro contracts are live on Robinhood Chain Testnet (46630) and simulated seed pools are disabled. Create the first on-chain earnings market or click Refresh after creating one."
+                : "Simulated seed pools are disabled in production. On-chain markets will appear automatically once Kyro contracts are deployed on Robinhood Chain and indexed."}
             </p>
             <div className="mt-4 flex flex-wrap justify-center gap-2.5">
+              {contractsReady && (
+                <Link href="/create" className="kyro-btn-primary">
+                  Create first market
+                </Link>
+              )}
               <Link href="/trust#contracts" className="kyro-btn-secondary">
                 Contract deployment status
               </Link>
