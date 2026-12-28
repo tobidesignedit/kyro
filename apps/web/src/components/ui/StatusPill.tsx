@@ -22,9 +22,9 @@ export interface StatusPillProps {
 const TONE_CLASSES: Record<NonNullable<StatusPillProps["tone"]>, string> = {
   default: "text-[#A5B4C8]",
   beat: "text-[#5CE08B]",
-  miss: "text-[#F48FB1]",
+  miss: "text-[#F87171]",
   emerald: "text-[#5CE08B]",
-  rose: "text-[#F48FB1]",
+  rose: "text-[#F87171]",
   warning: "text-[#F4C46B]",
   info: "text-[#7DD3FC]",
 };

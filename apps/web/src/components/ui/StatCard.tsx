@@ -14,8 +14,8 @@ const VALUE_COLORS: Record<NonNullable<StatCardProps["accent"]>, string> = {
   default: "text-[#F3F6F9]",
   beat: "text-[#5CE08B]",
   emerald: "text-[#F3F6F9]",
-  miss: "text-[#F48FB1]",
-  rose: "text-[#F48FB1]",
+  miss: "text-[#F87171]",
+  rose: "text-[#F87171]",
   warning: "text-[#F4C46B]",
   info: "text-[#7DD3FC]",
 };

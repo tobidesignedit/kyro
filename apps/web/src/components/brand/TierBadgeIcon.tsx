@@ -38,7 +38,7 @@ export const TIER_META: Record<
   4: {
     name: "Apex",
     slug: "apex",
-    accent: "#E05285",
+    accent: "#DC2626",
     threshold: "$50,000",
     perk: "12% bonus · 24h early",
   },

@@ -394,7 +394,7 @@ export function DashboardView() {
                   <button
                     type="button"
                     onClick={() => setSelectedPool({ pool, side: "miss" })}
-                    className="inline-flex min-h-[44px] items-center justify-center gap-1 rounded-[8px] border border-[rgba(224,82,133,0.40)] bg-[rgba(224,82,133,0.14)] text-xs font-semibold text-[#F48FB1] hover:bg-[rgba(224,82,133,0.24)]"
+                    className="inline-flex min-h-[44px] items-center justify-center gap-1 rounded-[8px] border border-[rgba(220,38,38,0.40)] bg-[rgba(220,38,38,0.14)] text-xs font-semibold text-[#F87171] hover:bg-[rgba(220,38,38,0.24)]"
                   >
                     <TrendingDown className="h-3 w-3" aria-hidden="true" />
                     MISS

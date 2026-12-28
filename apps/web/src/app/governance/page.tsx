@@ -447,7 +447,7 @@ export default function GovernancePage() {
                         aria-label={`For ${forPct.toFixed(1)}%`}
                       />
                       <div
-                        className="h-full bg-[#E05285]"
+                        className="h-full bg-[#DC2626]"
                         style={{ width: `${againstPct}%` }}
                         aria-label={`Against ${againstPct.toFixed(1)}%`}
                       />
@@ -465,7 +465,7 @@ export default function GovernancePage() {
                         </span>
                       </div>
                       <div className="flex items-center justify-between rounded-[8px] bg-[#151B22] px-3 py-2">
-                        <span className="font-semibold text-[#F48FB1]">AGAINST</span>
+                        <span className="font-semibold text-[#F87171]">AGAINST</span>
                         <span className="font-mono text-[#F3F6F9] tabular-nums">
                           {formatKyro(prop.againstVotesKyro, { compact: true })} ({againstPct.toFixed(1)}%)
                         </span>

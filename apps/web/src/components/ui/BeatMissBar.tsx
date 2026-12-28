@@ -21,7 +21,7 @@ export function BeatMissBar({
         <span className="font-mono tabular-nums text-[#5CE08B]">
           BEAT {safeBeat}%
         </span>
-        <span className="font-mono tabular-nums text-[#F48FB1]">
+        <span className="font-mono tabular-nums text-[#F87171]">
           {safeMiss}% MISS
         </span>
       </div>
@@ -38,7 +38,7 @@ export function BeatMissBar({
           style={{ width: `${safeBeat}%` }}
         />
         <div
-          className="kyro-bar-miss h-full bg-[#E05285] transition-[width] duration-500 ease-out"
+          className="kyro-bar-miss h-full bg-[#DC2626] transition-[width] duration-500 ease-out"
           style={{ width: `${safeMiss}%` }}
         />
       </div>

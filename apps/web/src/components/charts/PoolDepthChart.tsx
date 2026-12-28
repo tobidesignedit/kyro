@@ -101,8 +101,8 @@ export function PoolDepthChart({
             <span className="h-2 w-2 rounded-full bg-[#22B55B]" aria-hidden="true" />
             BEAT
           </span>
-          <span className="inline-flex items-center gap-1.5 text-[#F48FB1]">
-            <span className="h-2 w-2 rounded-full bg-[#E05285]" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1.5 text-[#F87171]">
+            <span className="h-2 w-2 rounded-full bg-[#DC2626]" aria-hidden="true" />
             MISS
           </span>
         </div>
@@ -129,7 +129,7 @@ export function PoolDepthChart({
 
         <div className="rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#151B22] p-3">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold uppercase tracking-[0.04em] text-[#F48FB1]">
+            <span className="font-semibold uppercase tracking-[0.04em] text-[#F87171]">
               MISS Liquidity
             </span>
             <span className="font-mono font-medium tabular-nums text-[#F3F6F9]">
@@ -138,7 +138,7 @@ export function PoolDepthChart({
           </div>
           <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#0F1318]">
             <div
-              className="h-full rounded-full bg-[#E05285]"
+              className="h-full rounded-full bg-[#DC2626]"
               style={{ width: `${Math.max(4, Math.round((missTotal / maxSide) * 100))}%` }}
             />
           </div>
@@ -193,7 +193,7 @@ export function PoolDepthChart({
           <path
             d={missPath}
             fill="none"
-            stroke="#E05285"
+            stroke="#DC2626"
             strokeWidth="2.25"
             strokeLinejoin="round"
             strokeLinecap="round"
@@ -214,7 +214,7 @@ export function PoolDepthChart({
                   cx={cx}
                   cy={yAt(p.missMult)}
                   r="3"
-                  fill="#F48FB1"
+                  fill="#F87171"
                 />
                 <text
                   x={cx}

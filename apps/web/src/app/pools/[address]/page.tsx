@@ -349,13 +349,13 @@ export default function PoolDetailPage() {
           className={clsx(
             "flex flex-wrap items-center justify-between gap-4 rounded-[14px] border px-5 py-4",
             pool.disputed
-              ? "border-[rgba(224,82,133,0.40)] bg-[rgba(224,82,133,0.10)]"
+              ? "border-[rgba(220,38,38,0.40)] bg-[rgba(220,38,38,0.10)]"
               : "border-[rgba(240,178,74,0.36)] bg-[rgba(240,178,74,0.08)]"
           )}
         >
           <div className="flex items-start gap-3">
             {pool.disputed ? (
-              <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#F48FB1]" aria-hidden="true" />
+              <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#F87171]" aria-hidden="true" />
             ) : (
               <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#F4C46B]" aria-hidden="true" />
             )}
@@ -626,7 +626,7 @@ export default function PoolDetailPage() {
                   className={clsx(
                     "inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[10px] border text-sm font-semibold",
                     side === "miss"
-                      ? "border-[rgba(224,82,133,0.65)] bg-[rgba(224,82,133,0.22)] text-[#F48FB1]"
+                      ? "border-[rgba(220,38,38,0.65)] bg-[rgba(220,38,38,0.22)] text-[#F87171]"
                       : "border-[rgba(255,255,255,0.08)] bg-[#151B22] text-[#A5B4C8]"
                   )}
                 >

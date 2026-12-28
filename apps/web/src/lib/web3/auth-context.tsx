@@ -582,7 +582,7 @@ export function AuthProvider({ children, onOpenAuthModalRef }: AuthProviderProps
               toast.tone === "success"
                 ? "border-[rgba(34,181,91,0.40)] bg-[#0F1318] text-[#F3F6F9]"
                 : toast.tone === "error"
-                  ? "border-[rgba(224,82,133,0.42)] bg-[#0F1318] text-[#F3F6F9]"
+                  ? "border-[rgba(220,38,38,0.42)] bg-[#0F1318] text-[#F3F6F9]"
                   : "border-[rgba(255,255,255,0.14)] bg-[#151B22] text-[#F3F6F9]"
             }`}
           >
@@ -593,7 +593,7 @@ export function AuthProvider({ children, onOpenAuthModalRef }: AuthProviderProps
                   toast.tone === "success"
                     ? "bg-[#22B55B]"
                     : toast.tone === "error"
-                      ? "bg-[#E05285]"
+                      ? "bg-[#DC2626]"
                       : "bg-[#38BDF8]"
                 }`}
               />

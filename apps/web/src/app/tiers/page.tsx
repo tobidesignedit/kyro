@@ -264,7 +264,7 @@ export default function TiersPage() {
                 <td className="text-xs text-[#A5B4C8]">Scout ERC-721</td>
                 <td className="text-xs text-[#A5B4C8]">Runner ERC-721</td>
                 <td className="text-xs text-[#F3F6F9]">Operator + Verified</td>
-                <td className="text-xs text-[#F48FB1]">Apex Crest + Priority</td>
+                <td className="text-xs text-[#F87171]">Apex Crest + Priority</td>
               </tr>
 
               <tr

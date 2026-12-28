@@ -118,15 +118,12 @@ export function TrustFooter({ mode, chainId }: TrustFooterProps) {
           </nav>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#8A9AB0]">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-[#8A9AB0]">
           <p className="inline-flex items-center gap-1.5">
             <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>
               Prediction markets involve risk of total stake loss. Do not deposit real funds into unaudited preview software.
             </span>
-          </p>
-          <p className="font-mono tabular-nums">
-            Repo: tobidesignedit/kyro · Status: Preview
           </p>
         </div>
       </div>

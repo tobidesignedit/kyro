@@ -249,8 +249,8 @@ export function BetSlipDialog({
             className={clsx(
               "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[10px] border text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-[#E2E8F0]",
               side === "miss"
-                ? "border-[rgba(224,82,133,0.65)] bg-[rgba(224,82,133,0.22)] text-[#F48FB1]"
-                : "border-[rgba(255,255,255,0.08)] bg-[#151B22] text-[#A5B4C8] hover:border-[rgba(224,82,133,0.40)] hover:text-[#F48FB1]"
+                ? "border-[rgba(220,38,38,0.65)] bg-[rgba(220,38,38,0.22)] text-[#F87171]"
+                : "border-[rgba(255,255,255,0.08)] bg-[#151B22] text-[#A5B4C8] hover:border-[rgba(220,38,38,0.40)] hover:text-[#F87171]"
             )}
           >
             <TrendingDown className="h-4 w-4" aria-hidden="true" />
@@ -335,17 +335,17 @@ export function BetSlipDialog({
             ))}
           </div>
           {belowMinBet ? (
-            <p className="mt-2 text-xs text-[#F48FB1]">
+            <p className="mt-2 text-xs text-[#F87171]">
               Minimum bet is {minBet} {pool.settlementSymbol}.
             </p>
           ) : null}
           {exceedsMaxBet ? (
-            <p className="mt-2 text-xs text-[#F48FB1]">
+            <p className="mt-2 text-xs text-[#F87171]">
               Exceeds your tier limit ({formatUsdc(maxBetUsdc, { decimals: 0 })} per pool).
             </p>
           ) : null}
           {insufficientBalance ? (
-            <p className="mt-2 text-xs text-[#F48FB1]">
+            <p className="mt-2 text-xs text-[#F87171]">
               Insufficient {asset} balance. Use Wallet faucet to top up.
             </p>
           ) : null}

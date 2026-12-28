@@ -507,7 +507,7 @@ export function AppShell({ children, openAuthModalRef }: AppShellProps) {
                     setMobileMoreOpen(false);
                     disconnect();
                   }}
-                  className="mt-2 flex min-h-[48px] w-full items-center gap-3 rounded-[10px] border border-[rgba(224,82,133,0.35)] bg-[rgba(224,82,133,0.12)] px-3 text-[15px] font-semibold text-[#F48FB1]"
+                  className="mt-2 flex min-h-[48px] w-full items-center gap-3 rounded-[10px] border border-[rgba(220,38,38,0.35)] bg-[rgba(220,38,38,0.12)] px-3 text-[15px] font-semibold text-[#F87171]"
                 >
                   <LogOut className="h-4 w-4" aria-hidden="true" />
                   <span>Sign out</span>

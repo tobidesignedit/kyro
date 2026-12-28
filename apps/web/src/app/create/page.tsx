@@ -599,7 +599,7 @@ export default function CreateMarketPage() {
                 <dt className="text-[#A5B4C8]">Your $KYRO balance</dt>
                 <dd
                   className={`font-mono font-semibold tabular-nums ${
-                    hasEnoughBond ? "text-[#5CE08B]" : "text-[#F48FB1]"
+                    hasEnoughBond ? "text-[#5CE08B]" : "text-[#F87171]"
                   }`}
                 >
                   {formatKyro(kyroBalance)}

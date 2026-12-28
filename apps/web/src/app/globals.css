@@ -21,10 +21,10 @@
   --color-beat-soft: rgba(34, 181, 91, 0.14);
   --color-beat-border: rgba(34, 181, 91, 0.4);
 
-  --color-miss: #e05285;
-  --color-miss-text: #f48fb1;
-  --color-miss-soft: rgba(224, 82, 133, 0.14);
-  --color-miss-border: rgba(224, 82, 133, 0.4);
+  --color-miss: #dc2626;
+  --color-miss-text: #f87171;
+  --color-miss-soft: rgba(220, 38, 38, 0.14);
+  --color-miss-border: rgba(220, 38, 38, 0.4);
 
   /* Neutral primary / secondary chrome accents */
   --color-emerald: #22b55b;
@@ -33,11 +33,11 @@
   --color-emerald-border: rgba(34, 181, 91, 0.4);
   --color-on-emerald: #041405;
 
-  --color-rose: #e05285;
-  --color-rose-hover: #e76996;
-  --color-rose-soft: rgba(224, 82, 133, 0.14);
-  --color-rose-border: rgba(224, 82, 133, 0.4);
-  --color-on-rose: #14050b;
+  --color-rose: #dc2626;
+  --color-rose-hover: #ef4444;
+  --color-rose-soft: rgba(220, 38, 38, 0.14);
+  --color-rose-border: rgba(220, 38, 38, 0.4);
+  --color-on-rose: #140707;
 
   /* Status */
   --color-warning: #f0b24a;
@@ -78,11 +78,11 @@
   --beat-green-bg-hover: rgba(34, 181, 91, 0.24);
   --beat-green-border: rgba(34, 181, 91, 0.4);
 
-  --miss-rose: #e05285;
-  --miss-rose-text: #f48fb1;
-  --miss-rose-bg: rgba(224, 82, 133, 0.14);
-  --miss-rose-bg-hover: rgba(224, 82, 133, 0.24);
-  --miss-rose-border: rgba(224, 82, 133, 0.4);
+  --miss-rose: #dc2626;
+  --miss-rose-text: #f87171;
+  --miss-rose-bg: rgba(220, 38, 38, 0.14);
+  --miss-rose-bg-hover: rgba(220, 38, 38, 0.24);
+  --miss-rose-border: rgba(220, 38, 38, 0.4);
 
   --brand-emerald: #22b55b;
   --brand-emerald-hover: #29c766;
@@ -90,7 +90,7 @@
   --brand-emerald-border: rgba(34, 181, 91, 0.4);
   --brand-on-emerald: #041405;
 
-  --miss-on-rose: #14050b;
+  --miss-on-rose: #140707;
 
   --status-warning: #f0b24a;
   --status-info: #60c2f0;

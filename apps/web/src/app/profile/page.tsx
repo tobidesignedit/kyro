@@ -605,7 +605,7 @@ export default function ProfilePage() {
                       </td>
                       <td
                         className={`font-mono text-sm font-semibold tabular-nums ${
-                          row.netProfitUsdc >= 0 ? "text-[#5CE08B]" : "text-[#F48FB1]"
+                          row.netProfitUsdc >= 0 ? "text-[#5CE08B]" : "text-[#F87171]"
                         }`}
                       >
                         {row.netProfitUsdc >= 0 ? "+" : ""}

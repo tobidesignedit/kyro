@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="kyro">
+  <title>kyro</title>
+  <rect width="64" height="64" rx="14" fill="#080A0D" />
+  <rect x="1.5" y="1.5" width="61" height="61" rx="12.5" stroke="#22B55B" stroke-opacity="0.35" stroke-width="3" />
+  <path
+    d="M19 14H28V31.5L41.5 19H51.5L36.8 32.6L52 50H41.5L30.8 37.5L28 40.1V50H19V14Z"
+    fill="#22B55B"
+  />
+</svg>
