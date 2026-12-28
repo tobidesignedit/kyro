@@ -119,7 +119,7 @@ export function AppShell({ children, openAuthModalRef }: AppShellProps) {
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [mobileMoreOpen]);
 
-  const showTeamItem = isAdmin || DEMO_SWITCHER_ENABLED;
+  const showTeamItem = isAdmin;
 
   const secondaryLinks = [
     { href: "/closed", label: "Closed", desc: "Settled results & claims", icon: CheckSquare },

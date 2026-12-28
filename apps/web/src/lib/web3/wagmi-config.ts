@@ -32,10 +32,7 @@ export const APP_RPC_URL: string =
   process.env.NEXT_PUBLIC_RPC_URL?.trim() ||
   (APP_CHAIN_ID === 31337 ? "http://127.0.0.1:8545" : "");
 
-export const DEMO_SWITCHER_ENABLED: boolean =
-  process.env.NEXT_PUBLIC_ENABLE_DEMO_SWITCHER === "true" ||
-  !APP_RPC_URL ||
-  APP_CHAIN_ID === 31337;
+export const DEMO_SWITCHER_ENABLED: boolean = false;
 
 export const APP_CHAIN: SupportedChain =
   getChainById(APP_CHAIN_ID) ?? robinhoodTestnet;

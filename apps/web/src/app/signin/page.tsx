@@ -218,53 +218,6 @@ export default function SignInPage() {
               Google and email sign-in derive a local embedded wallet persisted in your browser and request starter faucet credits automatically.
             </p>
           </form>
-
-          {DEMO_SWITCHER_ENABLED ? (
-            <div className="mt-4 rounded-[12px] border border-[rgba(255,255,255,0.08)] bg-[#151B22] p-4">
-              <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.04em] text-[#A5B4C8]">
-                <ShieldCheck className="h-4 w-4 text-[#5CE08B]" aria-hidden="true" />
-                <span>Local Demo Quick-Switch</span>
-              </div>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                <button
-                  type="button"
-                  disabled={busy !== null}
-                  onClick={() => void handleAuth("demo-user", () => switchDemoAccount("user"))}
-                  className="flex min-h-[52px] flex-col items-start justify-center rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#0F1318] px-3 py-2 text-left hover:border-[rgba(34,181,91,0.40)] hover:bg-[#1B222C]"
-                >
-                  <span className="flex items-center gap-1.5 text-xs font-semibold text-[#F3F6F9]">
-                    <TierBadgeIcon tier={3} size={24} className="h-4 w-4" />
-                    User
-                  </span>
-                  <span className="text-xs text-[#8A9AB0]">Operator tier</span>
-                </button>
-                <button
-                  type="button"
-                  disabled={busy !== null}
-                  onClick={() => void handleAuth("demo-whale", () => switchDemoAccount("whale"))}
-                  className="flex min-h-[52px] flex-col items-start justify-center rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#0F1318] px-3 py-2 text-left hover:border-[rgba(34,181,91,0.40)] hover:bg-[#1B222C]"
-                >
-                  <span className="flex items-center gap-1.5 text-xs font-semibold text-[#F3F6F9]">
-                    <TierBadgeIcon tier={2} size={24} className="h-4 w-4" />
-                    Whale
-                  </span>
-                  <span className="text-xs text-[#8A9AB0]">Runner tier</span>
-                </button>
-                <button
-                  type="button"
-                  disabled={busy !== null}
-                  onClick={() => void handleAuth("demo-admin", () => switchDemoAccount("admin"))}
-                  className="flex min-h-[52px] flex-col items-start justify-center rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#0F1318] px-3 py-2 text-left hover:border-[rgba(34,181,91,0.40)] hover:bg-[#1B222C]"
-                >
-                  <span className="flex items-center gap-1.5 text-xs font-semibold text-[#F3F6F9]">
-                    <TierBadgeIcon tier={4} size={24} className="h-4 w-4" />
-                    Team Admin
-                  </span>
-                  <span className="text-xs text-[#8A9AB0]">All team roles</span>
-                </button>
-              </div>
-            </div>
-          ) : null}
         </div>
       </div>
 

@@ -1,11 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { Mail, ShieldCheck, Wallet } from "lucide-react";
+import { Mail, Wallet } from "lucide-react";
 import { Dialog } from "@/components/ui/Dialog";
-import { TierBadgeIcon } from "@/components/brand/TierBadgeIcon";
 import { useKyroAuth } from "@/lib/web3/auth-context";
-import { DEMO_SWITCHER_ENABLED } from "@/lib/web3/wagmi-config";
 
 export interface AuthModalProps {
   open: boolean;
@@ -17,7 +15,6 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
     connectInjected,
     signInWithGoogle,
     signInWithEmail,
-    switchDemoAccount,
   } = useKyroAuth();
   const [email, setEmail] = useState("");
   const [googleEmail, setGoogleEmail] = useState("trader@gmail.com");
@@ -182,53 +179,6 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
             Google and email create a deterministic local embedded wallet stored only in this browser and auto-funded on local Anvil / preview.
           </p>
         </form>
-
-        {DEMO_SWITCHER_ENABLED ? (
-          <div className="rounded-[12px] border border-[rgba(255,255,255,0.08)] bg-[#151B22] p-3.5">
-            <div className="mb-2.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.04em] text-[#A5B4C8]">
-              <ShieldCheck className="h-3.5 w-3.5 text-[#5CE08B]" aria-hidden="true" />
-              <span>Demo &amp; local dev accounts</span>
-            </div>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-              <button
-                type="button"
-                disabled={busy !== null}
-                onClick={() => void runAction("demo-user", () => switchDemoAccount("user"))}
-                className="flex min-h-[44px] flex-col items-start justify-center rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#0F1318] px-3 py-2 text-left transition-colors hover:border-[rgba(34,181,91,0.40)] hover:bg-[#1B222C]"
-              >
-                <span className="flex items-center gap-1.5 text-xs font-semibold text-[#F3F6F9]">
-                  <TierBadgeIcon tier={3} size={24} className="h-4 w-4" />
-                  User
-                </span>
-                <span className="mt-0.5 text-xs text-[#8A9AB0]">Operator</span>
-              </button>
-              <button
-                type="button"
-                disabled={busy !== null}
-                onClick={() => void runAction("demo-whale", () => switchDemoAccount("whale"))}
-                className="flex min-h-[44px] flex-col items-start justify-center rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#0F1318] px-3 py-2 text-left transition-colors hover:border-[rgba(34,181,91,0.40)] hover:bg-[#1B222C]"
-              >
-                <span className="flex items-center gap-1.5 text-xs font-semibold text-[#F3F6F9]">
-                  <TierBadgeIcon tier={2} size={24} className="h-4 w-4" />
-                  Whale
-                </span>
-                <span className="mt-0.5 text-xs text-[#8A9AB0]">Runner</span>
-              </button>
-              <button
-                type="button"
-                disabled={busy !== null}
-                onClick={() => void runAction("demo-admin", () => switchDemoAccount("admin"))}
-                className="flex min-h-[44px] flex-col items-start justify-center rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#0F1318] px-3 py-2 text-left transition-colors hover:border-[rgba(34,181,91,0.40)] hover:bg-[#1B222C]"
-              >
-                <span className="flex items-center gap-1.5 text-xs font-semibold text-[#F3F6F9]">
-                  <TierBadgeIcon tier={4} size={24} className="h-4 w-4" />
-                  Admin
-                </span>
-                <span className="mt-0.5 text-xs text-[#8A9AB0]">Team roles</span>
-              </button>
-            </div>
-          </div>
-        ) : null}
       </div>
     </Dialog>
   );
