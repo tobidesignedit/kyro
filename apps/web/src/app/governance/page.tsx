@@ -292,13 +292,13 @@ export default function GovernancePage() {
     <div className="mx-auto max-w-[1280px] px-4 py-8 sm:px-6 lg:px-8">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#7A899E]">
+          <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#8A9AB0]">
             On-Chain Governance · 5d Vote · 48h Timelock
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-[-0.02em] text-[#F3F6F9] sm:text-3xl">
             Protocol Governance
           </h1>
-          <p className="mt-1.5 text-sm text-[#94A3B8]">
+          <p className="mt-1.5 text-sm text-[#A5B4C8]">
             Vote on ticker listings, protocol fee caps (hard-capped at {(MAX_PROTOCOL_FEE_BPS / 100).toFixed(0)}%), and treasury allocations.
           </p>
         </div>
@@ -317,7 +317,7 @@ export default function GovernancePage() {
       <section className="kyro-card-accent mt-6 flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="grid flex-1 gap-4 sm:grid-cols-3">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.04em] text-[#7A899E]">
+            <p className="text-xs font-semibold uppercase tracking-[0.04em] text-[#8A9AB0]">
               $KYRO Balance
             </p>
             <p className="mt-1 font-mono text-xl font-semibold text-[#F3F6F9] tabular-nums">
@@ -325,18 +325,18 @@ export default function GovernancePage() {
             </p>
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.04em] text-[#7A899E]">
+            <p className="text-xs font-semibold uppercase tracking-[0.04em] text-[#8A9AB0]">
               Active Voting Power
             </p>
-            <p className="mt-1 font-mono text-xl font-semibold text-[#00C805] tabular-nums">
+            <p className="mt-1 font-mono text-xl font-semibold text-[#5CE08B] tabular-nums">
               {formatKyro(displayedPower)}
             </p>
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.04em] text-[#7A899E]">
+            <p className="text-xs font-semibold uppercase tracking-[0.04em] text-[#8A9AB0]">
               Governance Parameters
             </p>
-            <p className="mt-1 font-mono text-sm text-[#94A3B8] tabular-nums">
+            <p className="mt-1 font-mono text-sm text-[#A5B4C8] tabular-nums">
               5d vote · 4% quorum · {GOVERNOR_TIMELOCK_SECONDS / 3600}h delay
             </p>
           </div>
@@ -366,7 +366,7 @@ export default function GovernancePage() {
             ))}
           </div>
         ) : proposals.length === 0 ? (
-          <div className="kyro-card p-6 text-center text-sm text-[#94A3B8]">
+          <div className="kyro-card p-6 text-center text-sm text-[#A5B4C8]">
             No governance proposals found yet.
           </div>
         ) : (
@@ -387,33 +387,33 @@ export default function GovernancePage() {
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
                         <span
-                          className="rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.04em]"
+                          className="rounded-full border px-2.5 py-0.5 text-xs font-semibold uppercase tracking-[0.04em]"
                           style={{
                             borderColor:
                               prop.status === "Active"
-                                ? "rgba(0,200,5,0.32)"
+                                ? "rgba(34,181,91,0.40)"
                                 : prop.status === "Queued" || prop.status === "Executed"
                                   ? "rgba(56,189,248,0.32)"
                                   : "rgba(255,255,255,0.12)",
                             backgroundColor:
                               prop.status === "Active"
-                                ? "rgba(0,200,5,0.12)"
+                                ? "rgba(34,181,91,0.14)"
                                 : prop.status === "Queued" || prop.status === "Executed"
                                   ? "rgba(56,189,248,0.12)"
                                   : "#151B22",
                             color:
                               prop.status === "Active"
-                                ? "#00C805"
+                                ? "#5CE08B"
                                 : prop.status === "Queued" || prop.status === "Executed"
                                   ? "#38BDF8"
-                                  : "#94A3B8",
+                                  : "#A5B4C8",
                           }}
                         >
                           {prop.status}
                         </span>
-                        <span className="kyro-chip uppercase text-[11px]">{prop.category}</span>
+                        <span className="kyro-chip uppercase text-xs">{prop.category}</span>
                         {prop.targetValue && (
-                          <span className="font-mono text-xs text-[#94A3B8] tabular-nums">
+                          <span className="font-mono text-xs text-[#A5B4C8] tabular-nums">
                             Target: {prop.targetValue}
                           </span>
                         )}
@@ -421,18 +421,18 @@ export default function GovernancePage() {
                       <h3 className="mt-2.5 text-lg font-semibold text-[#F3F6F9]">
                         {prop.title}
                       </h3>
-                      <p className="mt-1 text-sm text-[#94A3B8]">{prop.description}</p>
+                      <p className="mt-1 text-sm text-[#A5B4C8]">{prop.description}</p>
                     </div>
 
                     <div className="shrink-0 text-left sm:text-right">
-                      <p className="font-mono text-xs text-[#7A899E] tabular-nums">
+                      <p className="font-mono text-xs text-[#8A9AB0] tabular-nums">
                         {isActive
                           ? `Ends in ${formatCountdown(prop.endTime, nowSec)}`
                           : prop.status === "Queued" && prop.eta
                             ? `Timelock ${formatCountdown(prop.eta, nowSec)}`
                             : `By ${formatAddress(prop.proposer)}`}
                       </p>
-                      <p className="mt-1 font-mono text-xs text-[#94A3B8] tabular-nums">
+                      <p className="mt-1 font-mono text-xs text-[#A5B4C8] tabular-nums">
                         Quorum: {quorumPct.toFixed(0)}% ({formatKyro(prop.quorumKyro, { compact: true })})
                       </p>
                     </div>
@@ -442,36 +442,36 @@ export default function GovernancePage() {
                   <div className="mt-5">
                     <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-[#151B22]">
                       <div
-                        className="h-full bg-[#00C805]"
+                        className="h-full bg-[#22B55B]"
                         style={{ width: `${forPct}%` }}
                         aria-label={`For ${forPct.toFixed(1)}%`}
                       />
                       <div
-                        className="h-full bg-[#FF3C7E]"
+                        className="h-full bg-[#E05285]"
                         style={{ width: `${againstPct}%` }}
                         aria-label={`Against ${againstPct.toFixed(1)}%`}
                       />
                       <div
-                        className="h-full bg-[#7A899E]"
+                        className="h-full bg-[#8A9AB0]"
                         style={{ width: `${abstainPct}%` }}
                         aria-label={`Abstain ${abstainPct.toFixed(1)}%`}
                       />
                     </div>
                     <div className="mt-2.5 grid gap-2 text-xs sm:grid-cols-3">
                       <div className="flex items-center justify-between rounded-[8px] bg-[#151B22] px-3 py-2">
-                        <span className="font-semibold text-[#00C805]">FOR</span>
+                        <span className="font-semibold text-[#5CE08B]">FOR</span>
                         <span className="font-mono text-[#F3F6F9] tabular-nums">
                           {formatKyro(prop.forVotesKyro, { compact: true })} ({forPct.toFixed(1)}%)
                         </span>
                       </div>
                       <div className="flex items-center justify-between rounded-[8px] bg-[#151B22] px-3 py-2">
-                        <span className="font-semibold text-[#FF3C7E]">AGAINST</span>
+                        <span className="font-semibold text-[#F48FB1]">AGAINST</span>
                         <span className="font-mono text-[#F3F6F9] tabular-nums">
                           {formatKyro(prop.againstVotesKyro, { compact: true })} ({againstPct.toFixed(1)}%)
                         </span>
                       </div>
                       <div className="flex items-center justify-between rounded-[8px] bg-[#151B22] px-3 py-2">
-                        <span className="font-semibold text-[#94A3B8]">ABSTAIN</span>
+                        <span className="font-semibold text-[#A5B4C8]">ABSTAIN</span>
                         <span className="font-mono text-[#F3F6F9] tabular-nums">
                           {formatKyro(prop.abstainVotesKyro, { compact: true })} ({abstainPct.toFixed(1)}%)
                         </span>
@@ -521,15 +521,15 @@ export default function GovernancePage() {
                         </span>
                       </div>
                     ) : prop.status === "Executed" ? (
-                      <div className="flex items-center gap-2 text-xs text-[#00C805]">
+                      <div className="flex items-center gap-2 text-xs text-[#5CE08B]">
                         <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                         <span>Executed via TimelockController.</span>
                       </div>
                     ) : (
-                      <span className="text-xs text-[#7A899E]">Voting closed.</span>
+                      <span className="text-xs text-[#8A9AB0]">Voting closed.</span>
                     )}
 
-                    <span className="font-mono text-xs text-[#7A899E] tabular-nums">
+                    <span className="font-mono text-xs text-[#8A9AB0] tabular-nums">
                       ID #{prop.id.slice(0, 10)}
                     </span>
                   </div>
@@ -547,14 +547,14 @@ export default function GovernancePage() {
             <h2 id="suggestions-heading" className="text-lg font-semibold tracking-[-0.01em] text-[#F3F6F9]">
               Ticker Suggestions Queue
             </h2>
-            <p className="text-xs text-[#7A899E]">
+            <p className="text-xs text-[#8A9AB0]">
               Submitting new tokenized-stock tickers is gated to Operator (Tier 3) and Apex (Tier 4).
             </p>
           </div>
           {!canSuggestTicker && (
             <Link
               href="/tiers"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(245,158,11,0.32)] bg-[rgba(245,158,11,0.12)] px-3 py-1 text-xs font-semibold text-[#F59E0B]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(240,178,74,0.34)] bg-[rgba(240,178,74,0.12)] px-3 py-1 text-xs font-semibold text-[#F4C46B]"
             >
               <Lock className="h-3.5 w-3.5" aria-hidden="true" />
               Requires Operator (Tier 3) · View Tiers
@@ -572,16 +572,16 @@ export default function GovernancePage() {
                     <span className="font-mono text-base font-bold text-[#F3F6F9]">
                       {s.ticker}
                     </span>
-                    <span className="kyro-chip text-[11px] uppercase">{s.status}</span>
+                    <span className="kyro-chip text-xs uppercase">{s.status}</span>
                   </div>
-                  <p className="mt-0.5 text-sm text-[#94A3B8]">{s.company}</p>
-                  <p className="mt-2 text-xs leading-relaxed text-[#7A899E]">{s.rationale}</p>
+                  <p className="mt-0.5 text-sm text-[#A5B4C8]">{s.company}</p>
+                  <p className="mt-2 text-xs leading-relaxed text-[#8A9AB0]">{s.rationale}</p>
                 </div>
 
                 <div className="mt-4 flex items-center justify-between border-t border-[rgba(255,255,255,0.08)] pt-3">
                   <div className="flex items-center gap-2">
                     <TierBadgeIcon tier={s.submitterTier} size={24} isTeamGranted={s.isGranted} />
-                    <span className="font-mono text-xs text-[#7A899E] tabular-nums">
+                    <span className="font-mono text-xs text-[#8A9AB0] tabular-nums">
                       {formatAddress(s.submittedBy)}
                     </span>
                   </div>
@@ -592,8 +592,8 @@ export default function GovernancePage() {
                     }
                     className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-[8px] border px-2.5 font-mono text-xs tabular-nums ${
                       upvoted
-                        ? "border-[rgba(0,200,5,0.4)] bg-[rgba(0,200,5,0.12)] text-[#00C805]"
-                        : "border-[rgba(255,255,255,0.1)] bg-[#151B22] text-[#94A3B8] hover:text-[#F3F6F9]"
+                        ? "border-[rgba(34,181,91,0.40)] bg-[rgba(34,181,91,0.14)] text-[#5CE08B]"
+                        : "border-[rgba(255,255,255,0.1)] bg-[#151B22] text-[#A5B4C8] hover:text-[#F3F6F9]"
                     }`}
                   >
                     <ThumbsUp className="h-3.5 w-3.5" aria-hidden="true" />
@@ -623,7 +623,7 @@ export default function GovernancePage() {
             <button
               type="submit"
               aria-label="Close modal"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#151B22] text-[#94A3B8] hover:bg-[#1B222C] hover:text-[#F3F6F9]"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#151B22] text-[#A5B4C8] hover:bg-[#1B222C] hover:text-[#F3F6F9]"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -633,11 +633,11 @@ export default function GovernancePage() {
         <div className="p-5">
           {!canSuggestTicker ? (
             <div className="space-y-4">
-              <div className="flex items-start gap-3 rounded-[10px] border border-[rgba(245,158,11,0.32)] bg-[rgba(245,158,11,0.12)] p-4">
-                <Lock className="mt-0.5 h-5 w-5 shrink-0 text-[#F59E0B]" aria-hidden="true" />
+              <div className="flex items-start gap-3 rounded-[10px] border border-[rgba(240,178,74,0.34)] bg-[rgba(240,178,74,0.12)] p-4">
+                <Lock className="mt-0.5 h-5 w-5 shrink-0 text-[#F4C46B]" aria-hidden="true" />
                 <div className="text-sm">
                   <p className="font-semibold text-[#F3F6F9]">Operator (Tier 3) or Apex (Tier 4) required</p>
-                  <p className="mt-1 text-xs text-[#94A3B8]">
+                  <p className="mt-1 text-xs text-[#A5B4C8]">
                     Your current tier is {tierProfile?.tierName ?? "Scout"}. Reach $10,000 cumulative wagered volume to unlock governance ticker suggestions.
                   </p>
                 </div>
@@ -650,7 +650,7 @@ export default function GovernancePage() {
             <form onSubmit={handleSubmitSuggestion} className="space-y-4">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="sg-ticker" className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-[#7A899E]">
+                  <label htmlFor="sg-ticker" className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-[#8A9AB0]">
                     Ticker
                   </label>
                   <input
@@ -661,11 +661,11 @@ export default function GovernancePage() {
                     placeholder="e.g. ARM"
                     value={ticker}
                     onChange={(e) => setTicker(e.target.value.toUpperCase())}
-                    className="h-11 w-full rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#151B22] px-3 font-mono text-sm text-[#F3F6F9] focus:border-[#00C805] focus:outline-none"
+                    className="h-11 w-full rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#151B22] px-3 font-mono text-sm text-[#F3F6F9] focus:border-[#22B55B]"
                   />
                 </div>
                 <div>
-                  <label htmlFor="sg-date" className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-[#7A899E]">
+                  <label htmlFor="sg-date" className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-[#8A9AB0]">
                     Expected Report
                   </label>
                   <input
@@ -674,13 +674,13 @@ export default function GovernancePage() {
                     required
                     value={expectedDate}
                     onChange={(e) => setExpectedDate(e.target.value)}
-                    className="h-11 w-full rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#151B22] px-3 font-mono text-sm text-[#F3F6F9] tabular-nums focus:border-[#00C805] focus:outline-none"
+                    className="h-11 w-full rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#151B22] px-3 font-mono text-sm text-[#F3F6F9] tabular-nums focus:border-[#22B55B]"
                   />
                 </div>
               </div>
 
               <div>
-                <label htmlFor="sg-company" className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-[#7A899E]">
+                <label htmlFor="sg-company" className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-[#8A9AB0]">
                   Company Name
                 </label>
                 <input
@@ -690,19 +690,19 @@ export default function GovernancePage() {
                   placeholder="Arm Holdings plc"
                   value={company}
                   onChange={(e) => setCompany(e.target.value)}
-                  className="h-11 w-full rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#151B22] px-3 text-sm text-[#F3F6F9] focus:border-[#00C805] focus:outline-none"
+                  className="h-11 w-full rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#151B22] px-3 text-sm text-[#F3F6F9] focus:border-[#22B55B]"
                 />
               </div>
 
               <div>
-                <label htmlFor="sg-sector" className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-[#7A899E]">
+                <label htmlFor="sg-sector" className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-[#8A9AB0]">
                   Sector
                 </label>
                 <select
                   id="sg-sector"
                   value={sector}
                   onChange={(e) => setSector(e.target.value)}
-                  className="h-11 w-full rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#151B22] px-3 text-sm text-[#F3F6F9] focus:border-[#00C805] focus:outline-none"
+                  className="h-11 w-full rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#151B22] px-3 text-sm text-[#F3F6F9] focus:border-[#22B55B]"
                 >
                   {SECTORS.map((s) => (
                     <option key={s} value={s}>
@@ -713,7 +713,7 @@ export default function GovernancePage() {
               </div>
 
               <div>
-                <label htmlFor="sg-rationale" className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-[#7A899E]">
+                <label htmlFor="sg-rationale" className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-[#8A9AB0]">
                   Rationale (min 10 chars)
                 </label>
                 <textarea
@@ -725,7 +725,7 @@ export default function GovernancePage() {
                   placeholder="Why should kyro list this earnings pool next?"
                   value={rationale}
                   onChange={(e) => setRationale(e.target.value)}
-                  className="w-full rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#151B22] p-3 text-sm text-[#F3F6F9] focus:border-[#00C805] focus:outline-none"
+                  className="w-full rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#151B22] p-3 text-sm text-[#F3F6F9] focus:border-[#22B55B]"
                 />
               </div>
 

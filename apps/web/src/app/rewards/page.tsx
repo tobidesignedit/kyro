@@ -274,13 +274,13 @@ export default function RewardsPage() {
     <div className="mx-auto max-w-[1280px] px-4 py-8 sm:px-6 lg:px-8">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#7A899E]">
+          <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#8A9AB0]">
             Bonus Back & Token Utility
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-[-0.02em] text-[#F3F6F9] sm:text-3xl">
             $KYRO Rewards
           </h1>
-          <p className="mt-1.5 text-sm text-[#94A3B8]">
+          <p className="mt-1.5 text-sm text-[#A5B4C8]">
             Earn bonus-back on every winning net profit. Claim immediately or lock for 4 weeks to double your base tier bonus.
           </p>
         </div>
@@ -296,12 +296,12 @@ export default function RewardsPage() {
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <Gift className="h-4 w-4 text-[#00C805]" aria-hidden="true" />
-              <span id="claimable-heading" className="text-xs font-semibold uppercase tracking-[0.05em] text-[#7A899E]">
+              <Gift className="h-4 w-4 text-[#5CE08B]" aria-hidden="true" />
+              <span id="claimable-heading" className="text-xs font-semibold uppercase tracking-[0.05em] text-[#8A9AB0]">
                 Claimable $KYRO Bonus
               </span>
               {tierProfile && (
-                <span className="kyro-chip font-mono text-[11px] text-[#00C805]">
+                <span className="kyro-chip font-mono text-xs text-[#5CE08B]">
                   {tierProfile.tierName} · {(tierProfile.bonusBackBps / 100).toFixed(0)}% base
                   {tierProfile.convictionMultiplierBps > 0
                     ? ` + ${(tierProfile.convictionMultiplierBps / 100).toFixed(2)}% lock`
@@ -312,20 +312,20 @@ export default function RewardsPage() {
 
             <div className="mt-3 flex flex-wrap items-baseline gap-x-6 gap-y-2">
               <div>
-                <p className="text-xs text-[#7A899E]">Instant Claim</p>
+                <p className="text-xs text-[#8A9AB0]">Instant Claim</p>
                 <p className="font-mono text-3xl font-semibold text-[#F3F6F9] tabular-nums">
                   {formatKyro(totals.instantTotal)}
                 </p>
               </div>
               <div className="border-l border-[rgba(255,255,255,0.12)] pl-6">
-                <p className="text-xs text-[#00C805]">If Locked 4 Weeks (2x Base)</p>
-                <p className="font-mono text-3xl font-semibold text-[#00C805] tabular-nums">
+                <p className="text-xs text-[#5CE08B]">If Locked 4 Weeks (2x Base)</p>
+                <p className="font-mono text-3xl font-semibold text-[#5CE08B] tabular-nums">
                   {formatKyro(totals.lockedTotal)}
                 </p>
               </div>
             </div>
 
-            <p className="mt-3 text-xs text-[#7A899E]">
+            <p className="mt-3 text-xs text-[#8A9AB0]">
               2x lock multiplier doubles your base tier bonus. Conviction boost is always added on top. Refunds never generate bonus rewards.
             </p>
           </div>
@@ -354,19 +354,19 @@ export default function RewardsPage() {
 
         <div className="mt-5 grid gap-3 border-t border-[rgba(255,255,255,0.08)] pt-4 sm:grid-cols-3">
           <div className="rounded-[10px] bg-[#151B22] px-4 py-3">
-            <p className="text-xs text-[#7A899E]">Pending Winning Pools</p>
+            <p className="text-xs text-[#8A9AB0]">Pending Winning Pools</p>
             <p className="mt-1 font-mono text-lg font-semibold text-[#F3F6F9] tabular-nums">
               {pendingBonuses.length}
             </p>
           </div>
           <div className="rounded-[10px] bg-[#151B22] px-4 py-3">
-            <p className="text-xs text-[#7A899E]">Matured 4-Week Locks</p>
-            <p className="mt-1 font-mono text-lg font-semibold text-[#00C805] tabular-nums">
+            <p className="text-xs text-[#8A9AB0]">Matured 4-Week Locks</p>
+            <p className="mt-1 font-mono text-lg font-semibold text-[#5CE08B] tabular-nums">
               {formatKyro(totals.maturedTotal)}
             </p>
           </div>
           <div className="rounded-[10px] bg-[#151B22] px-4 py-3">
-            <p className="text-xs text-[#7A899E]">Lifetime Bonus Earned</p>
+            <p className="text-xs text-[#8A9AB0]">Lifetime Bonus Earned</p>
             <p className="mt-1 font-mono text-lg font-semibold text-[#F3F6F9] tabular-nums">
               {formatKyro(totals.lifetimeEarned)}
             </p>
@@ -381,11 +381,11 @@ export default function RewardsPage() {
             <h2 id="tier-ladder-heading" className="text-lg font-semibold tracking-[-0.01em] text-[#F3F6F9]">
               Tier Ladder
             </h2>
-            <p className="text-sm text-[#94A3B8]">
+            <p className="text-sm text-[#A5B4C8]">
               Earned tiers rise monotonically with cumulative wagered volume and never drop.
             </p>
           </div>
-          <span className="font-mono text-xs text-[#7A899E] tabular-nums">
+          <span className="font-mono text-xs text-[#8A9AB0] tabular-nums">
             Lifetime wagered: {formatUsdc(tierProfile?.lifetimeWageredUsdc ?? 0)}
           </span>
         </div>
@@ -416,19 +416,19 @@ export default function RewardsPage() {
                     isTeamGranted={isGrantedHere}
                   />
                   {isCurrent && (
-                    <span className="rounded-full border border-[rgba(0,200,5,0.32)] bg-[rgba(0,200,5,0.12)] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.04em] text-[#00C805]">
+                    <span className="rounded-full border border-[rgba(34,181,91,0.40)] bg-[rgba(34,181,91,0.14)] px-2.5 py-0.5 text-xs font-semibold uppercase tracking-[0.04em] text-[#5CE08B]">
                       Current
                     </span>
                   )}
                   {!isUnlocked && (
-                    <span className="kyro-chip text-[11px] text-[#7A899E]">Locked</span>
+                    <span className="kyro-chip text-xs text-[#8A9AB0]">Locked</span>
                   )}
                 </div>
 
                 <h3 className="mt-3 text-base font-semibold text-[#F3F6F9]">
                   Tier {tier.id} · {tier.name}
                 </h3>
-                <p className="font-mono text-xs text-[#7A899E] tabular-nums">
+                <p className="font-mono text-xs text-[#8A9AB0] tabular-nums">
                   {tier.thresholdUsdc === 0
                     ? "Starting tier ($0)"
                     : `${formatUsdc(tier.thresholdUsdc, { decimals: 0 })} wagered`}
@@ -436,25 +436,25 @@ export default function RewardsPage() {
 
                 <dl className="mt-4 space-y-2 border-t border-[rgba(255,255,255,0.08)] pt-3 text-xs">
                   <div className="flex items-center justify-between">
-                    <dt className="text-[#94A3B8]">Bonus back</dt>
-                    <dd className="font-mono font-semibold text-[#00C805] tabular-nums">
+                    <dt className="text-[#A5B4C8]">Bonus back</dt>
+                    <dd className="font-mono font-semibold text-[#5CE08B] tabular-nums">
                       {(tier.bonusBackBps / 100).toFixed(0)}%
                     </dd>
                   </div>
                   <div className="flex items-center justify-between">
-                    <dt className="text-[#94A3B8]">Fee discount</dt>
+                    <dt className="text-[#A5B4C8]">Fee discount</dt>
                     <dd className="font-mono text-[#F3F6F9] tabular-nums">
                       {(tier.feeDiscountBps / 100).toFixed(0)}% ({effFeePct}%)
                     </dd>
                   </div>
                   <div className="flex items-center justify-between">
-                    <dt className="text-[#94A3B8]">Max bet</dt>
+                    <dt className="text-[#A5B4C8]">Max bet</dt>
                     <dd className="font-mono text-[#F3F6F9] tabular-nums">
                       {formatUsdc(tier.maxBetUsdc, { decimals: 0 })}
                     </dd>
                   </div>
                   <div className="flex items-center justify-between">
-                    <dt className="text-[#94A3B8]">Early access</dt>
+                    <dt className="text-[#A5B4C8]">Early access</dt>
                     <dd className="font-mono text-[#F3F6F9] tabular-nums">
                       {tier.earlyAccessLabel}
                     </dd>
@@ -479,13 +479,13 @@ export default function RewardsPage() {
               className="kyro-card group flex flex-col justify-between p-5 hover:border-[rgba(255,255,255,0.16)] hover:bg-[#151B22]"
             >
               <div>
-                <div className="inline-flex h-10 w-10 items-center justify-center rounded-[10px] border border-[rgba(0,200,5,0.28)] bg-[rgba(0,200,5,0.1)] text-[#00C805]">
+                <div className="inline-flex h-10 w-10 items-center justify-center rounded-[10px] border border-[rgba(34,181,91,0.32)] bg-[rgba(34,181,91,0.12)] text-[#5CE08B]">
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <h3 className="mt-3 text-sm font-semibold text-[#F3F6F9]">{title}</h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-[#94A3B8]">{desc}</p>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#A5B4C8]">{desc}</p>
               </div>
-              <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#00C805]">
+              <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#5CE08B]">
                 {cta}
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </span>
@@ -502,7 +502,7 @@ export default function RewardsPage() {
 
         {bonuses.length === 0 ? (
           <div className="kyro-card p-6 text-center">
-            <p className="text-sm text-[#94A3B8]">
+            <p className="text-sm text-[#A5B4C8]">
               {isConnected
                 ? "Win a settled earnings pool to earn $KYRO bonus-back rewards."
                 : "Connect your wallet to inspect claimable bonuses and history."}
@@ -555,7 +555,7 @@ export default function RewardsPage() {
                       <th scope="row">
                         <Link
                           href={`/pools/${bonus.poolAddress}`}
-                          className="font-mono text-sm font-semibold text-[#F3F6F9] hover:text-[#00C805]"
+                          className="font-mono text-sm font-semibold text-[#F3F6F9] hover:text-[#5CE08B]"
                         >
                           {bonus.ticker}
                         </Link>
@@ -563,26 +563,26 @@ export default function RewardsPage() {
                       <td className="font-mono text-sm text-[#F3F6F9] tabular-nums">
                         {formatUsdc(bonus.netProfitUsdc, { symbol: false })} USDC
                       </td>
-                      <td className="font-mono text-xs text-[#94A3B8] tabular-nums">
+                      <td className="font-mono text-xs text-[#A5B4C8] tabular-nums">
                         {(bonus.tierBonusBps / 100).toFixed(0)}% + {(bonus.convictionBps / 100).toFixed(2)}%
                       </td>
                       <td className="font-mono text-sm text-[#F3F6F9] tabular-nums">
                         {formatKyro(bonus.instantBonusKyro)}
                       </td>
-                      <td className="font-mono text-sm text-[#00C805] tabular-nums">
+                      <td className="font-mono text-sm text-[#5CE08B] tabular-nums">
                         {formatKyro(bonus.lockedBonusKyro)}
                       </td>
                       <td>
                         {bonus.status === "pending" && (
-                          <span className="rounded-full border border-[rgba(245,158,11,0.32)] bg-[rgba(245,158,11,0.12)] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.04em] text-[#F59E0B]">
+                          <span className="rounded-full border border-[rgba(240,178,74,0.34)] bg-[rgba(240,178,74,0.12)] px-2.5 py-0.5 text-xs font-semibold uppercase tracking-[0.04em] text-[#F4C46B]">
                             Pending
                           </span>
                         )}
                         {bonus.status === "claimed" && (
-                          <span className="kyro-chip text-[11px] text-[#94A3B8]">Claimed</span>
+                          <span className="kyro-chip text-xs text-[#A5B4C8]">Claimed</span>
                         )}
                         {bonus.status === "locked" && (
-                          <span className="rounded-full border border-[rgba(56,189,248,0.32)] bg-[rgba(56,189,248,0.12)] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#38BDF8] tabular-nums">
+                          <span className="rounded-full border border-[rgba(56,189,248,0.32)] bg-[rgba(56,189,248,0.12)] px-2.5 py-0.5 font-mono text-xs font-semibold text-[#38BDF8] tabular-nums">
                             {matured
                               ? "Matured"
                               : bonus.unlockTime
@@ -591,7 +591,7 @@ export default function RewardsPage() {
                           </span>
                         )}
                         {bonus.status === "lock_claimed" && (
-                          <span className="rounded-full border border-[rgba(0,200,5,0.32)] bg-[rgba(0,200,5,0.12)] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.04em] text-[#00C805]">
+                          <span className="rounded-full border border-[rgba(34,181,91,0.40)] bg-[rgba(34,181,91,0.14)] px-2.5 py-0.5 text-xs font-semibold uppercase tracking-[0.04em] text-[#5CE08B]">
                             2x Claimed
                           </span>
                         )}
@@ -626,7 +626,7 @@ export default function RewardsPage() {
                             Claim 2x
                           </button>
                         ) : (
-                          <span className="text-xs text-[#7A899E]">—</span>
+                          <span className="text-xs text-[#8A9AB0]">—</span>
                         )}
                       </td>
                     </tr>

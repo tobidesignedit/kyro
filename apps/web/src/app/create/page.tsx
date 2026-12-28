@@ -254,13 +254,13 @@ export default function CreateMarketPage() {
     <div className="mx-auto max-w-[1280px] px-4 py-8 sm:px-6 lg:px-8">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#7A899E]">
+          <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#8A9AB0]">
             Community Market Factory
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-[-0.02em] text-[#F3F6F9] sm:text-3xl">
             Create an Earnings Market
           </h1>
-          <p className="mt-1.5 text-sm text-[#94A3B8]">
+          <p className="mt-1.5 text-sm text-[#A5B4C8]">
             Pick an upcoming report or enter a custom tokenized ticker, post your refundable $KYRO bond, and earn 20% of protocol fees.
           </p>
         </div>
@@ -273,13 +273,13 @@ export default function CreateMarketPage() {
       {createdResult && (
         <div className="kyro-card-accent mt-6 flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
-            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#00C805]" aria-hidden="true" />
+            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#5CE08B]" aria-hidden="true" />
             <div>
               <h2 className="text-sm font-semibold text-[#F3F6F9]">
                 {createdResult.ticker} {createdResult.poolType === "token" ? "$KYRO POOL" : "USDC Pool"} submitted
                 {createdResult.isPreview ? " (preview mode)" : ""}
               </h2>
-              <p className="mt-0.5 font-mono text-xs text-[#94A3B8] tabular-nums">
+              <p className="mt-0.5 font-mono text-xs text-[#A5B4C8] tabular-nums">
                 Bond locked: {formatKyro(createdResult.bondKyro)} · Ref: {createdResult.txHash.slice(0, 14)}...
               </p>
             </div>
@@ -335,7 +335,7 @@ export default function CreateMarketPage() {
                     ))}
                   </div>
                 ) : calendar.length === 0 ? (
-                  <p className="rounded-[10px] bg-[#151B22] p-4 text-sm text-[#94A3B8]">
+                  <p className="rounded-[10px] bg-[#151B22] p-4 text-sm text-[#A5B4C8]">
                     No upcoming calendar items returned. Switch to Custom Ticker to configure manually.
                   </p>
                 ) : (
@@ -349,7 +349,7 @@ export default function CreateMarketPage() {
                           onClick={() => setSelectedTicker(item.ticker)}
                           className={`rounded-[10px] border p-3.5 text-left transition-colors ${
                             active
-                              ? "border-[#00C805] bg-[rgba(0,200,5,0.08)]"
+                              ? "border-[#22B55B] bg-[rgba(34,181,91,0.10)]"
                               : "border-[rgba(255,255,255,0.08)] bg-[#151B22] hover:border-[rgba(255,255,255,0.16)] hover:bg-[#1B222C]"
                           }`}
                         >
@@ -357,13 +357,13 @@ export default function CreateMarketPage() {
                             <span className="font-mono text-sm font-bold text-[#F3F6F9]">
                               {item.ticker}
                             </span>
-                            <span className="font-mono text-[11px] text-[#7A899E] tabular-nums">
+                            <span className="font-mono text-xs text-[#8A9AB0] tabular-nums">
                               {item.reportDate}
                             </span>
                           </div>
-                          <p className="mt-0.5 truncate text-xs text-[#94A3B8]">{item.company}</p>
-                          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                            <span className="kyro-chip px-2 py-0.5 text-[10px]">{item.sector}</span>
+                          <p className="mt-0.5 truncate text-xs text-[#A5B4C8]">{item.company}</p>
+                          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <span className="kyro-chip px-2 py-0.5 text-xs">{item.sector}</span>
                             <span className="font-mono text-[#F3F6F9] tabular-nums">
                               Est EPS {item.consensusEps}
                             </span>
@@ -377,7 +377,7 @@ export default function CreateMarketPage() {
             ) : (
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="custom-ticker" className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-[#7A899E]">
+                  <label htmlFor="custom-ticker" className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-[#8A9AB0]">
                     Ticker Symbol
                   </label>
                   <input
@@ -388,11 +388,11 @@ export default function CreateMarketPage() {
                     placeholder="e.g. AVGO"
                     value={customTicker}
                     onChange={(e) => setCustomTicker(e.target.value.toUpperCase())}
-                    className="h-11 w-full rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#151B22] px-3 font-mono text-sm text-[#F3F6F9] focus:border-[#00C805] focus:outline-none"
+                    className="h-11 w-full rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#151B22] px-3 font-mono text-sm text-[#F3F6F9] focus:border-[#22B55B]"
                   />
                 </div>
                 <div>
-                  <label htmlFor="custom-company" className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-[#7A899E]">
+                  <label htmlFor="custom-company" className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-[#8A9AB0]">
                     Company Name
                   </label>
                   <input
@@ -402,18 +402,18 @@ export default function CreateMarketPage() {
                     placeholder="e.g. Broadcom Inc."
                     value={customCompany}
                     onChange={(e) => setCustomCompany(e.target.value)}
-                    className="h-11 w-full rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#151B22] px-3 text-sm text-[#F3F6F9] focus:border-[#00C805] focus:outline-none"
+                    className="h-11 w-full rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#151B22] px-3 text-sm text-[#F3F6F9] focus:border-[#22B55B]"
                   />
                 </div>
                 <div>
-                  <label htmlFor="custom-sector" className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-[#7A899E]">
+                  <label htmlFor="custom-sector" className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-[#8A9AB0]">
                     Sector
                   </label>
                   <select
                     id="custom-sector"
                     value={customSector}
                     onChange={(e) => setCustomSector(e.target.value)}
-                    className="h-11 w-full rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#151B22] px-3 text-sm text-[#F3F6F9] focus:border-[#00C805] focus:outline-none"
+                    className="h-11 w-full rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#151B22] px-3 text-sm text-[#F3F6F9] focus:border-[#22B55B]"
                   >
                     {SECTORS.map((s) => (
                       <option key={s} value={s}>
@@ -423,7 +423,7 @@ export default function CreateMarketPage() {
                   </select>
                 </div>
                 <div>
-                  <label htmlFor="custom-date" className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-[#7A899E]">
+                  <label htmlFor="custom-date" className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-[#8A9AB0]">
                     Report Date (UTC)
                   </label>
                   <input
@@ -432,11 +432,11 @@ export default function CreateMarketPage() {
                     required
                     value={customReportDate}
                     onChange={(e) => setCustomReportDate(e.target.value)}
-                    className="h-11 w-full rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#151B22] px-3 font-mono text-sm text-[#F3F6F9] tabular-nums focus:border-[#00C805] focus:outline-none"
+                    className="h-11 w-full rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#151B22] px-3 font-mono text-sm text-[#F3F6F9] tabular-nums focus:border-[#22B55B]"
                   />
                 </div>
                 <div>
-                  <label htmlFor="custom-eps" className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-[#7A899E]">
+                  <label htmlFor="custom-eps" className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-[#8A9AB0]">
                     Consensus EPS
                   </label>
                   <input
@@ -446,11 +446,11 @@ export default function CreateMarketPage() {
                     placeholder="$1.25"
                     value={customConsensusEps}
                     onChange={(e) => setCustomConsensusEps(e.target.value)}
-                    className="h-11 w-full rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#151B22] px-3 font-mono text-sm text-[#F3F6F9] tabular-nums focus:border-[#00C805] focus:outline-none"
+                    className="h-11 w-full rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#151B22] px-3 font-mono text-sm text-[#F3F6F9] tabular-nums focus:border-[#22B55B]"
                   />
                 </div>
                 <div>
-                  <label htmlFor="custom-source" className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-[#7A899E]">
+                  <label htmlFor="custom-source" className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-[#8A9AB0]">
                     Named Data Source
                   </label>
                   <input
@@ -459,7 +459,7 @@ export default function CreateMarketPage() {
                     required
                     value={customDataSource}
                     onChange={(e) => setCustomDataSource(e.target.value)}
-                    className="h-11 w-full rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#151B22] px-3 text-sm text-[#F3F6F9] focus:border-[#00C805] focus:outline-none"
+                    className="h-11 w-full rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#151B22] px-3 text-sm text-[#F3F6F9] focus:border-[#22B55B]"
                   />
                 </div>
               </div>
@@ -478,15 +478,15 @@ export default function CreateMarketPage() {
                 onClick={() => setPoolType("standard")}
                 className={`rounded-[10px] border p-4 text-left transition-colors ${
                   poolType === "standard"
-                    ? "border-[#00C805] bg-[rgba(0,200,5,0.08)]"
+                    ? "border-[#22B55B] bg-[rgba(34,181,91,0.10)]"
                     : "border-[rgba(255,255,255,0.08)] bg-[#151B22] hover:bg-[#1B222C]"
                 }`}
               >
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-semibold text-[#F3F6F9]">Standard USDC Pool</span>
-                  <Coins className="h-4 w-4 text-[#00C805]" aria-hidden="true" />
+                  <Coins className="h-4 w-4 text-[#5CE08B]" aria-hidden="true" />
                 </div>
-                <p className="mt-1 text-xs text-[#94A3B8]">
+                <p className="mt-1 text-xs text-[#A5B4C8]">
                   Accepts USDC, USDT, or ETH (auto-swapped). $5 min bet, $50 min side total.
                 </p>
               </button>
@@ -496,22 +496,22 @@ export default function CreateMarketPage() {
                 onClick={() => setPoolType("token")}
                 className={`rounded-[10px] border p-4 text-left transition-colors ${
                   poolType === "token"
-                    ? "border-[#00C805] bg-[rgba(0,200,5,0.08)]"
+                    ? "border-[#22B55B] bg-[rgba(34,181,91,0.10)]"
                     : "border-[rgba(255,255,255,0.08)] bg-[#151B22] hover:bg-[#1B222C]"
                 }`}
               >
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-semibold text-[#F3F6F9]">Token-Only $KYRO Pool</span>
-                  <Sparkles className="h-4 w-4 text-[#00C805]" aria-hidden="true" />
+                  <Sparkles className="h-4 w-4 text-[#5CE08B]" aria-hidden="true" />
                 </div>
-                <p className="mt-1 text-xs text-[#94A3B8]">
+                <p className="mt-1 text-xs text-[#A5B4C8]">
                   Settled purely in $KYRO. Eligible for Treasury boosted prize pools.
                 </p>
               </button>
             </div>
 
             <div className="mt-5">
-              <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.04em] text-[#7A899E]">
+              <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.04em] text-[#8A9AB0]">
                 Early Access Window
               </span>
               <div className="grid gap-2 sm:grid-cols-3">
@@ -526,12 +526,12 @@ export default function CreateMarketPage() {
                     onClick={() => setEarlyAccess(opt.id as EarlyAccessOption)}
                     className={`rounded-[10px] border p-3 text-left transition-colors ${
                       earlyAccess === opt.id
-                        ? "border-[#00C805] bg-[rgba(0,200,5,0.08)]"
+                        ? "border-[#22B55B] bg-[rgba(34,181,91,0.10)]"
                         : "border-[rgba(255,255,255,0.08)] bg-[#151B22] hover:bg-[#1B222C]"
                     }`}
                   >
                     <p className="text-sm font-semibold text-[#F3F6F9]">{opt.label}</p>
-                    <p className="mt-0.5 text-xs text-[#7A899E]">{opt.desc}</p>
+                    <p className="mt-0.5 text-xs text-[#8A9AB0]">{opt.desc}</p>
                   </button>
                 ))}
               </div>
@@ -541,7 +541,7 @@ export default function CreateMarketPage() {
               <CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-[#38BDF8]" aria-hidden="true" />
               <div className="text-xs">
                 <p className="font-semibold text-[#F3F6F9]">Automatic Lock Schedule</p>
-                <p className="mt-1 font-mono text-[#94A3B8] tabular-nums">
+                <p className="mt-1 font-mono text-[#A5B4C8] tabular-nums">
                   Report:{" "}
                   {new Date(resolvedDetails.reportTime * 1000).toLocaleString("en-US", {
                     month: "short",
@@ -566,7 +566,7 @@ export default function CreateMarketPage() {
         <aside className="space-y-5">
           <div className="kyro-card-accent p-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-[0.05em] text-[#7A899E]">
+              <span className="text-xs font-semibold uppercase tracking-[0.05em] text-[#8A9AB0]">
                 Creation Bond
               </span>
               {tierProfile && (
@@ -579,15 +579,15 @@ export default function CreateMarketPage() {
                 {formatKyro(bondKyro)}
               </span>
               {isApex && (
-                <span className="rounded-full border border-[rgba(0,200,5,0.32)] bg-[rgba(0,200,5,0.12)] px-2 py-0.5 text-[11px] font-semibold text-[#00C805]">
+                <span className="rounded-full border border-[rgba(34,181,91,0.40)] bg-[rgba(34,181,91,0.14)] px-2 py-0.5 text-xs font-semibold text-[#5CE08B]">
                   Apex 50% off
                 </span>
               )}
             </div>
             {!isApex && (
-              <p className="mt-1 text-xs text-[#7A899E]">
+              <p className="mt-1 text-xs text-[#8A9AB0]">
                 Standard bond is 5,000 KYRO. Reach{" "}
-                <Link href="/tiers" className="text-[#00C805] hover:underline">
+                <Link href="/tiers" className="text-[#5CE08B] hover:underline">
                   Apex (Tier 4)
                 </Link>{" "}
                 for a 50% discount (2,500 KYRO).
@@ -596,34 +596,34 @@ export default function CreateMarketPage() {
 
             <dl className="mt-4 space-y-2 border-t border-[rgba(255,255,255,0.08)] pt-4 text-xs">
               <div className="flex items-center justify-between">
-                <dt className="text-[#94A3B8]">Your $KYRO balance</dt>
+                <dt className="text-[#A5B4C8]">Your $KYRO balance</dt>
                 <dd
                   className={`font-mono font-semibold tabular-nums ${
-                    hasEnoughBond ? "text-[#00C805]" : "text-[#FF3C7E]"
+                    hasEnoughBond ? "text-[#5CE08B]" : "text-[#F48FB1]"
                   }`}
                 >
                   {formatKyro(kyroBalance)}
                 </dd>
               </div>
               <div className="flex items-center justify-between">
-                <dt className="text-[#94A3B8]">Creator fee share</dt>
+                <dt className="text-[#A5B4C8]">Creator fee share</dt>
                 <dd className="font-mono font-semibold text-[#F3F6F9] tabular-nums">
                   {(CREATOR_FEE_SHARE_BPS / 100).toFixed(0)}% of protocol fee
                 </dd>
               </div>
               <div className="flex items-center justify-between">
-                <dt className="text-[#94A3B8]">Bond settlement</dt>
+                <dt className="text-[#A5B4C8]">Bond settlement</dt>
                 <dd className="text-[#F3F6F9]">Returned on clean settle</dd>
               </div>
               <div className="flex items-center justify-between">
-                <dt className="text-[#94A3B8]">Selected ticker</dt>
+                <dt className="text-[#A5B4C8]">Selected ticker</dt>
                 <dd className="font-mono font-semibold text-[#F3F6F9]">
                   {resolvedDetails.ticker || "—"}
                 </dd>
               </div>
             </dl>
 
-            <div className="mt-4 flex items-start gap-2 rounded-[10px] border border-[rgba(245,158,11,0.28)] bg-[rgba(245,158,11,0.1)] p-3 text-xs text-[#F59E0B]">
+            <div className="mt-4 flex items-start gap-2 rounded-[10px] border border-[rgba(240,178,74,0.30)] bg-[rgba(240,178,74,0.10)] p-3 text-xs text-[#F4C46B]">
               <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Bonds can be slashed by the team if a submitted market uses invalid or misleading data.</span>
             </div>
@@ -645,12 +645,12 @@ export default function CreateMarketPage() {
           {/* Creator Fee Estimator */}
           <div className="kyro-card p-5">
             <h3 className="text-sm font-semibold text-[#F3F6F9]">Estimated Creator Earnings</h3>
-            <p className="mt-1 text-xs text-[#7A899E]">
+            <p className="mt-1 text-xs text-[#8A9AB0]">
               Estimate fees based on expected total pool volume (assumes 50/50 split & 2.5% base fee).
             </p>
             <div className="mt-4">
               <div className="mb-1.5 flex items-center justify-between text-xs">
-                <label htmlFor="est-vol" className="text-[#94A3B8]">
+                <label htmlFor="est-vol" className="text-[#A5B4C8]">
                   Expected Pool Volume
                 </label>
                 <span className="font-mono font-semibold text-[#F3F6F9] tabular-nums">
@@ -665,19 +665,19 @@ export default function CreateMarketPage() {
                 step={5000}
                 value={estVolume}
                 onChange={(e) => setEstVolume(Number(e.target.value))}
-                className="w-full accent-[#00C805]"
+                className="w-full accent-[#22B55B]"
               />
             </div>
             <div className="mt-4 space-y-2 rounded-[10px] bg-[#151B22] p-3.5 text-xs">
               <div className="flex items-center justify-between">
-                <span className="text-[#94A3B8]">Total protocol fee (2.5%)</span>
+                <span className="text-[#A5B4C8]">Total protocol fee (2.5%)</span>
                 <span className="font-mono text-[#F3F6F9] tabular-nums">
                   {poolType === "token" ? formatKyro(estProtocolFee) : formatUsdc(estProtocolFee)}
                 </span>
               </div>
               <div className="flex items-center justify-between border-t border-[rgba(255,255,255,0.08)] pt-2">
-                <span className="font-semibold text-[#00C805]">Your 20% fee share</span>
-                <span className="font-mono text-sm font-semibold text-[#00C805] tabular-nums">
+                <span className="font-semibold text-[#5CE08B]">Your 20% fee share</span>
+                <span className="font-mono text-sm font-semibold text-[#5CE08B] tabular-nums">
                   {poolType === "token" ? formatKyro(estCreatorShare) : formatUsdc(estCreatorShare)}
                 </span>
               </div>

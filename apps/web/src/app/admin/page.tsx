@@ -557,11 +557,11 @@ export default function AdminPage() {
     return (
       <div className="mx-auto max-w-[760px] px-4 py-16 sm:px-6">
         <div className="kyro-card p-8 text-center">
-          <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-full border border-[rgba(245,158,11,0.32)] bg-[rgba(245,158,11,0.12)] text-[#F59E0B]">
+          <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-full border border-[rgba(240,178,74,0.34)] bg-[rgba(240,178,74,0.12)] text-[#F4C46B]">
             <ShieldAlert className="h-6 w-6" aria-hidden="true" />
           </div>
           <h1 className="mt-4 text-2xl font-bold text-[#F3F6F9]">Team Console Restricted</h1>
-          <p className="mx-auto mt-2 max-w-md text-sm text-[#94A3B8]">
+          <p className="mx-auto mt-2 max-w-md text-sm text-[#A5B4C8]">
             Connected wallet ({address ? formatAddress(address) : "none"}) does not hold Admin, Resolver, Tier Granter, or Pauser roles.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
@@ -594,13 +594,13 @@ export default function AdminPage() {
     <div className="mx-auto max-w-[1280px] px-4 py-8 sm:px-6 lg:px-8">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#7A899E]">
+          <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#8A9AB0]">
             Protocol Operations
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-[-0.02em] text-[#F3F6F9] sm:text-3xl">
             Team Console
           </h1>
-          <p className="mt-1.5 text-sm text-[#94A3B8]">
+          <p className="mt-1.5 text-sm text-[#A5B4C8]">
             Manage team pools, outcome resolutions, disputes, tier grants, and emergency pause controls.
           </p>
         </div>
@@ -615,11 +615,11 @@ export default function AdminPage() {
           ].map((role) => (
             <span
               key={role.label}
-              className="rounded-full border px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.04em]"
+              className="rounded-full border px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.04em]"
               style={{
-                borderColor: role.active ? "rgba(0,200,5,0.32)" : "rgba(255,255,255,0.1)",
-                backgroundColor: role.active ? "rgba(0,200,5,0.12)" : "#151B22",
-                color: role.active ? "#00C805" : "#7A899E",
+                borderColor: role.active ? "rgba(34,181,91,0.40)" : "rgba(255,255,255,0.1)",
+                backgroundColor: role.active ? "rgba(34,181,91,0.14)" : "#151B22",
+                color: role.active ? "#5CE08B" : "#8A9AB0",
               }}
             >
               {role.label}
@@ -652,7 +652,7 @@ export default function AdminPage() {
               tabIndex={active ? 0 : -1}
               onClick={() => setActiveTab(id as AdminTab)}
               className={`relative inline-flex min-h-[44px] shrink-0 items-center gap-2 px-4 text-sm font-semibold transition-colors ${
-                active ? "text-[#F3F6F9]" : "text-[#94A3B8] hover:text-[#F3F6F9]"
+                active ? "text-[#F3F6F9]" : "text-[#A5B4C8] hover:text-[#F3F6F9]"
               }`}
             >
               <Icon className="h-4 w-4" aria-hidden="true" />
@@ -660,7 +660,7 @@ export default function AdminPage() {
               {active && (
                 <span
                   aria-hidden="true"
-                  className="absolute inset-x-0 bottom-0 h-[3px] rounded-t-full bg-[#00C805]"
+                  className="absolute inset-x-0 bottom-0 h-[3px] rounded-t-full bg-[#22B55B]"
                 />
               )}
             </button>
@@ -678,13 +678,13 @@ export default function AdminPage() {
         <form onSubmit={handleCreateTeamPool} className="kyro-card space-y-4 p-5">
           <div>
             <h2 className="text-base font-semibold text-[#F3F6F9]">Create Team Pool (No Bond)</h2>
-            <p className="mt-0.5 text-xs text-[#7A899E]">
+            <p className="mt-0.5 text-xs text-[#8A9AB0]">
               `ADMIN_ROLE` bypasses the 5,000 KYRO creation bond.
             </p>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="op-ticker" className="mb-1 block text-xs font-semibold text-[#7A899E]">
+              <label htmlFor="op-ticker" className="mb-1 block text-xs font-semibold text-[#8A9AB0]">
                 Ticker
               </label>
               <input
@@ -695,7 +695,7 @@ export default function AdminPage() {
               />
             </div>
             <div>
-              <label htmlFor="op-eps" className="mb-1 block text-xs font-semibold text-[#7A899E]">
+              <label htmlFor="op-eps" className="mb-1 block text-xs font-semibold text-[#8A9AB0]">
                 Consensus EPS
               </label>
               <input
@@ -707,7 +707,7 @@ export default function AdminPage() {
             </div>
           </div>
           <div>
-            <label htmlFor="op-company" className="mb-1 block text-xs font-semibold text-[#7A899E]">
+            <label htmlFor="op-company" className="mb-1 block text-xs font-semibold text-[#8A9AB0]">
               Company Name
             </label>
             <input
@@ -719,7 +719,7 @@ export default function AdminPage() {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="op-sector" className="mb-1 block text-xs font-semibold text-[#7A899E]">
+              <label htmlFor="op-sector" className="mb-1 block text-xs font-semibold text-[#8A9AB0]">
                 Sector
               </label>
               <select
@@ -734,7 +734,7 @@ export default function AdminPage() {
               </select>
             </div>
             <div>
-              <label htmlFor="op-date" className="mb-1 block text-xs font-semibold text-[#7A899E]">
+              <label htmlFor="op-date" className="mb-1 block text-xs font-semibold text-[#8A9AB0]">
                 Report Date
               </label>
               <input
@@ -774,12 +774,12 @@ export default function AdminPage() {
         <form onSubmit={handleSeedLiquidity} className="kyro-card space-y-4 p-5">
           <div>
             <h2 className="text-base font-semibold text-[#F3F6F9]">Seed Liquidity & Prize Boosts</h2>
-            <p className="mt-0.5 text-xs text-[#7A899E]">
+            <p className="mt-0.5 text-xs text-[#8A9AB0]">
               Calls `Treasury.seedEarningsPool` (USDC) or `Treasury.fundTokenPoolBoost` ($KYRO).
             </p>
           </div>
           <div>
-            <label htmlFor="seed-pool" className="mb-1 block text-xs font-semibold text-[#7A899E]">
+            <label htmlFor="seed-pool" className="mb-1 block text-xs font-semibold text-[#8A9AB0]">
               Target Pool
             </label>
             <select
@@ -798,7 +798,7 @@ export default function AdminPage() {
 
           {selectedSeedPool?.poolType === "token" ? (
             <div>
-              <label htmlFor="boost-amt" className="mb-1 block text-xs font-semibold text-[#7A899E]">
+              <label htmlFor="boost-amt" className="mb-1 block text-xs font-semibold text-[#8A9AB0]">
                 Treasury Prize Boost ($KYRO)
               </label>
               <input
@@ -813,7 +813,7 @@ export default function AdminPage() {
           ) : (
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label htmlFor="seed-beat" className="mb-1 block text-xs font-semibold text-[#7A899E]">
+                <label htmlFor="seed-beat" className="mb-1 block text-xs font-semibold text-[#8A9AB0]">
                   Beat Seed (USDC)
                 </label>
                 <input
@@ -826,7 +826,7 @@ export default function AdminPage() {
                 />
               </div>
               <div>
-                <label htmlFor="seed-miss" className="mb-1 block text-xs font-semibold text-[#7A899E]">
+                <label htmlFor="seed-miss" className="mb-1 block text-xs font-semibold text-[#8A9AB0]">
                   Miss Seed (USDC)
                 </label>
                 <input
@@ -873,19 +873,19 @@ export default function AdminPage() {
                     <span className="font-mono text-base font-bold text-[#F3F6F9]">
                       {pool.ticker}
                     </span>
-                    <span className="kyro-chip text-[11px] uppercase">{pool.state}</span>
+                    <span className="kyro-chip text-xs uppercase">{pool.state}</span>
                     {pool.disputed && (
-                      <span className="rounded-full border border-[rgba(245,158,11,0.36)] bg-[rgba(245,158,11,0.14)] px-2.5 py-0.5 text-[11px] font-semibold uppercase text-[#F59E0B]">
+                      <span className="rounded-full border border-[rgba(240,178,74,0.36)] bg-[rgba(240,178,74,0.14)] px-2.5 py-0.5 text-xs font-semibold uppercase text-[#F4C46B]">
                         Disputed
                       </span>
                     )}
                     {pool.poolType === "token" && (
-                      <span className="rounded-full border border-[rgba(0,200,5,0.32)] bg-[rgba(0,200,5,0.12)] px-2 py-0.5 text-[10px] font-semibold text-[#00C805]">
+                      <span className="rounded-full border border-[rgba(34,181,91,0.40)] bg-[rgba(34,181,91,0.14)] px-2 py-0.5 text-xs font-semibold text-[#5CE08B]">
                         $KYRO POOL
                       </span>
                     )}
                   </div>
-                  <p className="mt-1 font-mono text-xs text-[#94A3B8] tabular-nums">
+                  <p className="mt-1 font-mono text-xs text-[#A5B4C8] tabular-nums">
                     Pool: {pool.settlementSymbol === "KYRO" ? formatKyro(pool.totalPool) : formatUsdc(pool.totalPool)} · Est EPS {pool.consensusEps} · Proposed: {pool.proposedOutcome} · Final: {pool.finalOutcome}
                   </p>
                 </div>
@@ -1004,12 +1004,12 @@ export default function AdminPage() {
         <form onSubmit={handleGrantTier} className="kyro-card space-y-4 p-5 lg:col-span-2">
           <div>
             <h2 className="text-base font-semibold text-[#F3F6F9]">Grant Tier (Team Mark)</h2>
-            <p className="mt-0.5 text-xs text-[#7A899E]">
+            <p className="mt-0.5 text-xs text-[#8A9AB0]">
               Grants never lower an earned tier and display the compact Team tag.
             </p>
           </div>
           <div>
-            <label htmlFor="gt-addr" className="mb-1 block text-xs font-semibold text-[#7A899E]">
+            <label htmlFor="gt-addr" className="mb-1 block text-xs font-semibold text-[#8A9AB0]">
               Wallet Address
             </label>
             <input
@@ -1022,7 +1022,7 @@ export default function AdminPage() {
             />
           </div>
           <div>
-            <label htmlFor="gt-tier" className="mb-1 block text-xs font-semibold text-[#7A899E]">
+            <label htmlFor="gt-tier" className="mb-1 block text-xs font-semibold text-[#8A9AB0]">
               Tier Level
             </label>
             <select
@@ -1039,7 +1039,7 @@ export default function AdminPage() {
             </select>
           </div>
           <div>
-            <label htmlFor="gt-reason" className="mb-1 block text-xs font-semibold text-[#7A899E]">
+            <label htmlFor="gt-reason" className="mb-1 block text-xs font-semibold text-[#8A9AB0]">
               Reason
             </label>
             <input
@@ -1051,7 +1051,7 @@ export default function AdminPage() {
             />
           </div>
           <div>
-            <label htmlFor="gt-exp" className="mb-1 block text-xs font-semibold text-[#7A899E]">
+            <label htmlFor="gt-exp" className="mb-1 block text-xs font-semibold text-[#8A9AB0]">
               Expiry Date (optional; blank = no expiry)
             </label>
             <input
@@ -1074,7 +1074,7 @@ export default function AdminPage() {
         <div className="lg:col-span-3">
           <h2 className="mb-3 text-base font-semibold text-[#F3F6F9]">Active Team Grants</h2>
           {grants.length === 0 ? (
-            <div className="kyro-card p-6 text-sm text-[#94A3B8]">
+            <div className="kyro-card p-6 text-sm text-[#A5B4C8]">
               No active Team tier grants found.
             </div>
           ) : (
@@ -1106,7 +1106,7 @@ export default function AdminPage() {
                       <td>
                         <TierBadgeIcon tier={g.tier} size={24} isTeamGranted showLabel />
                       </td>
-                      <td className="text-xs text-[#94A3B8]">{g.reason}</td>
+                      <td className="text-xs text-[#A5B4C8]">{g.reason}</td>
                       <td>
                         <button
                           type="button"
@@ -1139,11 +1139,11 @@ export default function AdminPage() {
               <h2 className="text-lg font-semibold text-[#F3F6F9]">
                 Emergency Betting Circuit Breaker
               </h2>
-              <p className="mt-1 text-sm text-[#94A3B8]">
+              <p className="mt-1 text-sm text-[#A5B4C8]">
                 Current status:{" "}
                 <span
                   className={`font-mono font-semibold ${
-                    bettingPaused ? "text-[#F59E0B]" : "text-[#00C805]"
+                    bettingPaused ? "text-[#F4C46B]" : "text-[#5CE08B]"
                   }`}
                 >
                   {bettingPaused ? "PAUSED" : "ACTIVE"}
@@ -1170,15 +1170,15 @@ export default function AdminPage() {
             </button>
           </div>
 
-          <div className="flex items-start gap-3 rounded-[10px] border border-[rgba(245,158,11,0.36)] bg-[rgba(245,158,11,0.12)] p-4">
-            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#F59E0B]" aria-hidden="true" />
+          <div className="flex items-start gap-3 rounded-[10px] border border-[rgba(240,178,74,0.36)] bg-[rgba(240,178,74,0.12)] p-4">
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#F4C46B]" aria-hidden="true" />
             <p className="text-sm font-medium text-[#F3F6F9]">
               Pausing halts new bets only — winner claims, refunds, and token unlocks ALWAYS remain active.
             </p>
           </div>
 
-          <div className="flex items-start gap-2.5 text-xs text-[#94A3B8]">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#00C805]" aria-hidden="true" />
+          <div className="flex items-start gap-2.5 text-xs text-[#A5B4C8]">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#5CE08B]" aria-hidden="true" />
             <span>
               Enforced at the smart contract level: `claimPayout`, `claimRefund`, `RewardsManager` claims, and `ConvictionLock.unlock` never check `bettingPaused`.
             </span>
@@ -1208,7 +1208,7 @@ export default function AdminPage() {
             <button
               type="submit"
               aria-label="Close modal"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#151B22] text-[#94A3B8] hover:text-[#F3F6F9]"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#151B22] text-[#A5B4C8] hover:text-[#F3F6F9]"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -1218,7 +1218,7 @@ export default function AdminPage() {
         <form onSubmit={handleConfirmResolverAction} className="space-y-4 p-5">
           {resolverModal?.kind === "propose" && (
             <div>
-              <label htmlFor="res-evidence" className="mb-1.5 block text-xs font-semibold text-[#7A899E]">
+              <label htmlFor="res-evidence" className="mb-1.5 block text-xs font-semibold text-[#8A9AB0]">
                 Evidence URI (SEC Filing / Earnings Release)
               </label>
               <input
@@ -1228,7 +1228,7 @@ export default function AdminPage() {
                 onChange={(e) => setEvidenceUri(e.target.value)}
                 className="h-11 w-full rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#151B22] px-3 text-sm text-[#F3F6F9]"
               />
-              <p className="mt-2 text-xs text-[#7A899E]">
+              <p className="mt-2 text-xs text-[#8A9AB0]">
                 Opens the 24-hour permissionless dispute window before finalization.
               </p>
             </div>
@@ -1237,7 +1237,7 @@ export default function AdminPage() {
           {resolverModal?.kind === "dispute" && (
             <div className="space-y-4">
               <div>
-                <span className="mb-1.5 block text-xs font-semibold text-[#7A899E]">
+                <span className="mb-1.5 block text-xs font-semibold text-[#8A9AB0]">
                   Final Outcome
                 </span>
                 <div className="grid grid-cols-2 gap-2">
@@ -1258,7 +1258,7 @@ export default function AdminPage() {
                 </div>
               </div>
               <div>
-                <span className="mb-1.5 block text-xs font-semibold text-[#7A899E]">
+                <span className="mb-1.5 block text-xs font-semibold text-[#8A9AB0]">
                   Challenger Dispute Bond (250 USDC)
                 </span>
                 <div className="grid grid-cols-2 gap-2">
@@ -1283,7 +1283,7 @@ export default function AdminPage() {
 
           {resolverModal?.kind === "cancel" && (
             <div>
-              <label htmlFor="res-cancel" className="mb-1.5 block text-xs font-semibold text-[#7A899E]">
+              <label htmlFor="res-cancel" className="mb-1.5 block text-xs font-semibold text-[#8A9AB0]">
                 Cancellation Reason
               </label>
               <textarea

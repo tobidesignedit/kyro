@@ -60,17 +60,17 @@ export default function SignInPage() {
         <h1 className="mt-5 text-2xl font-bold tracking-[-0.02em] text-[#F3F6F9]">
           Sign in to start trading
         </h1>
-        <p className="mt-1.5 text-sm text-[#94A3B8]">
+        <p className="mt-1.5 text-sm text-[#A5B4C8]">
           Use a browser wallet or create an instant embedded Robinhood Chain account with Google or email.
         </p>
 
         {isConnected ? (
-          <div className="mt-6 rounded-[12px] border border-[rgba(0,200,5,0.32)] bg-[rgba(0,200,5,0.08)] p-4">
-            <div className="flex items-center gap-2 text-sm font-semibold text-[#00C805]">
+          <div className="mt-6 rounded-[12px] border border-[rgba(34,181,91,0.40)] bg-[rgba(34,181,91,0.10)] p-4">
+            <div className="flex items-center gap-2 text-sm font-semibold text-[#5CE08B]">
               <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
               You are signed in
             </div>
-            <p className="mt-1 text-[13px] text-[#94A3B8]">
+            <p className="mt-1 text-[13px] text-[#A5B4C8]">
               Jump straight to your dashboard or switch accounts below.
             </p>
             <div className="mt-3 flex gap-2">
@@ -95,7 +95,7 @@ export default function SignInPage() {
               <Wallet className="h-4 w-4" aria-hidden="true" />
               <span>{busy === "wallet" ? "Connecting wallet..." : "Connect Wallet"}</span>
             </span>
-            <span className="rounded-full bg-[rgba(4,20,5,0.18)] px-2 py-0.5 text-[11px] font-semibold">
+            <span className="rounded-full bg-[rgba(4,20,5,0.18)] px-2 py-0.5 text-xs font-semibold">
               Primary
             </span>
           </button>
@@ -134,7 +134,7 @@ export default function SignInPage() {
                 </svg>
                 <span>Continue with Google</span>
               </span>
-              <span className="text-xs text-[#7A899E]">Embedded wallet</span>
+              <span className="text-xs text-[#8A9AB0]">Embedded wallet</span>
             </button>
           ) : (
             <form
@@ -146,7 +146,7 @@ export default function SignInPage() {
             >
               <label
                 htmlFor="signin-google-email"
-                className="block text-xs font-semibold text-[#94A3B8]"
+                className="block text-xs font-semibold text-[#A5B4C8]"
               >
                 Enter Google email for local embedded wallet
               </label>
@@ -156,7 +156,7 @@ export default function SignInPage() {
                 required
                 value={googleEmail}
                 onChange={(e) => setGoogleEmail(e.target.value)}
-                className="min-h-[44px] w-full rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#0F1318] px-3 text-sm text-[#F3F6F9] focus:border-[#00C805] focus:outline-none"
+                className="min-h-[44px] w-full rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#0F1318] px-3 text-sm text-[#F3F6F9] focus:border-[#22B55B]"
               />
               <div className="flex gap-2">
                 <button
@@ -179,7 +179,7 @@ export default function SignInPage() {
 
           <div className="relative flex items-center py-1">
             <div className="flex-grow border-t border-[rgba(255,255,255,0.08)]" />
-            <span className="mx-3 text-[11px] font-semibold uppercase tracking-[0.05em] text-[#7A899E]">
+            <span className="mx-3 text-xs font-semibold uppercase tracking-[0.05em] text-[#8A9AB0]">
               Or email
             </span>
             <div className="flex-grow border-t border-[rgba(255,255,255,0.08)]" />
@@ -203,7 +203,7 @@ export default function SignInPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="trader@example.com"
-                className="min-h-[44px] flex-1 rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#151B22] px-3.5 text-sm text-[#F3F6F9] placeholder-[#7A899E] focus:border-[#00C805] focus:outline-none"
+                className="min-h-[44px] flex-1 rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#151B22] px-3.5 text-sm text-[#F3F6F9] placeholder-[#8A9AB0] focus:border-[#22B55B]"
               />
               <button
                 type="submit"
@@ -214,15 +214,15 @@ export default function SignInPage() {
                 <span>{busy === "email" ? "Signing in..." : "Continue with Email"}</span>
               </button>
             </div>
-            <p className="text-[12px] text-[#7A899E]">
+            <p className="text-[12px] text-[#8A9AB0]">
               Google and email sign-in derive a local embedded wallet persisted in your browser and request starter faucet credits automatically.
             </p>
           </form>
 
           {DEMO_SWITCHER_ENABLED ? (
             <div className="mt-4 rounded-[12px] border border-[rgba(255,255,255,0.08)] bg-[#151B22] p-4">
-              <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.04em] text-[#94A3B8]">
-                <ShieldCheck className="h-4 w-4 text-[#00C805]" aria-hidden="true" />
+              <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.04em] text-[#A5B4C8]">
+                <ShieldCheck className="h-4 w-4 text-[#5CE08B]" aria-hidden="true" />
                 <span>Local Demo Quick-Switch</span>
               </div>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -230,37 +230,37 @@ export default function SignInPage() {
                   type="button"
                   disabled={busy !== null}
                   onClick={() => void handleAuth("demo-user", () => switchDemoAccount("user"))}
-                  className="flex min-h-[52px] flex-col items-start justify-center rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#0F1318] px-3 py-2 text-left hover:border-[rgba(0,200,5,0.4)] hover:bg-[#1B222C]"
+                  className="flex min-h-[52px] flex-col items-start justify-center rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#0F1318] px-3 py-2 text-left hover:border-[rgba(34,181,91,0.40)] hover:bg-[#1B222C]"
                 >
                   <span className="flex items-center gap-1.5 text-xs font-semibold text-[#F3F6F9]">
                     <TierBadgeIcon tier={3} size={24} className="h-4 w-4" />
                     User
                   </span>
-                  <span className="text-[11px] text-[#7A899E]">Operator tier</span>
+                  <span className="text-xs text-[#8A9AB0]">Operator tier</span>
                 </button>
                 <button
                   type="button"
                   disabled={busy !== null}
                   onClick={() => void handleAuth("demo-whale", () => switchDemoAccount("whale"))}
-                  className="flex min-h-[52px] flex-col items-start justify-center rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#0F1318] px-3 py-2 text-left hover:border-[rgba(0,200,5,0.4)] hover:bg-[#1B222C]"
+                  className="flex min-h-[52px] flex-col items-start justify-center rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#0F1318] px-3 py-2 text-left hover:border-[rgba(34,181,91,0.40)] hover:bg-[#1B222C]"
                 >
                   <span className="flex items-center gap-1.5 text-xs font-semibold text-[#F3F6F9]">
                     <TierBadgeIcon tier={2} size={24} className="h-4 w-4" />
                     Whale
                   </span>
-                  <span className="text-[11px] text-[#7A899E]">Runner tier</span>
+                  <span className="text-xs text-[#8A9AB0]">Runner tier</span>
                 </button>
                 <button
                   type="button"
                   disabled={busy !== null}
                   onClick={() => void handleAuth("demo-admin", () => switchDemoAccount("admin"))}
-                  className="flex min-h-[52px] flex-col items-start justify-center rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#0F1318] px-3 py-2 text-left hover:border-[rgba(0,200,5,0.4)] hover:bg-[#1B222C]"
+                  className="flex min-h-[52px] flex-col items-start justify-center rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#0F1318] px-3 py-2 text-left hover:border-[rgba(34,181,91,0.40)] hover:bg-[#1B222C]"
                 >
                   <span className="flex items-center gap-1.5 text-xs font-semibold text-[#F3F6F9]">
                     <TierBadgeIcon tier={4} size={24} className="h-4 w-4" />
                     Team Admin
                   </span>
-                  <span className="text-[11px] text-[#7A899E]">All team roles</span>
+                  <span className="text-xs text-[#8A9AB0]">All team roles</span>
                 </button>
               </div>
             </div>
@@ -271,13 +271,13 @@ export default function SignInPage() {
       {/* Right 3-step explainer */}
       <div className="flex flex-col justify-center space-y-5 lg:col-span-6">
         <div>
-          <span className="kyro-chip border-[rgba(0,200,5,0.32)] text-[#00C805]">
+          <span className="kyro-chip border-[rgba(34,181,91,0.40)] text-[#5CE08B]">
             3-Step Overview
           </span>
           <h2 className="mt-3 text-2xl font-bold tracking-[-0.02em] text-[#F3F6F9]">
             Simple parimutuel earnings markets
           </h2>
-          <p className="mt-1.5 text-sm leading-relaxed text-[#94A3B8]">
+          <p className="mt-1.5 text-sm leading-relaxed text-[#A5B4C8]">
             No order books, no hidden spreads. Every side pools together and winning traders share the losing side minus a discounted protocol fee.
           </p>
         </div>
@@ -285,14 +285,14 @@ export default function SignInPage() {
         <ol className="space-y-3">
           {STEPS.map((step) => (
             <li key={step.num} className="kyro-card flex items-start gap-4 p-5">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[rgba(0,200,5,0.32)] bg-[rgba(0,200,5,0.12)] font-mono text-sm font-semibold text-[#00C805]">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[rgba(34,181,91,0.40)] bg-[rgba(34,181,91,0.14)] font-mono text-sm font-semibold text-[#5CE08B]">
                 {step.num}
               </span>
               <div>
                 <h3 className="text-base font-semibold text-[#F3F6F9]">
                   {step.title}
                 </h3>
-                <p className="mt-1 text-sm leading-relaxed text-[#94A3B8]">
+                <p className="mt-1 text-sm leading-relaxed text-[#A5B4C8]">
                   {step.body}
                 </p>
               </div>

@@ -113,7 +113,7 @@ export function Dialog({
             {title}
           </h1>
           {description ? (
-            <p className="mt-1 text-[13px] leading-relaxed text-[#94A3B8]">
+            <p className="mt-1 text-[13px] leading-relaxed text-[#A5B4C8]">
               {description}
             </p>
           ) : null}
@@ -122,7 +122,7 @@ export function Dialog({
           type="button"
           onClick={() => ref.current?.close()}
           aria-label="Close dialog"
-          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#151B22] text-[#94A3B8] transition-colors hover:border-[rgba(255,255,255,0.14)] hover:bg-[#1B222C] hover:text-[#F3F6F9] focus-visible:outline-2 focus-visible:outline-[#00C805]"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#151B22] text-[#A5B4C8] transition-colors hover:border-[rgba(255,255,255,0.14)] hover:bg-[#1B222C] hover:text-[#F3F6F9] focus-visible:outline-2 focus-visible:outline-[#E2E8F0]"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>

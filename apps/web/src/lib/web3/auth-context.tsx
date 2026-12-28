@@ -580,9 +580,9 @@ export function AuthProvider({ children, onOpenAuthModalRef }: AuthProviderProps
             role={toast.tone === "error" ? "alert" : "status"}
             className={`pointer-events-auto flex items-start justify-between gap-3 rounded-[10px] border px-4 py-3 text-sm font-medium ${
               toast.tone === "success"
-                ? "border-[rgba(0,200,5,0.38)] bg-[#0F1318] text-[#F3F6F9]"
+                ? "border-[rgba(34,181,91,0.40)] bg-[#0F1318] text-[#F3F6F9]"
                 : toast.tone === "error"
-                  ? "border-[rgba(255,60,126,0.42)] bg-[#0F1318] text-[#F3F6F9]"
+                  ? "border-[rgba(224,82,133,0.42)] bg-[#0F1318] text-[#F3F6F9]"
                   : "border-[rgba(255,255,255,0.14)] bg-[#151B22] text-[#F3F6F9]"
             }`}
           >
@@ -591,9 +591,9 @@ export function AuthProvider({ children, onOpenAuthModalRef }: AuthProviderProps
                 aria-hidden="true"
                 className={`mt-1.5 inline-block h-2 w-2 shrink-0 rounded-full ${
                   toast.tone === "success"
-                    ? "bg-[#00C805]"
+                    ? "bg-[#22B55B]"
                     : toast.tone === "error"
-                      ? "bg-[#FF3C7E]"
+                      ? "bg-[#E05285]"
                       : "bg-[#38BDF8]"
                 }`}
               />
@@ -603,7 +603,7 @@ export function AuthProvider({ children, onOpenAuthModalRef }: AuthProviderProps
               type="button"
               onClick={() => dismissToast(toast.id)}
               aria-label="Dismiss notification"
-              className="shrink-0 rounded-md px-1 text-xs text-[#94A3B8] hover:text-[#F3F6F9] focus-visible:outline-2 focus-visible:outline-[#00C805]"
+              className="shrink-0 rounded-md px-1 text-xs text-[#A5B4C8] hover:text-[#F3F6F9] focus-visible:outline-2 focus-visible:outline-[#E2E8F0]"
             >
               Close
             </button>

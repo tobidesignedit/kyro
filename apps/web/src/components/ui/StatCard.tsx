@@ -5,17 +5,19 @@ export interface StatCardProps {
   label: string;
   value: string;
   hint?: string;
-  accent?: "default" | "emerald" | "rose" | "warning" | "info";
+  accent?: "default" | "beat" | "miss" | "emerald" | "rose" | "warning" | "info";
   icon?: React.ReactNode;
   className?: string;
 }
 
 const VALUE_COLORS: Record<NonNullable<StatCardProps["accent"]>, string> = {
   default: "text-[#F3F6F9]",
-  emerald: "text-[#00C805]",
-  rose: "text-[#FF3C7E]",
-  warning: "text-[#F59E0B]",
-  info: "text-[#38BDF8]",
+  beat: "text-[#5CE08B]",
+  emerald: "text-[#F3F6F9]",
+  miss: "text-[#F48FB1]",
+  rose: "text-[#F48FB1]",
+  warning: "text-[#F4C46B]",
+  info: "text-[#7DD3FC]",
 };
 
 export function StatCard({
@@ -29,10 +31,10 @@ export function StatCard({
   return (
     <div className={clsx("kyro-card p-5", className)}>
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-semibold uppercase tracking-[0.04em] text-[#94A3B8]">
+        <span className="text-xs font-semibold uppercase tracking-[0.04em] text-[#A5B4C8]">
           {label}
         </span>
-        {icon ? <span className="text-[#7A899E]">{icon}</span> : null}
+        {icon ? <span className="text-[#8A9AB0]">{icon}</span> : null}
       </div>
       <p
         className={clsx(
@@ -43,7 +45,7 @@ export function StatCard({
         {value}
       </p>
       {hint ? (
-        <p className="mt-1.5 text-[13px] leading-snug text-[#7A899E]">
+        <p className="mt-1.5 text-[13px] leading-snug text-[#8A9AB0]">
           {hint}
         </p>
       ) : null}

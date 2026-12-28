@@ -17,11 +17,11 @@ export function BeatMissBar({
 
   return (
     <div className={clsx("w-full", className)}>
-      <div className="mb-1.5 flex items-center justify-between gap-2 text-[11px] font-semibold tracking-[0.04em]">
-        <span className="font-mono tabular-nums text-[#00C805]">
+      <div className="mb-1.5 flex items-center justify-between gap-2 text-xs font-semibold tracking-[0.03em]">
+        <span className="font-mono tabular-nums text-[#5CE08B]">
           BEAT {safeBeat}%
         </span>
-        <span className="font-mono tabular-nums text-[#FF3C7E]">
+        <span className="font-mono tabular-nums text-[#F48FB1]">
           {safeMiss}% MISS
         </span>
       </div>
@@ -29,16 +29,16 @@ export function BeatMissBar({
         role="img"
         aria-label={`Beat ${safeBeat} percent, Miss ${safeMiss} percent`}
         className={clsx(
-          "flex w-full overflow-hidden rounded-full bg-[#1B222C]",
-          compact ? "h-1.5" : "h-2"
+          "kyro-bar-shimmer flex w-full overflow-hidden rounded-full bg-[#1B222C]",
+          compact ? "h-2" : "h-2.5"
         )}
       >
         <div
-          className="h-full bg-[#00C805] transition-[width] duration-150"
+          className="kyro-bar-beat h-full bg-[#22B55B] transition-[width] duration-500 ease-out"
           style={{ width: `${safeBeat}%` }}
         />
         <div
-          className="h-full bg-[#FF3C7E] transition-[width] duration-150"
+          className="kyro-bar-miss h-full bg-[#E05285] transition-[width] duration-500 ease-out"
           style={{ width: `${safeMiss}%` }}
         />
       </div>

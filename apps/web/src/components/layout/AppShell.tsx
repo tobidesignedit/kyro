@@ -5,12 +5,30 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { formatAddress, getChainById } from "@kyro/shared";
 import { clsx } from "clsx";
-import { LogOut, Menu, Wallet } from "lucide-react";
+import {
+  Award,
+  BookOpen,
+  CheckSquare,
+  ChevronDown,
+  FilePlus2,
+  Gift,
+  LayoutDashboard,
+  LogOut,
+  MoreHorizontal,
+  Shield,
+  ShieldCheck,
+  TrendingUp,
+  User,
+  Vote,
+  Wallet,
+  X,
+} from "lucide-react";
 import { KyroLogo } from "@/components/brand/KyroLogo";
 import { TierBadgeIcon, type TierLevel } from "@/components/brand/TierBadgeIcon";
 import { useKyroAuth } from "@/lib/web3/auth-context";
 import { DEMO_SWITCHER_ENABLED } from "@/lib/web3/wagmi-config";
 import { AuthModal } from "./AuthModal";
+import { TrustFooter } from "./TrustFooter";
 
 interface NavItem {
   href: string;
@@ -18,16 +36,11 @@ interface NavItem {
   matchPrefix?: string;
 }
 
-const PRIMARY_NAV: NavItem[] = [
-  { href: "/dashboard", label: "Dashboard" },
+const DESKTOP_PRIMARY_NAV: NavItem[] = [
   { href: "/pools", label: "Markets", matchPrefix: "/pools" },
-  { href: "/closed", label: "Closed" },
-  { href: "/wallet", label: "Wallet" },
+  { href: "/dashboard", label: "Dashboard" },
   { href: "/rewards", label: "Rewards" },
-  { href: "/create", label: "Create" },
-  { href: "/governance", label: "Govern" },
   { href: "/tiers", label: "Tiers" },
-  { href: "/profile", label: "Profile" },
 ];
 
 export interface AppShellProps {
@@ -47,7 +60,9 @@ export function AppShell({ children, openAuthModalRef }: AppShellProps) {
     disconnect,
   } = useKyroAuth();
   const [authModalOpen, setAuthModalOpen] = useState(false);
-  const mobileMenuRef = useRef<HTMLUListElement | null>(null);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
+  const moreContainerRef = useRef<HTMLDivElement | null>(null);
 
   const openModal = useCallback(() => setAuthModalOpen(true), []);
 
@@ -62,30 +77,72 @@ export function AppShell({ children, openAuthModalRef }: AppShellProps) {
     };
   }, [openAuthModalRef, openModal]);
 
-  // Native Popover API is Baseline Newly Available (Chrome 116+, Safari 17+, Firefox 125+).
-  // Avoid importing uninstalled polyfill packages so TypeScript builds cleanly.
-
-  // Synchronize popover attribute with xl breakpoint per Modern Web Guidance
+  // Close menus on route change
   useEffect(() => {
-    const el = mobileMenuRef.current;
-    if (!el || typeof window === "undefined") return;
-    const mq = window.matchMedia("(min-width: 1280px)");
-    const syncPopover = () => {
-      if (mq.matches) {
-        el.removeAttribute("popover");
-      } else {
-        el.setAttribute("popover", "auto");
+    setMoreOpen(false);
+    setMobileMoreOpen(false);
+  }, [pathname]);
+
+  // Close desktop More dropdown on outside click or Escape
+  useEffect(() => {
+    if (!moreOpen) return;
+    const handlePointerDown = (e: PointerEvent) => {
+      if (
+        moreContainerRef.current &&
+        !moreContainerRef.current.contains(e.target as Node)
+      ) {
+        setMoreOpen(false);
       }
     };
-    syncPopover();
-    mq.addEventListener("change", syncPopover);
-    return () => mq.removeEventListener("change", syncPopover);
-  }, []);
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMoreOpen(false);
+      }
+    };
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [moreOpen]);
 
-  const navItems: NavItem[] =
-    isAdmin || DEMO_SWITCHER_ENABLED
-      ? [...PRIMARY_NAV, { href: "/admin", label: isAdmin ? "Admin" : "Team" }]
-      : PRIMARY_NAV;
+  // Close mobile More sheet on Escape
+  useEffect(() => {
+    if (!mobileMoreOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMobileMoreOpen(false);
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [mobileMoreOpen]);
+
+  const showTeamItem = isAdmin || DEMO_SWITCHER_ENABLED;
+
+  const secondaryLinks = [
+    { href: "/closed", label: "Closed", desc: "Settled results & claims", icon: CheckSquare },
+    { href: "/create", label: "Create", desc: "List an earnings pool", icon: FilePlus2 },
+    { href: "/governance", label: "Govern", desc: "Votes & ticker queue", icon: Vote },
+    ...(showTeamItem
+      ? [
+          {
+            href: "/admin",
+            label: isAdmin ? "Team (Admin)" : "Team",
+            desc: "Resolver, grants & pause",
+            icon: Shield,
+          },
+        ]
+      : []),
+    { href: "/profile", label: "Profile", desc: "Badge & leaderboard", icon: User },
+    { href: "/wallet", label: "Wallet", desc: "Balances, swap & locks", icon: Wallet },
+  ];
+
+  const utilityLinks = [
+    { href: "/docs", label: "Protocol Docs & Rules", icon: BookOpen },
+    { href: "/trust", label: "Trust, Status & Audits", icon: ShieldCheck },
+  ];
 
   const isActiveRoute = (item: NavItem) => {
     if (item.href === "/dashboard" && pathname === "/dashboard") return true;
@@ -93,35 +150,30 @@ export function AppShell({ children, openAuthModalRef }: AppShellProps) {
     return pathname === item.href;
   };
 
-  const closeMobileMenu = () => {
-    const el = mobileMenuRef.current;
-    if (!el) return;
-    try {
-      if (el.matches(":popover-open")) {
-        el.hidePopover();
-      }
-    } catch {
-      // Ignore if popover unsupported
-    }
-  };
+  const isMoreActive =
+    secondaryLinks.some((item) => pathname === item.href) ||
+    pathname === "/docs" ||
+    pathname === "/trust";
 
-  const chainName =
+  const isMobileMoreActive = isMoreActive || pathname === "/tiers";
+
+  const chainLabel =
     mode === "preview"
-      ? "Preview"
+      ? "Preview · Test funds"
       : chainId === 31337
-        ? "Anvil 31337"
+        ? "Anvil 31337 · Local"
         : getChainById(chainId)?.name.replace(" Chain ", " ") ?? `Chain ${chainId}`;
 
   const effectiveTier = (tierProfile?.effectiveTier ?? 1) as TierLevel;
 
   return (
     <div className="flex min-h-dvh flex-col bg-[#080A0D] text-[#F3F6F9]">
-      <header className="sticky top-0 z-40 border-b border-[rgba(255,255,255,0.08)] bg-[#080A0D]/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-2 px-4 md:px-6 lg:px-8">
-          <div className="flex min-w-0 shrink-0 items-center gap-4 lg:gap-6">
+      <header className="sticky top-0 z-40 border-b border-[rgba(255,255,255,0.08)] bg-[#080A0D]/95 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-3 px-4 md:px-6 lg:px-8">
+          <div className="flex min-w-0 shrink-0 items-center gap-6 lg:gap-8">
             <Link
               href={isConnected ? "/dashboard" : "/"}
-              className="shrink-0 rounded-[8px] py-1 focus-visible:outline-2 focus-visible:outline-[#00C805]"
+              className="shrink-0 rounded-[8px] py-1"
             >
               <span className="inline-flex sm:hidden">
                 <KyroLogo variant="full" size="sm" />
@@ -131,90 +183,164 @@ export function AppShell({ children, openAuthModalRef }: AppShellProps) {
               </span>
             </Link>
 
-            <nav aria-label="Primary" className="flex items-center">
-              <ul
-                id="kyro-mobile-nav"
-                ref={mobileMenuRef}
-                {...({ popover: "auto" } as Record<string, string>)}
-                className="kyro-mobile-nav"
-              >
-                {navItems.map((item) => {
-                  const active = isActiveRoute(item);
-                  return (
-                    <li key={item.href}>
-                      <Link
-                        href={item.href}
-                        onClick={closeMobileMenu}
-                        aria-current={active ? "page" : undefined}
-                        className={clsx(
-                          "relative flex min-h-[44px] items-center whitespace-nowrap rounded-[8px] px-3 text-[13px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-[#00C805] xl:min-h-[40px] xl:px-2.5",
-                          active
-                            ? "bg-[#151B22] text-[#F3F6F9] xl:bg-transparent"
-                            : "text-[#94A3B8] hover:bg-[#151B22] hover:text-[#F3F6F9] xl:hover:bg-[#151B22]/70"
-                        )}
-                      >
-                        {active ? (
-                          <span
-                            aria-hidden="true"
-                            className="absolute inset-y-2 left-0 w-[3px] rounded-full bg-[#00C805] xl:inset-x-2 xl:inset-y-auto xl:bottom-[-11px] xl:h-[2px] xl:w-auto"
-                          />
-                        ) : null}
-                        {item.label}
-                      </Link>
-                    </li>
-                  );
-                })}
-                {isConnected ? (
-                  <li className="border-t border-[rgba(255,255,255,0.08)] pt-1 sm:hidden">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        closeMobileMenu();
-                        disconnect();
-                      }}
-                      className="flex min-h-[44px] w-full items-center gap-2 rounded-[8px] px-3 text-[13px] font-semibold text-[#FF3C7E] hover:bg-[#151B22]"
-                    >
-                      <LogOut className="h-4 w-4" aria-hidden="true" />
-                      <span>Sign out</span>
-                    </button>
-                  </li>
+            {/* Desktop top nav: strictly 5 items — Markets, Dashboard, Rewards, Tiers, More */}
+            <nav aria-label="Primary" className="hidden md:flex md:items-center md:gap-1">
+              {DESKTOP_PRIMARY_NAV.map((item) => {
+                const active = isActiveRoute(item);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    className={clsx(
+                      "relative inline-flex min-h-[44px] items-center whitespace-nowrap rounded-[8px] px-3 text-sm font-semibold transition-colors",
+                      active
+                        ? "text-[#F3F6F9]"
+                        : "text-[#A5B4C8] hover:bg-[#151B22] hover:text-[#F3F6F9]"
+                    )}
+                  >
+                    {active ? (
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-x-3 bottom-1 h-[2px] rounded-full bg-[#F3F6F9]"
+                      />
+                    ) : null}
+                    {item.label}
+                  </Link>
+                );
+              })}
+
+              <div ref={moreContainerRef} className="relative">
+                <button
+                  type="button"
+                  aria-expanded={moreOpen}
+                  aria-haspopup="menu"
+                  aria-controls="kyro-more-menu"
+                  onClick={() => setMoreOpen((prev) => !prev)}
+                  className={clsx(
+                    "relative inline-flex min-h-[44px] items-center gap-1 whitespace-nowrap rounded-[8px] px-3 text-sm font-semibold transition-colors",
+                    isMoreActive || moreOpen
+                      ? "bg-[#151B22] text-[#F3F6F9]"
+                      : "text-[#A5B4C8] hover:bg-[#151B22] hover:text-[#F3F6F9]"
+                  )}
+                >
+                  {isMoreActive ? (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-3 bottom-1 h-[2px] rounded-full bg-[#F3F6F9]"
+                    />
+                  ) : null}
+                  <span>More</span>
+                  <ChevronDown
+                    className={clsx(
+                      "h-4 w-4 text-[#8A9AB0] transition-transform",
+                      moreOpen && "rotate-180"
+                    )}
+                    aria-hidden="true"
+                  />
+                </button>
+
+                {moreOpen ? (
+                  <div
+                    id="kyro-more-menu"
+                    role="menu"
+                    aria-label="More navigation"
+                    className="kyro-popover-panel absolute left-0 top-[calc(100%+8px)] z-50 w-72 p-2"
+                  >
+                    <div className="space-y-0.5">
+                      {secondaryLinks.map((item) => {
+                        const Icon = item.icon;
+                        const active = pathname === item.href;
+                        return (
+                          <Link
+                            key={item.href}
+                            href={item.href}
+                            role="menuitem"
+                            onClick={() => setMoreOpen(false)}
+                            aria-current={active ? "page" : undefined}
+                            className={clsx(
+                              "flex min-h-[44px] items-center gap-3 rounded-[10px] px-3 py-2 transition-colors",
+                              active
+                                ? "bg-[#1B222C] text-[#F3F6F9]"
+                                : "text-[#E2E8F0] hover:bg-[#151B22]"
+                            )}
+                          >
+                            <Icon className="h-4 w-4 shrink-0 text-[#A5B4C8]" aria-hidden="true" />
+                            <div className="min-w-0">
+                              <span className="block text-sm font-semibold leading-tight">
+                                {item.label}
+                              </span>
+                              <span className="block text-xs text-[#8A9AB0]">
+                                {item.desc}
+                              </span>
+                            </div>
+                          </Link>
+                        );
+                      })}
+                    </div>
+
+                    <div className="my-2 border-t border-[rgba(255,255,255,0.08)]" />
+
+                    <div className="space-y-0.5">
+                      {utilityLinks.map((item) => {
+                        const Icon = item.icon;
+                        const active = pathname === item.href;
+                        return (
+                          <Link
+                            key={item.href}
+                            href={item.href}
+                            role="menuitem"
+                            onClick={() => setMoreOpen(false)}
+                            aria-current={active ? "page" : undefined}
+                            className={clsx(
+                              "flex min-h-[44px] items-center gap-3 rounded-[10px] px-3 py-2 text-sm font-medium transition-colors",
+                              active
+                                ? "bg-[#1B222C] text-[#F3F6F9]"
+                                : "text-[#A5B4C8] hover:bg-[#151B22] hover:text-[#F3F6F9]"
+                            )}
+                          >
+                            <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                            <span>{item.label}</span>
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  </div>
                 ) : null}
-              </ul>
+              </div>
             </nav>
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
-            {/* Network indicator pill */}
-            <span
+            {/* Non-green network status pill linked to /trust#status */}
+            <Link
+              href="/trust#status"
               className={clsx(
-                "hidden items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap md:inline-flex",
+                "hidden min-h-[36px] items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold whitespace-nowrap lg:inline-flex",
                 mode === "live"
-                  ? "border-[rgba(0,200,5,0.32)] bg-[rgba(0,200,5,0.12)] text-[#00C805]"
-                  : "border-[rgba(245,158,11,0.32)] bg-[rgba(245,158,11,0.12)] text-[#F59E0B]"
+                  ? "border-[rgba(96,194,240,0.34)] bg-[rgba(96,194,240,0.12)] text-[#7DD3FC]"
+                  : "border-[rgba(240,178,74,0.36)] bg-[rgba(240,178,74,0.12)] text-[#F4C46B]"
               )}
             >
               <span
                 aria-hidden="true"
                 className={clsx(
                   "h-1.5 w-1.5 rounded-full",
-                  mode === "live" ? "bg-[#00C805]" : "bg-[#F59E0B]"
+                  mode === "live" ? "bg-[#7DD3FC]" : "bg-[#F4C46B]"
                 )}
               />
-              <span className="font-mono">{chainName}</span>
-            </span>
+              <span className="font-mono">{chainLabel}</span>
+            </Link>
 
             {isConnected && address ? (
               <div className="flex items-center gap-1.5">
                 <Link
                   href="/profile"
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#151B22] px-2 text-[13px] font-medium text-[#F3F6F9] transition-colors hover:border-[rgba(255,255,255,0.14)] hover:bg-[#1B222C] focus-visible:outline-2 focus-visible:outline-[#00C805] sm:gap-2 sm:px-2.5"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[10px] border border-[rgba(255,255,255,0.12)] bg-[#151B22] px-2.5 text-sm font-medium text-[#F3F6F9] transition-colors hover:border-[rgba(255,255,255,0.22)] hover:bg-[#1B222C] sm:gap-2"
                 >
-                  <TierBadgeIcon
-                    tier={effectiveTier}
-                    size={24}
-                  />
+                  <TierBadgeIcon tier={effectiveTier} size={24} />
                   {tierProfile?.isGranted ? (
-                    <span className="hidden rounded-full border border-[rgba(0,200,5,0.32)] bg-[rgba(0,200,5,0.12)] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.05em] leading-none text-[#00C805] sm:inline-flex">
+                    <span className="hidden rounded-full border border-[rgba(96,194,240,0.34)] bg-[rgba(96,194,240,0.12)] px-2 py-0.5 text-xs font-semibold uppercase tracking-[0.04em] leading-none text-[#7DD3FC] sm:inline-flex">
                       Team
                     </span>
                   ) : null}
@@ -227,7 +353,7 @@ export function AppShell({ children, openAuthModalRef }: AppShellProps) {
                   onClick={disconnect}
                   aria-label="Sign out"
                   title="Sign out"
-                  className="hidden h-[44px] w-[44px] items-center justify-center rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#151B22] text-[#94A3B8] transition-colors hover:border-[rgba(255,255,255,0.14)] hover:bg-[#1B222C] hover:text-[#F3F6F9] focus-visible:outline-2 focus-visible:outline-[#00C805] sm:inline-flex"
+                  className="hidden h-[44px] w-[44px] items-center justify-center rounded-[10px] border border-[rgba(255,255,255,0.12)] bg-[#151B22] text-[#A5B4C8] transition-colors hover:border-[rgba(255,255,255,0.22)] hover:bg-[#1B222C] hover:text-[#F3F6F9] sm:inline-flex"
                 >
                   <LogOut className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -242,19 +368,6 @@ export function AppShell({ children, openAuthModalRef }: AppShellProps) {
                 <span>Sign in</span>
               </button>
             )}
-
-            {/* Mobile popover trigger placed cleanly on the far right */}
-            <button
-              type="button"
-              popoverTarget="kyro-mobile-nav"
-              popoverTargetAction="toggle"
-              aria-controls="kyro-mobile-nav"
-              aria-label="Open menu"
-              className="inline-flex h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#151B22] px-2.5 text-sm font-semibold text-[#F3F6F9] hover:border-[rgba(255,255,255,0.14)] hover:bg-[#1B222C] focus-visible:outline-2 focus-visible:outline-[#00C805] sm:px-3 xl:hidden"
-            >
-              <Menu className="h-4 w-4" aria-hidden="true" />
-              <span className="hidden sm:inline">Menu</span>
-            </button>
           </div>
         </div>
       </header>
@@ -263,28 +376,174 @@ export function AppShell({ children, openAuthModalRef }: AppShellProps) {
         {children}
       </main>
 
-      <footer className="border-t border-[rgba(255,255,255,0.08)] bg-[#080A0D]">
-        <div className="mx-auto flex max-w-[1280px] flex-col items-start justify-between gap-4 px-4 py-6 text-[13px] text-[#7A899E] sm:flex-row sm:items-center md:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
-            <KyroLogo variant="full" size="sm" />
-            <span>Earnings prediction markets on Robinhood Chain.</span>
-          </div>
-          <div className="flex flex-wrap items-center gap-4">
-            <Link href="/pools" className="hover:text-[#F3F6F9]">
-              Markets
-            </Link>
-            <Link href="/tiers" className="hover:text-[#F3F6F9]">
-              Tiers
-            </Link>
-            <Link href="/governance" className="hover:text-[#F3F6F9]">
-              Governance
-            </Link>
-            <Link href="/signin" className="hover:text-[#F3F6F9]">
-              Sign in
-            </Link>
+      <TrustFooter mode={mode} chainId={chainId} />
+
+      {/* Mobile Bottom Navigation Bar: 4 items (>= 44px touch targets) */}
+      <nav
+        aria-label="Mobile navigation"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-[rgba(255,255,255,0.12)] bg-[#080A0D]/95 backdrop-blur-md md:hidden"
+      >
+        <div className="grid grid-cols-4">
+          <Link
+            href="/pools"
+            aria-current={pathname?.startsWith("/pools") ? "page" : undefined}
+            className={clsx(
+              "flex min-h-[58px] flex-col items-center justify-center gap-1 px-1 text-xs font-semibold transition-colors",
+              pathname?.startsWith("/pools") ? "text-[#F3F6F9]" : "text-[#8A9AB0]"
+            )}
+          >
+            <TrendingUp className="h-5 w-5" aria-hidden="true" />
+            <span>Markets</span>
+          </Link>
+          <Link
+            href="/dashboard"
+            aria-current={pathname === "/dashboard" ? "page" : undefined}
+            className={clsx(
+              "flex min-h-[58px] flex-col items-center justify-center gap-1 px-1 text-xs font-semibold transition-colors",
+              pathname === "/dashboard" ? "text-[#F3F6F9]" : "text-[#8A9AB0]"
+            )}
+          >
+            <LayoutDashboard className="h-5 w-5" aria-hidden="true" />
+            <span>Dashboard</span>
+          </Link>
+          <Link
+            href="/rewards"
+            aria-current={pathname === "/rewards" ? "page" : undefined}
+            className={clsx(
+              "flex min-h-[58px] flex-col items-center justify-center gap-1 px-1 text-xs font-semibold transition-colors",
+              pathname === "/rewards" ? "text-[#F3F6F9]" : "text-[#8A9AB0]"
+            )}
+          >
+            <Gift className="h-5 w-5" aria-hidden="true" />
+            <span>Rewards</span>
+          </Link>
+          <button
+            type="button"
+            aria-expanded={mobileMoreOpen}
+            aria-controls="kyro-mobile-more-sheet"
+            onClick={() => setMobileMoreOpen((prev) => !prev)}
+            className={clsx(
+              "flex min-h-[58px] flex-col items-center justify-center gap-1 px-1 text-xs font-semibold transition-colors",
+              isMobileMoreActive || mobileMoreOpen
+                ? "text-[#F3F6F9]"
+                : "text-[#8A9AB0]"
+            )}
+          >
+            <MoreHorizontal className="h-5 w-5" aria-hidden="true" />
+            <span>More</span>
+          </button>
+        </div>
+      </nav>
+
+      {/* Mobile More Sheet */}
+      {mobileMoreOpen ? (
+        <div
+          id="kyro-mobile-more-sheet"
+          role="dialog"
+          aria-label="More navigation menu"
+          className="fixed inset-0 z-50 flex flex-col justify-end bg-black/70 backdrop-blur-xs md:hidden"
+          onClick={() => setMobileMoreOpen(false)}
+        >
+          <div
+            className="max-h-[82dvh] overflow-y-auto rounded-t-[18px] border-t border-[rgba(255,255,255,0.16)] bg-[#0F1318] p-4 pb-8"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <span className="text-base font-bold text-[#F3F6F9]">More</span>
+              <button
+                type="button"
+                aria-label="Close menu"
+                onClick={() => setMobileMoreOpen(false)}
+                className="inline-flex h-[44px] w-[44px] items-center justify-center rounded-[10px] border border-[rgba(255,255,255,0.12)] bg-[#151B22] text-[#E2E8F0]"
+              >
+                <X className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 gap-1">
+              <Link
+                href="/tiers"
+                onClick={() => setMobileMoreOpen(false)}
+                className={clsx(
+                  "flex min-h-[48px] items-center gap-3 rounded-[10px] px-3 py-2",
+                  pathname === "/tiers"
+                    ? "bg-[#1B222C] text-[#F3F6F9]"
+                    : "text-[#E2E8F0] hover:bg-[#151B22]"
+                )}
+              >
+                <Award className="h-4 w-4 text-[#A5B4C8]" aria-hidden="true" />
+                <div>
+                  <span className="block text-[15px] font-semibold leading-tight">
+                    Tiers
+                  </span>
+                  <span className="block text-xs text-[#8A9AB0]">
+                    Ladder &amp; fee savings
+                  </span>
+                </div>
+              </Link>
+
+              {secondaryLinks.map((item) => {
+                const Icon = item.icon;
+                const active = pathname === item.href;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileMoreOpen(false)}
+                    className={clsx(
+                      "flex min-h-[48px] items-center gap-3 rounded-[10px] px-3 py-2",
+                      active
+                        ? "bg-[#1B222C] text-[#F3F6F9]"
+                        : "text-[#E2E8F0] hover:bg-[#151B22]"
+                    )}
+                  >
+                    <Icon className="h-4 w-4 text-[#A5B4C8]" aria-hidden="true" />
+                    <div>
+                      <span className="block text-[15px] font-semibold leading-tight">
+                        {item.label}
+                      </span>
+                      <span className="block text-xs text-[#8A9AB0]">
+                        {item.desc}
+                      </span>
+                    </div>
+                  </Link>
+                );
+              })}
+
+              <div className="my-2 border-t border-[rgba(255,255,255,0.08)]" />
+
+              {utilityLinks.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileMoreOpen(false)}
+                    className="flex min-h-[44px] items-center gap-3 rounded-[10px] px-3 text-[15px] font-medium text-[#A5B4C8] hover:bg-[#151B22] hover:text-[#F3F6F9]"
+                  >
+                    <Icon className="h-4 w-4" aria-hidden="true" />
+                    <span>{item.label}</span>
+                  </Link>
+                );
+              })}
+
+              {isConnected ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMoreOpen(false);
+                    disconnect();
+                  }}
+                  className="mt-2 flex min-h-[48px] w-full items-center gap-3 rounded-[10px] border border-[rgba(224,82,133,0.35)] bg-[rgba(224,82,133,0.12)] px-3 text-[15px] font-semibold text-[#F48FB1]"
+                >
+                  <LogOut className="h-4 w-4" aria-hidden="true" />
+                  <span>Sign out</span>
+                </button>
+              ) : null}
+            </div>
           </div>
         </div>
-      </footer>
+      ) : null}
 
       <AuthModal open={authModalOpen} onClose={() => setAuthModalOpen(false)} />
     </div>

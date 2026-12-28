@@ -92,17 +92,17 @@ export function PoolDepthChart({
           <h2 className="text-sm font-semibold text-[#F3F6F9]">
             Pool liquidity &amp; payout curve
           </h2>
-          <p className="mt-0.5 text-[12px] text-[#7A899E]">
+          <p className="mt-0.5 text-[12px] text-[#8A9AB0]">
             Estimated payout per 1 {settlementSymbol} as new stake enters either side.
           </p>
         </div>
-        <div className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.04em]">
-          <span className="inline-flex items-center gap-1.5 text-[#00C805]">
-            <span className="h-2 w-2 rounded-full bg-[#00C805]" aria-hidden="true" />
+        <div className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.04em]">
+          <span className="inline-flex items-center gap-1.5 text-[#5CE08B]">
+            <span className="h-2 w-2 rounded-full bg-[#22B55B]" aria-hidden="true" />
             BEAT
           </span>
-          <span className="inline-flex items-center gap-1.5 text-[#FF3C7E]">
-            <span className="h-2 w-2 rounded-full bg-[#FF3C7E]" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1.5 text-[#F48FB1]">
+            <span className="h-2 w-2 rounded-full bg-[#E05285]" aria-hidden="true" />
             MISS
           </span>
         </div>
@@ -112,7 +112,7 @@ export function PoolDepthChart({
       <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#151B22] p-3">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold uppercase tracking-[0.04em] text-[#00C805]">
+            <span className="font-semibold uppercase tracking-[0.04em] text-[#5CE08B]">
               BEAT Liquidity
             </span>
             <span className="font-mono font-medium tabular-nums text-[#F3F6F9]">
@@ -121,7 +121,7 @@ export function PoolDepthChart({
           </div>
           <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#0F1318]">
             <div
-              className="h-full rounded-full bg-[#00C805]"
+              className="h-full rounded-full bg-[#22B55B]"
               style={{ width: `${Math.max(4, Math.round((beatTotal / maxSide) * 100))}%` }}
             />
           </div>
@@ -129,7 +129,7 @@ export function PoolDepthChart({
 
         <div className="rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#151B22] p-3">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold uppercase tracking-[0.04em] text-[#FF3C7E]">
+            <span className="font-semibold uppercase tracking-[0.04em] text-[#F48FB1]">
               MISS Liquidity
             </span>
             <span className="font-mono font-medium tabular-nums text-[#F3F6F9]">
@@ -138,7 +138,7 @@ export function PoolDepthChart({
           </div>
           <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#0F1318]">
             <div
-              className="h-full rounded-full bg-[#FF3C7E]"
+              className="h-full rounded-full bg-[#E05285]"
               style={{ width: `${Math.max(4, Math.round((missTotal / maxSide) * 100))}%` }}
             />
           </div>
@@ -171,8 +171,8 @@ export function PoolDepthChart({
                   x={padL - 8}
                   y={y + 4}
                   textAnchor="end"
-                  fill="#7A899E"
-                  fontSize="10"
+                  fill="#8A9AB0"
+                  fontSize="12"
                   fontFamily="var(--font-mono), monospace"
                 >
                   {val.toFixed(1)}x
@@ -185,7 +185,7 @@ export function PoolDepthChart({
           <path
             d={beatPath}
             fill="none"
-            stroke="#00C805"
+            stroke="#22B55B"
             strokeWidth="2.25"
             strokeLinejoin="round"
             strokeLinecap="round"
@@ -193,7 +193,7 @@ export function PoolDepthChart({
           <path
             d={missPath}
             fill="none"
-            stroke="#FF3C7E"
+            stroke="#E05285"
             strokeWidth="2.25"
             strokeLinejoin="round"
             strokeLinecap="round"
@@ -208,20 +208,20 @@ export function PoolDepthChart({
                   cx={cx}
                   cy={yAt(p.beatMult)}
                   r="3"
-                  fill="#00C805"
+                  fill="#5CE08B"
                 />
                 <circle
                   cx={cx}
                   cy={yAt(p.missMult)}
                   r="3"
-                  fill="#FF3C7E"
+                  fill="#F48FB1"
                 />
                 <text
                   x={cx}
                   y={h - 6}
                   textAnchor="middle"
-                  fill="#7A899E"
-                  fontSize="10"
+                  fill="#8A9AB0"
+                  fontSize="12"
                   fontFamily="var(--font-mono), monospace"
                 >
                   +{p.stake >= 1000 ? `${p.stake / 1000}k` : p.stake}

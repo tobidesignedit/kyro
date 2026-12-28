@@ -1,32 +1,33 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import type { PoolDTO } from "@kyro/shared";
-import { ArrowRight, ShieldCheck, Sparkles, TrendingUp, Wallet } from "lucide-react";
+import { ArrowRight, ExternalLink, ShieldCheck, Sparkles, TrendingUp, Wallet } from "lucide-react";
 import { TierBadgeIcon } from "@/components/brand/TierBadgeIcon";
 import { BetSlipDialog } from "@/components/pools/BetSlipDialog";
 import { DashboardView } from "@/components/pools/DashboardView";
 import { PoolCard } from "@/components/pools/PoolCard";
 import { PoolCardSkeleton } from "@/components/ui/Skeleton";
+import { RULES_REVIEWED_AT } from "@/lib/pools/format";
 import { useKyroAuth } from "@/lib/web3/auth-context";
 
 const STEPS = [
   {
     num: "01",
     title: "Pick an earnings pool",
-    body: "Choose an upcoming tokenized stock report with a fixed consensus EPS and named SEC/Finnhub data source.",
+    body: "Choose an upcoming tokenized stock report with a fixed consensus EPS and named source documented in our settlement rules.",
   },
   {
     num: "02",
     title: "Bet Beat or Miss",
-    body: "Fund with USDC, USDT, ETH (auto-swapped), or $KYRO for boosted token-only pools. See your exact parimutuel estimate before confirming.",
+    body: "Fund with USDC, USDT, ETH (auto-swapped), or $KYRO for boosted token-only pools. Review your parimutuel payout estimate before confirming.",
   },
   {
     num: "03",
     title: "Claim payout + $KYRO bonus",
-    body: "After the 24-hour dispute window settles cleanly, claim your winnings in one tap plus 5–12% $KYRO bonus back on profit.",
+    body: "After the 24-hour dispute window settles cleanly, claim winnings in one tap plus 5–12% $KYRO bonus back on winning profit.",
   },
 ];
 
@@ -43,115 +44,209 @@ export default function HomePage() {
     queryFn: async () => {
       const res = await fetch("/api/pools?status=Open", { cache: "no-store" });
       if (!res.ok) throw new Error("Failed to load preview markets");
-      return (await res.json()) as { pools: PoolDTO[] };
+      return (await res.json()) as { pools: PoolDTO[]; updatedAt?: number };
     },
   });
+
+  const openPools = previewQuery.data?.pools ?? [];
+
+  const heroPool = useMemo(() => {
+    if (openPools.length === 0) return null;
+    // Prefer standard NVDA USDC pool for the crisp Beat/Miss hero preview
+    return (
+      openPools.find((p) => p.ticker === "NVDA" && p.poolType === "standard") ??
+      openPools[0]
+    );
+  }, [openPools]);
+
+  const featuredPools = useMemo(() => {
+    if (openPools.length === 0) return [];
+    const others = heroPool
+      ? openPools.filter((p) => p.address !== heroPool.address)
+      : openPools;
+    return (others.length >= 3 ? others : openPools).slice(0, 3);
+  }, [openPools, heroPool]);
 
   if (isConnected) {
     return <DashboardView />;
   }
 
-  const featuredPools = (previewQuery.data?.pools ?? []).slice(0, 3);
-
   return (
-    <div className="space-y-12 py-4">
-      {/* Hero */}
-      <section className="kyro-card relative overflow-hidden p-6 sm:p-10">
-        <div className="max-w-3xl">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[rgba(0,200,5,0.32)] bg-[rgba(0,200,5,0.12)] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.05em] text-[#00C805]">
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Robinhood Chain · Parimutuel Earnings</span>
+    <div className="space-y-12 py-2 sm:py-4">
+      {/* Hero: ~60/40 desktop split with live mini market card on the right */}
+      <section className="kyro-card relative overflow-hidden p-5 sm:p-8 lg:p-10">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center lg:gap-10">
+          {/* Left column (~60%) */}
+          <div className="min-w-0 lg:col-span-7">
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[rgba(255,255,255,0.14)] bg-[#151B22] px-3 py-1 text-xs font-semibold text-[#E2E8F0]">
+              <Sparkles className="h-3.5 w-3.5 text-[#7DD3FC]" aria-hidden="true" />
+              <span>Robinhood Chain · Parimutuel Earnings</span>
+            </div>
+
+            <h1 className="text-[30px] font-bold leading-[1.12] tracking-[-0.03em] text-[#F3F6F9] sm:text-[40px] lg:text-[44px]">
+              Trade tokenized stock earnings on-chain with transparent rules.
+            </h1>
+
+            <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-[#A5B4C8] sm:text-base">
+              Predict whether major tickers Beat or Miss consensus EPS before the bell.{" "}
+              <Link
+                href="/docs#parimutuel"
+                className="font-medium text-[#F3F6F9] underline decoration-white/30 underline-offset-2 hover:text-white"
+              >
+                Zero house edge
+              </Link>
+              ,{" "}
+              <Link
+                href="/docs#eps-sources"
+                className="font-medium text-[#F3F6F9] underline decoration-white/30 underline-offset-2 hover:text-white"
+              >
+                24-hour dispute protection
+              </Link>
+              , and{" "}
+              <Link
+                href="/docs#bonuses"
+                className="font-medium text-[#F3F6F9] underline decoration-white/30 underline-offset-2 hover:text-white"
+              >
+                5–12% $KYRO bonus back
+              </Link>{" "}
+              on winning profit.
+            </p>
+
+            {/* One primary CTA + Explore (duplicate Sign-in options link removed) */}
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+              <button
+                type="button"
+                onClick={openAuthModal}
+                className="kyro-btn-primary w-full px-6 sm:w-auto"
+              >
+                <Wallet className="h-4 w-4" aria-hidden="true" />
+                <span>Sign in &amp; trade</span>
+              </button>
+              <Link
+                href="/pools"
+                className="kyro-btn-secondary w-full px-5 sm:w-auto"
+              >
+                <span>Explore markets</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+
+            {/* 2x2 Hero Stats Grid (linked to docs/rules with timestamp) */}
+            <div className="mt-8 grid grid-cols-2 gap-3 border-t border-[rgba(255,255,255,0.08)] pt-6">
+              <Link
+                href="/docs#eps-sources"
+                className="group rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#11161D] p-3.5 transition-colors hover:border-[rgba(255,255,255,0.2)]"
+              >
+                <span className="flex items-center justify-between gap-1 text-xs font-semibold uppercase tracking-[0.03em] text-[#8A9AB0]">
+                  Settlement rule
+                  <ExternalLink className="h-3 w-3 opacity-70 group-hover:opacity-100" aria-hidden="true" />
+                </span>
+                <span className="mt-1 block text-sm font-semibold text-[#F3F6F9]">
+                  EPS &gt; consensus = Beat
+                </span>
+              </Link>
+
+              <Link
+                href="/docs#parimutuel"
+                className="group rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#11161D] p-3.5 transition-colors hover:border-[rgba(255,255,255,0.2)]"
+              >
+                <span className="flex items-center justify-between gap-1 text-xs font-semibold uppercase tracking-[0.03em] text-[#8A9AB0]">
+                  Zero house edge
+                  <ExternalLink className="h-3 w-3 opacity-70 group-hover:opacity-100" aria-hidden="true" />
+                </span>
+                <span className="mt-1 block text-sm font-semibold text-[#F3F6F9]">
+                  100% parimutuel
+                </span>
+              </Link>
+
+              <Link
+                href="/docs#bonuses"
+                className="group rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#11161D] p-3.5 transition-colors hover:border-[rgba(255,255,255,0.2)]"
+              >
+                <span className="flex items-center justify-between gap-1 text-xs font-semibold uppercase tracking-[0.03em] text-[#8A9AB0]">
+                  Bonus back
+                  <ExternalLink className="h-3 w-3 opacity-70 group-hover:opacity-100" aria-hidden="true" />
+                </span>
+                <span className="mt-1 block font-mono text-sm font-semibold tabular-nums text-[#F3F6F9]">
+                  5% – 12% $KYRO
+                </span>
+              </Link>
+
+              <Link
+                href="/docs#fees"
+                className="group rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#11161D] p-3.5 transition-colors hover:border-[rgba(255,255,255,0.2)]"
+              >
+                <span className="flex items-center justify-between gap-1 text-xs font-semibold uppercase tracking-[0.03em] text-[#8A9AB0]">
+                  Protocol fee cap
+                  <ExternalLink className="h-3 w-3 opacity-70 group-hover:opacity-100" aria-hidden="true" />
+                </span>
+                <span className="mt-1 block font-mono text-sm font-semibold tabular-nums text-[#F3F6F9]">
+                  2.50% (max 3.00%)
+                </span>
+              </Link>
+            </div>
+
+            <p className="mt-3 text-xs text-[#8A9AB0]">
+              Rules &amp; fee parameters verified{" "}
+              <span className="font-mono text-[#A5B4C8]">{RULES_REVIEWED_AT}</span>{" "}
+              ·{" "}
+              <Link
+                href="/docs"
+                className="font-medium text-[#A5B4C8] underline decoration-white/25 underline-offset-2 hover:text-[#F3F6F9]"
+              >
+                Read protocol docs
+              </Link>
+              {" · "}
+              <Link
+                href="/trust#status"
+                className="font-medium text-[#F4C46B] underline decoration-[#F4C46B]/40 underline-offset-2 hover:text-[#F9D99B]"
+              >
+                Preview · Unaudited
+              </Link>
+            </p>
           </div>
 
-          <h1 className="text-[32px] font-bold leading-[1.12] tracking-[-0.03em] text-[#F3F6F9] sm:text-[42px]">
-            Trade tokenized stock earnings on-chain with transparent rules.
-          </h1>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#94A3B8]">
-            Predict whether major tickers Beat or Miss consensus EPS before the bell. Zero house edge, 24-hour dispute protection, and up to 12% $KYRO bonus back on every winning profit.
-          </p>
-
-          <div className="mt-7 flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={openAuthModal}
-              className="kyro-btn-primary px-6"
-            >
-              <Wallet className="h-4 w-4" aria-hidden="true" />
-              <span>Sign in &amp; trade</span>
-            </button>
-            <Link href="/pools" className="kyro-btn-secondary px-5">
-              <span>Explore open markets</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-            <Link
-              href="/signin"
-              className="px-2 text-sm font-semibold text-[#94A3B8] hover:text-[#F3F6F9]"
-            >
-              Sign-in options
-            </Link>
-          </div>
-        </div>
-
-        <div className="mt-8 grid grid-cols-2 gap-3 border-t border-[rgba(255,255,255,0.08)] pt-6 sm:grid-cols-4">
-          <div>
-            <span className="block text-[11px] font-semibold uppercase tracking-[0.04em] text-[#7A899E]">
-              Settlement rule
-            </span>
-            <span className="mt-1 block text-sm font-semibold text-[#F3F6F9]">
-              EPS &gt; consensus = Beat
-            </span>
-          </div>
-          <div>
-            <span className="block text-[11px] font-semibold uppercase tracking-[0.04em] text-[#7A899E]">
-              Dispute window
-            </span>
-            <span className="mt-1 block font-mono text-sm font-medium tabular-nums text-[#F3F6F9]">
-              24h · $250 bond
-            </span>
-          </div>
-          <div>
-            <span className="block text-[11px] font-semibold uppercase tracking-[0.04em] text-[#7A899E]">
-              Bonus back
-            </span>
-            <span className="mt-1 block font-mono text-sm font-medium tabular-nums text-[#00C805]">
-              5% – 12% $KYRO
-            </span>
-          </div>
-          <div>
-            <span className="block text-[11px] font-semibold uppercase tracking-[0.04em] text-[#7A899E]">
-              Protocol fee cap
-            </span>
-            <span className="mt-1 block font-mono text-sm font-medium tabular-nums text-[#F3F6F9]">
-              Max 3.00%
-            </span>
+          {/* Right column (~40%): Live mini market card with Beat/Miss visual */}
+          <div className="min-w-0 lg:col-span-5">
+            {previewQuery.isLoading || !heroPool ? (
+              <PoolCardSkeleton />
+            ) : (
+              <div className="rounded-[16px] border border-[rgba(255,255,255,0.12)] bg-[#0B0F14] p-1">
+                <PoolCard
+                  pool={heroPool}
+                  eyebrow="Live mini market preview"
+                  onSelectBet={(p, side) => setSelectedPool({ pool: p, side })}
+                />
+              </div>
+            )}
           </div>
         </div>
       </section>
 
       {/* 3-step explainer */}
       <section className="space-y-4">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-xl font-bold tracking-[-0.02em] text-[#F3F6F9]">
             How kyro works
           </h2>
           <Link
-            href="/tiers"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#00C805] hover:underline"
+            href="/docs"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[8px] px-2 text-sm font-semibold text-[#A5B4C8] hover:text-[#F3F6F9]"
           >
-            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-            Tier rewards
+            <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+            Settlement rules &amp; proof
           </Link>
         </div>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {STEPS.map((step) => (
             <div key={step.num} className="kyro-card p-5">
-              <span className="font-mono text-xs font-semibold text-[#00C805]">
+              <span className="font-mono text-xs font-semibold text-[#8A9AB0]">
                 {step.num}
               </span>
               <h3 className="mt-2 text-base font-semibold text-[#F3F6F9]">
                 {step.title}
               </h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#94A3B8]">
+              <p className="mt-1.5 text-[15px] leading-relaxed text-[#A5B4C8]">
                 {step.body}
               </p>
             </div>
@@ -161,13 +256,13 @@ export default function HomePage() {
 
       {/* Live Preview Strip of Open Markets */}
       <section className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-xl font-bold tracking-[-0.02em] text-[#F3F6F9]">
               Open earnings markets
             </h2>
-            <p className="mt-0.5 text-sm text-[#94A3B8]">
-              Live preview of active pools closing soon.
+            <p className="mt-0.5 text-[15px] text-[#A5B4C8]">
+              Preview of active pools closing soon.
             </p>
           </div>
           <Link href="/pools" className="kyro-btn-secondary">
@@ -195,7 +290,7 @@ export default function HomePage() {
           <h2 className="text-lg font-bold tracking-[-0.01em] text-[#F3F6F9]">
             Four soulbound tiers that never drop
           </h2>
-          <p className="mt-1 text-sm text-[#94A3B8]">
+          <p className="mt-1.5 text-[15px] leading-relaxed text-[#A5B4C8]">
             Earn permanent Scout, Runner, Operator, and Apex badges through cumulative USDC volume for higher $KYRO bonus back, lower fees, early pool access, and reduced creation bonds.
           </p>
         </div>

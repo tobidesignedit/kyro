@@ -78,13 +78,13 @@ export default function ClosedPage() {
   if (!isConnected || !address) {
     return (
       <div className="kyro-card mx-auto max-w-2xl p-8 text-center">
-        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-[rgba(0,200,5,0.32)] bg-[rgba(0,200,5,0.12)] text-[#00C805]">
+        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-[rgba(34,181,91,0.40)] bg-[rgba(34,181,91,0.14)] text-[#5CE08B]">
           <Wallet className="h-6 w-6" aria-hidden="true" />
         </div>
         <h1 className="text-2xl font-bold tracking-[-0.02em] text-[#F3F6F9]">
           Sign in to view settled results
         </h1>
-        <p className="mx-auto mt-2 max-w-md text-sm text-[#94A3B8]">
+        <p className="mx-auto mt-2 max-w-md text-sm text-[#A5B4C8]">
           Check completed earnings pools, refunds, and batch-claim winning payouts in one transaction.
         </p>
         <button
@@ -194,7 +194,7 @@ export default function ClosedPage() {
           <h1 className="text-[28px] font-bold leading-tight tracking-[-0.02em] text-[#F3F6F9]">
             Closed Pools &amp; Claims
           </h1>
-          <p className="mt-1 text-sm text-[#94A3B8]">
+          <p className="mt-1 text-sm text-[#A5B4C8]">
             Review settled outcomes, refunds, and claim all available payouts in one transaction.
           </p>
         </div>
@@ -250,7 +250,7 @@ export default function ClosedPage() {
           <p className="text-base font-semibold text-[#F3F6F9]">
             No closed pools yet
           </p>
-          <p className="mt-1 text-sm text-[#94A3B8]">
+          <p className="mt-1 text-sm text-[#A5B4C8]">
             Once earnings pools settle after the 24-hour dispute window, your results appear here.
           </p>
           <Link href="/pools" className="kyro-btn-primary mt-4">
@@ -300,11 +300,11 @@ export default function ClosedPage() {
                     <th>
                       <Link
                         href={`/pools/${bet.poolAddress}`}
-                        className="text-[#F3F6F9] hover:text-[#00C805]"
+                        className="text-[#F3F6F9] hover:text-[#5CE08B]"
                       >
                         {bet.ticker}
                       </Link>
-                      <span className="ml-2 text-xs font-normal text-[#7A899E]">
+                      <span className="ml-2 text-xs font-normal text-[#8A9AB0]">
                         {bet.company}
                       </span>
                     </th>
@@ -320,7 +320,7 @@ export default function ClosedPage() {
                         <span className="font-mono text-xs tabular-nums text-[#F3F6F9]">
                           {bet.amount.toLocaleString()} {bet.settlementSymbol}
                         </span>
-                        <span className="text-[11px] font-semibold uppercase text-[#7A899E]">
+                        <span className="text-xs font-semibold uppercase text-[#8A9AB0]">
                           {bet.isBeat ? "BEAT" : "MISS"}
                         </span>
                       </div>
@@ -331,11 +331,11 @@ export default function ClosedPage() {
                           {bet.amount.toFixed(2)} {bet.settlementSymbol}
                         </span>
                       ) : won ? (
-                        <span className="text-[#00C805]">
+                        <span className="text-[#5CE08B]">
                           +{bet.estimatedPayout.toFixed(2)} {bet.settlementSymbol}
                         </span>
                       ) : (
-                        <span className="text-[#7A899E]">0.00 {bet.settlementSymbol}</span>
+                        <span className="text-[#8A9AB0]">0.00 {bet.settlementSymbol}</span>
                       )}
                     </td>
                     <td>
@@ -364,7 +364,7 @@ export default function ClosedPage() {
                       ) : (
                         <Link
                           href={`/pools/${bet.poolAddress}`}
-                          className="text-xs font-semibold text-[#94A3B8] hover:text-[#F3F6F9]"
+                          className="text-xs font-semibold text-[#A5B4C8] hover:text-[#F3F6F9]"
                         >
                           Details
                         </Link>
@@ -384,7 +384,7 @@ export default function ClosedPage() {
             <p className="text-sm font-semibold text-[#F3F6F9]">
               You have {formatKyro(summary.claimableKyroBonus, { decimals: 0 })} bonus back ready
             </p>
-            <p className="mt-0.5 text-[13px] text-[#94A3B8]">
+            <p className="mt-0.5 text-[13px] text-[#A5B4C8]">
               Claim instantly on Rewards or lock for 4 weeks to double your base tier bonus.
             </p>
           </div>

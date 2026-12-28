@@ -48,6 +48,7 @@ import {
   type FundingAsset,
 } from "@/lib/web3/contracts";
 import { formatShortDate, useNowSec } from "@/lib/web3/use-now";
+import { RULES_REVIEWED_AT, getPoolDisplayTitle } from "@/lib/pools/format";
 
 interface PoolDetailResponse {
   pool: PoolDTO;
@@ -179,7 +180,7 @@ export default function PoolDetailPage() {
     return (
       <div className="kyro-card mx-auto max-w-lg p-8 text-center">
         <h1 className="text-xl font-bold text-[#F3F6F9]">Pool not found</h1>
-        <p className="mt-2 text-sm text-[#94A3B8]">
+        <p className="mt-2 text-sm text-[#A5B4C8]">
           The requested earnings pool address could not be loaded.
         </p>
         <Link href="/pools" className="kyro-btn-primary mt-5">
@@ -334,7 +335,7 @@ export default function PoolDetailPage() {
     <div className="space-y-6">
       <Link
         href="/pools"
-        className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#94A3B8] hover:text-[#F3F6F9]"
+        className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#A5B4C8] hover:text-[#F3F6F9]"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         Back to Open Pools
@@ -348,15 +349,15 @@ export default function PoolDetailPage() {
           className={clsx(
             "flex flex-wrap items-center justify-between gap-4 rounded-[14px] border px-5 py-4",
             pool.disputed
-              ? "border-[rgba(255,60,126,0.4)] bg-[rgba(255,60,126,0.08)]"
-              : "border-[rgba(245,158,11,0.36)] bg-[rgba(245,158,11,0.08)]"
+              ? "border-[rgba(224,82,133,0.40)] bg-[rgba(224,82,133,0.10)]"
+              : "border-[rgba(240,178,74,0.36)] bg-[rgba(240,178,74,0.08)]"
           )}
         >
           <div className="flex items-start gap-3">
             {pool.disputed ? (
-              <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#FF3C7E]" aria-hidden="true" />
+              <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#F48FB1]" aria-hidden="true" />
             ) : (
-              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#F59E0B]" aria-hidden="true" />
+              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#F4C46B]" aria-hidden="true" />
             )}
             <div>
               <div className="flex flex-wrap items-center gap-2">
@@ -367,7 +368,7 @@ export default function PoolDetailPage() {
                 </h2>
                 <OutcomeBadge outcome={pool.proposedOutcome} label={`Proposed: ${pool.proposedOutcome}`} />
               </div>
-              <p className="mt-1 text-[13px] text-[#94A3B8]">
+              <p className="mt-1 text-[13px] text-[#A5B4C8]">
                 {pool.disputed
                   ? `Challenger bond posted (${DISPUTE_BOND_USDC} USDC). Reason: ${pool.disputeReason ?? "Under manual verification."}`
                   : disputeStatus?.disputeDeadline && nowSec !== null
@@ -386,13 +387,13 @@ export default function PoolDetailPage() {
                     href={safeHref}
                     target="_blank"
                     rel="noreferrer noopener"
-                    className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-[#38BDF8] hover:underline"
+                    className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-[#7DD3FC] hover:underline"
                   >
                     View proposed evidence
                     <ExternalLink className="h-3 w-3" aria-hidden="true" />
                   </a>
                 ) : (
-                  <span className="mt-1.5 inline-block font-mono text-xs text-[#7A899E]">
+                  <span className="mt-1.5 inline-block font-mono text-xs text-[#8A9AB0]">
                     Evidence: {raw}
                   </span>
                 );
@@ -405,7 +406,7 @@ export default function PoolDetailPage() {
               <button
                 type="button"
                 onClick={() => setDisputeOpen(true)}
-                className="kyro-btn-secondary border-[rgba(245,158,11,0.4)] text-[#F59E0B] hover:border-[#F59E0B]"
+                className="kyro-btn-secondary border-[rgba(240,178,74,0.4)] text-[#F4C46B] hover:border-[#F4C46B]"
               >
                 Challenge / Dispute
               </button>
@@ -434,10 +435,10 @@ export default function PoolDetailPage() {
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <h1 className="text-3xl font-bold tracking-[-0.03em] text-[#F3F6F9]">
-                    {pool.ticker}
+                  <h1 className="text-2xl font-bold tracking-[-0.02em] text-[#F3F6F9] sm:text-3xl">
+                    {getPoolDisplayTitle(pool)}
                   </h1>
-                  <span className="text-sm font-medium text-[#7A899E]">
+                  <span className="text-sm font-medium text-[#8A9AB0]">
                     {pool.quarterLabel}
                   </span>
                   {isTokenPool ? <KyroPoolBadge /> : null}
@@ -448,7 +449,7 @@ export default function PoolDetailPage() {
                   ) : null}
                   <PoolStatePill state={pool.state} disputed={pool.disputed} />
                 </div>
-                <p className="mt-1 text-base text-[#94A3B8]">
+                <p className="mt-1 text-[15px] text-[#A5B4C8]">
                   {pool.company} · {pool.sector}
                 </p>
               </div>
@@ -459,7 +460,7 @@ export default function PoolDetailPage() {
 
             <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
               <div className="rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#151B22] p-3">
-                <span className="block text-[11px] font-semibold uppercase tracking-[0.04em] text-[#7A899E]">
+                <span className="block text-xs font-semibold uppercase tracking-[0.04em] text-[#8A9AB0]">
                   Consensus EPS
                 </span>
                 <span className="mt-1 block font-mono text-base font-semibold tabular-nums text-[#F3F6F9]">
@@ -467,7 +468,7 @@ export default function PoolDetailPage() {
                 </span>
               </div>
               <div className="rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#151B22] p-3">
-                <span className="block text-[11px] font-semibold uppercase tracking-[0.04em] text-[#7A899E]">
+                <span className="block text-xs font-semibold uppercase tracking-[0.04em] text-[#8A9AB0]">
                   Actual EPS
                 </span>
                 <span className="mt-1 block font-mono text-base font-semibold tabular-nums text-[#F3F6F9]">
@@ -475,7 +476,7 @@ export default function PoolDetailPage() {
                 </span>
               </div>
               <div className="rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#151B22] p-3">
-                <span className="block text-[11px] font-semibold uppercase tracking-[0.04em] text-[#7A899E]">
+                <span className="block text-xs font-semibold uppercase tracking-[0.04em] text-[#8A9AB0]">
                   Lock time
                 </span>
                 <span className="mt-1 block font-mono text-xs font-medium tabular-nums text-[#F3F6F9]">
@@ -483,7 +484,7 @@ export default function PoolDetailPage() {
                 </span>
               </div>
               <div className="rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#151B22] p-3">
-                <span className="block text-[11px] font-semibold uppercase tracking-[0.04em] text-[#7A899E]">
+                <span className="block text-xs font-semibold uppercase tracking-[0.04em] text-[#8A9AB0]">
                   Report time
                 </span>
                 <span className="mt-1 block font-mono text-xs font-medium tabular-nums text-[#F3F6F9]">
@@ -492,14 +493,20 @@ export default function PoolDetailPage() {
               </div>
             </div>
 
-            <div className="mt-5 space-y-2 border-t border-[rgba(255,255,255,0.08)] pt-4 text-[13px] text-[#94A3B8]">
+            <div className="mt-5 space-y-2 border-t border-[rgba(255,255,255,0.08)] pt-4 text-[13px] text-[#A5B4C8]">
               <p>
                 <span className="font-semibold text-[#F3F6F9]">Fixed rule:</span>{" "}
-                Reported EPS above consensus = Beat. Equal or below = Miss.
+                Reported EPS above consensus = Beat. Equal or below = Miss.{" "}
+                <Link href="/docs#eps-sources" className="underline decoration-white/25 underline-offset-2 hover:text-[#F3F6F9]">
+                  Rules ({RULES_REVIEWED_AT})
+                </Link>
               </p>
               <p>
                 <span className="font-semibold text-[#F3F6F9]">Data source:</span>{" "}
-                {pool.dataSource} · Pool address{" "}
+                <Link href="/docs#eps-sources" className="underline decoration-white/25 underline-offset-2 hover:text-[#F3F6F9]">
+                  {pool.dataSource}
+                </Link>{" "}
+                · Pool address{" "}
                 <span className="font-mono text-xs text-[#F3F6F9]">
                   {formatAddress(pool.address, 6)}
                 </span>
@@ -525,7 +532,7 @@ export default function PoolDetailPage() {
               Recent bets ({recentBets.length})
             </h2>
             {recentBets.length === 0 ? (
-              <div className="kyro-card p-6 text-sm text-[#94A3B8]">
+              <div className="kyro-card p-6 text-sm text-[#A5B4C8]">
                 No bets recorded yet. Be the first to seed a Beat or Miss position.
               </div>
             ) : (
@@ -566,10 +573,10 @@ export default function PoolDetailPage() {
                         <td className="font-mono tabular-nums">
                           {bet.amount.toLocaleString()} {bet.settlementSymbol}
                         </td>
-                        <td className="font-mono text-xs text-[#94A3B8]">
+                        <td className="font-mono text-xs text-[#A5B4C8]">
                           {bet.fundingAsset}
                         </td>
-                        <td className="font-mono text-xs tabular-nums text-[#7A899E]">
+                        <td className="font-mono text-xs tabular-nums text-[#8A9AB0]">
                           {formatShortDate(bet.timestamp)}
                         </td>
                       </tr>
@@ -605,8 +612,8 @@ export default function PoolDetailPage() {
                   className={clsx(
                     "inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[10px] border text-sm font-semibold",
                     side === "beat"
-                      ? "border-transparent bg-[#00C805] text-[#041405]"
-                      : "border-[rgba(255,255,255,0.08)] bg-[#151B22] text-[#94A3B8]"
+                      ? "border-[rgba(34,181,91,0.65)] bg-[rgba(34,181,91,0.22)] text-[#5CE08B]"
+                      : "border-[rgba(255,255,255,0.08)] bg-[#151B22] text-[#A5B4C8]"
                   )}
                 >
                   <TrendingUp className="h-4 w-4" aria-hidden="true" />
@@ -619,8 +626,8 @@ export default function PoolDetailPage() {
                   className={clsx(
                     "inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[10px] border text-sm font-semibold",
                     side === "miss"
-                      ? "border-transparent bg-[#FF3C7E] text-[#09040A]"
-                      : "border-[rgba(255,255,255,0.08)] bg-[#151B22] text-[#94A3B8]"
+                      ? "border-[rgba(224,82,133,0.65)] bg-[rgba(224,82,133,0.22)] text-[#F48FB1]"
+                      : "border-[rgba(255,255,255,0.08)] bg-[#151B22] text-[#A5B4C8]"
                   )}
                 >
                   <TrendingDown className="h-4 w-4" aria-hidden="true" />
@@ -639,10 +646,10 @@ export default function PoolDetailPage() {
                         setAmountRaw(a === "ETH" ? "0.05" : "100");
                       }}
                       className={clsx(
-                        "min-h-[38px] rounded-[8px] border text-xs font-semibold",
+                        "min-h-[44px] rounded-[8px] border text-xs font-semibold",
                         asset === a
-                          ? "border-[rgba(0,200,5,0.45)] bg-[rgba(0,200,5,0.12)] text-[#00C805]"
-                          : "border-[rgba(255,255,255,0.08)] bg-[#151B22] text-[#94A3B8]"
+                          ? "border-[rgba(255,255,255,0.32)] bg-[rgba(255,255,255,0.10)] text-[#F3F6F9]"
+                          : "border-[rgba(255,255,255,0.08)] bg-[#151B22] text-[#A5B4C8]"
                       )}
                     >
                       {a}
@@ -650,7 +657,7 @@ export default function PoolDetailPage() {
                   ))}
                 </div>
               ) : (
-                <div className="rounded-[8px] border border-[rgba(0,200,5,0.32)] bg-[rgba(0,200,5,0.08)] px-3 py-2 text-xs font-semibold text-[#00C805]">
+                <div className="rounded-[8px] border border-[rgba(96,194,240,0.36)] bg-[rgba(96,194,240,0.10)] px-3 py-2 text-xs font-semibold text-[#7DD3FC]">
                   $KYRO token-only pool · Boosted prize pool
                 </div>
               )}
@@ -658,12 +665,12 @@ export default function PoolDetailPage() {
               <div>
                 <label
                   htmlFor="inline-bet-amount"
-                  className="mb-1.5 flex items-center justify-between text-xs text-[#94A3B8]"
+                  className="mb-1.5 flex items-center justify-between text-xs text-[#A5B4C8]"
                 >
                   <span className="font-semibold uppercase tracking-[0.04em]">
                     Amount ({effectiveAsset})
                   </span>
-                  <span className="font-mono tabular-nums text-[#7A899E]">
+                  <span className="font-mono tabular-nums text-[#8A9AB0]">
                     Bal:{" "}
                     {effectiveAsset === "USDC"
                       ? balances.usdc.toLocaleString()
@@ -681,42 +688,48 @@ export default function PoolDetailPage() {
                   step="any"
                   value={amountRaw}
                   onChange={(e) => setAmountRaw(e.target.value)}
-                  className="min-h-[44px] w-full rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#151B22] px-3.5 font-mono text-base tabular-nums text-[#F3F6F9] focus:border-[#00C805] focus:outline-none"
+                  className="min-h-[44px] w-full rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#151B22] px-3.5 font-mono text-base tabular-nums text-[#F3F6F9] focus:border-[#E2E8F0]"
                 />
               </div>
 
               <div className="space-y-2 rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#151B22] p-3 text-xs">
-                <p className="text-[13px] font-medium text-[#F3F6F9]">
+                <p className="text-[13px] leading-relaxed text-[#A5B4C8]">
                   If you win, you get about{" "}
-                  <span
-                    className={clsx(
-                      "font-mono font-semibold tabular-nums",
-                      side === "beat" ? "text-[#00C805]" : "text-[#FF3C7E]"
-                    )}
-                  >
-                    {payoutPerUnit.toFixed(2)}
+                  <span className="font-mono font-semibold tabular-nums text-[#F3F6F9]">
+                    {payoutPerUnit.toFixed(2)}×
                   </span>{" "}
-                  per 1 {pool.settlementSymbol}
+                  per{" "}
+                  <span className="font-mono font-semibold tabular-nums text-[#F3F6F9]">
+                    1 {pool.settlementSymbol}
+                  </span>
                 </p>
                 <div className="flex justify-between pt-1">
-                  <span className="text-[#94A3B8]">Est. payout</span>
-                  <span className="font-mono tabular-nums text-[#F3F6F9]">
+                  <span className="text-[#A5B4C8]">Est. payout</span>
+                  <span className="font-mono font-semibold tabular-nums text-[#F3F6F9]">
                     {(unitStake * payoutPerUnit).toFixed(2)} {pool.settlementSymbol}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#94A3B8]">Effective fee</span>
-                  <span className="font-mono tabular-nums text-[#F3F6F9]">
+                  <Link
+                    href="/docs#fees"
+                    className="text-[#A5B4C8] underline decoration-white/25 underline-offset-2 hover:text-[#F3F6F9]"
+                  >
+                    Effective fee
+                  </Link>
+                  <span className="font-mono font-semibold tabular-nums text-[#F3F6F9]">
                     {(effectiveFeeBps / 100).toFixed(2)}%
                   </span>
                 </div>
                 {!isTokenPool ? (
-                  <div className="flex items-center justify-between text-[#00C805]">
-                    <span className="inline-flex items-center gap-1">
+                  <div className="flex items-center justify-between text-[#7DD3FC]">
+                    <Link
+                      href="/docs#bonuses"
+                      className="inline-flex items-center gap-1 underline decoration-[#7DD3FC]/35 underline-offset-2 hover:text-[#F3F6F9]"
+                    >
                       <Sparkles className="h-3 w-3" aria-hidden="true" />
                       Bonus back
-                    </span>
-                    <span className="font-mono tabular-nums">
+                    </Link>
+                    <span className="font-mono font-semibold tabular-nums text-[#F3F6F9]">
                       {(((tierProfile?.bonusBackBps ?? 500) +
                         (tierProfile?.convictionMultiplierBps ?? 0)) /
                         100).toFixed(1)}
@@ -731,7 +744,11 @@ export default function PoolDetailPage() {
                 disabled={placing || (isConnected && (!canBet || validNum <= 0))}
                 className={clsx(
                   "w-full",
-                  side === "beat" ? "kyro-btn-primary" : "kyro-btn-miss"
+                  !isConnected
+                    ? "kyro-btn-primary"
+                    : side === "beat"
+                      ? "kyro-btn-beat"
+                      : "kyro-btn-miss"
                 )}
               >
                 {!isConnected
@@ -747,7 +764,7 @@ export default function PoolDetailPage() {
             {/* Stale pool refund safeguard */}
             {canCancelStale ? (
               <div className="mt-4 border-t border-[rgba(255,255,255,0.08)] pt-4">
-                <p className="text-xs text-[#94A3B8]">
+                <p className="text-xs text-[#A5B4C8]">
                   More than 7 days have passed since the scheduled report without resolution.
                 </p>
                 <button
@@ -762,10 +779,13 @@ export default function PoolDetailPage() {
             ) : null}
           </div>
 
-          <div className="kyro-card p-4 text-xs text-[#7A899E]">
+          <div className="kyro-card p-4 text-xs text-[#8A9AB0]">
             <p className="font-semibold text-[#F3F6F9]">Safety guarantees</p>
             <p className="mt-1 leading-relaxed">
-              Every pool is subject to a 24-hour dispute window ({formatUsdc(DISPUTE_BOND_USDC, { decimals: 0 })} refundable bond) and an automatic 7-day stale refund safeguard.
+              Every pool is subject to a 24-hour dispute window ({formatUsdc(DISPUTE_BOND_USDC, { decimals: 0 })} refundable bond) and an automatic 7-day stale refund safeguard.{" "}
+              <Link href="/docs#eps-sources" className="underline decoration-white/25 underline-offset-2 hover:text-[#F3F6F9]">
+                Read rules
+              </Link>
             </p>
           </div>
         </aside>
@@ -776,17 +796,17 @@ export default function PoolDetailPage() {
         open={disputeOpen}
         onClose={() => setDisputeOpen(false)}
         id="kyro-dispute-dialog"
-        title={`Challenge ${pool.ticker} outcome`}
+        title={`Challenge ${getPoolDisplayTitle(pool)} outcome`}
         description={`Post a ${DISPUTE_BOND_USDC} USDC bond to pause settlement for review. The bond is refunded if your dispute is upheld.`}
       >
         <form onSubmit={handleSubmitDispute} className="space-y-4">
-          <div className="rounded-[10px] border border-[rgba(245,158,11,0.32)] bg-[rgba(245,158,11,0.08)] p-3 text-xs text-[#F59E0B]">
+          <div className="rounded-[10px] border border-[rgba(240,178,74,0.34)] bg-[rgba(240,178,74,0.08)] p-3 text-xs text-[#F4C46B]">
             Proposed outcome: <strong className="uppercase">{pool.proposedOutcome}</strong>. Provide an SEC filing or official earnings release link supporting your challenge.
           </div>
           <div>
             <label
               htmlFor="dispute-reason"
-              className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-[#94A3B8]"
+              className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-[#A5B4C8]"
             >
               Reason &amp; evidence link
             </label>
@@ -797,7 +817,7 @@ export default function PoolDetailPage() {
               value={disputeReason}
               onChange={(e) => setDisputeReason(e.target.value)}
               placeholder="e.g. Form 8-K reports diluted EPS of $0.81 vs $0.84 consensus (https://sec.gov/...)"
-              className="w-full rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#151B22] p-3 text-sm text-[#F3F6F9] placeholder-[#64748B] focus:border-[#00C805] focus:outline-none"
+              className="w-full rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#151B22] p-3 text-sm text-[#F3F6F9] placeholder-[#8595AA] focus:border-[#E2E8F0]"
             />
           </div>
           <div className="flex justify-end gap-2">

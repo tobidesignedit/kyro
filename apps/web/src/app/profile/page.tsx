@@ -152,13 +152,13 @@ export default function ProfilePage() {
     <div className="mx-auto max-w-[1280px] px-4 py-8 sm:px-6 lg:px-8">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#7A899E]">
+          <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#8A9AB0]">
             Identity & Standing
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-[-0.02em] text-[#F3F6F9] sm:text-3xl">
             Profile & Leaderboard
           </h1>
-          <p className="mt-1.5 text-sm text-[#94A3B8]">
+          <p className="mt-1.5 text-sm text-[#A5B4C8]">
             Inspect your soulbound ERC-721 tier badge, tier progression history, and protocol rankings.
           </p>
         </div>
@@ -185,7 +185,7 @@ export default function ProfilePage() {
           className={`relative inline-flex min-h-[44px] items-center gap-2 px-4 text-sm font-semibold transition-colors ${
             activeTab === "profile"
               ? "text-[#F3F6F9]"
-              : "text-[#94A3B8] hover:text-[#F3F6F9]"
+              : "text-[#A5B4C8] hover:text-[#F3F6F9]"
           }`}
         >
           <User className="h-4 w-4" aria-hidden="true" />
@@ -193,7 +193,7 @@ export default function ProfilePage() {
           {activeTab === "profile" && (
             <span
               aria-hidden="true"
-              className="absolute inset-x-0 bottom-0 h-[3px] rounded-t-full bg-[#00C805]"
+              className="absolute inset-x-0 bottom-0 h-[3px] rounded-t-full bg-[#22B55B]"
             />
           )}
         </button>
@@ -208,7 +208,7 @@ export default function ProfilePage() {
           className={`relative inline-flex min-h-[44px] items-center gap-2 px-4 text-sm font-semibold transition-colors ${
             activeTab === "leaderboard"
               ? "text-[#F3F6F9]"
-              : "text-[#94A3B8] hover:text-[#F3F6F9]"
+              : "text-[#A5B4C8] hover:text-[#F3F6F9]"
           }`}
         >
           <Trophy className="h-4 w-4" aria-hidden="true" />
@@ -216,7 +216,7 @@ export default function ProfilePage() {
           {activeTab === "leaderboard" && (
             <span
               aria-hidden="true"
-              className="absolute inset-x-0 bottom-0 h-[3px] rounded-t-full bg-[#00C805]"
+              className="absolute inset-x-0 bottom-0 h-[3px] rounded-t-full bg-[#22B55B]"
             />
           )}
         </button>
@@ -235,7 +235,7 @@ export default function ProfilePage() {
               <h2 className="text-base font-semibold text-[#F3F6F9]">
                 Connect a wallet to view your personal tier badge
               </h2>
-              <p className="mt-0.5 text-sm text-[#94A3B8]">
+              <p className="mt-0.5 text-sm text-[#A5B4C8]">
                 Every wallet mints a soulbound TierBadge ERC-721 tracking earned and Team-granted tier status.
               </p>
             </div>
@@ -258,7 +258,7 @@ export default function ProfilePage() {
                   className="rounded-[12px]"
                 />
                 {tierProfile?.isGranted && (
-                  <span className="inline-flex items-center rounded-full border border-[rgba(0,200,5,0.32)] bg-[rgba(0,200,5,0.12)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.05em] text-[#00C805]">
+                  <span className="inline-flex items-center rounded-full border border-[rgba(34,181,91,0.40)] bg-[rgba(34,181,91,0.14)] px-2 py-0.5 text-xs font-semibold uppercase tracking-[0.05em] text-[#5CE08B]">
                     Team
                   </span>
                 )}
@@ -275,17 +275,17 @@ export default function ProfilePage() {
             <h2 className="mt-3 text-xl font-bold text-[#F3F6F9]">
               Tier {effectiveTier} · {currentTierMeta.name}
             </h2>
-            <p className="mt-1 font-mono text-xs text-[#94A3B8] tabular-nums">
+            <p className="mt-1 font-mono text-xs text-[#A5B4C8] tabular-nums">
               {address ? formatAddress(address, 6) : "Not connected"}
             </p>
 
             {tierProfile?.isGranted && (
-              <div className="mt-4 w-full rounded-[10px] border border-[rgba(0,200,5,0.32)] bg-[rgba(0,200,5,0.1)] p-3 text-left text-xs">
-                <p className="font-semibold text-[#00C805]">Granted by Team</p>
+              <div className="mt-4 w-full rounded-[10px] border border-[rgba(34,181,91,0.40)] bg-[rgba(34,181,91,0.12)] p-3 text-left text-xs">
+                <p className="font-semibold text-[#5CE08B]">Granted by Team</p>
                 <p className="mt-1 text-[#F3F6F9]">
                   {tierProfile.grantedReason || "Community / partner elevation"}
                 </p>
-                <p className="mt-1 font-mono text-[#94A3B8] tabular-nums">
+                <p className="mt-1 font-mono text-[#A5B4C8] tabular-nums">
                   Expires:{" "}
                   {tierProfile.grantedExpiresAt === 0
                     ? "No expiry"
@@ -295,7 +295,7 @@ export default function ProfilePage() {
                         day: "numeric",
                       })}
                 </p>
-                <p className="mt-1 text-[#7A899E]">
+                <p className="mt-1 text-[#8A9AB0]">
                   Earned tier underneath: Tier {earnedTier} ({TIERS[earnedTier - 1].name})
                 </p>
               </div>
@@ -309,26 +309,26 @@ export default function ProfilePage() {
                 <h3 id="progress-heading" className="text-base font-semibold text-[#F3F6F9]">
                   Lifetime Volume Progression
                 </h3>
-                <span className="font-mono text-xs text-[#00C805] tabular-nums">
+                <span className="font-mono text-xs text-[#5CE08B] tabular-nums">
                   Earned tier never drops
                 </span>
               </div>
 
               <div className="mt-4 grid gap-4 sm:grid-cols-3">
                 <div className="rounded-[10px] bg-[#151B22] p-3.5">
-                  <p className="text-xs text-[#7A899E]">Lifetime Wagered</p>
+                  <p className="text-xs text-[#8A9AB0]">Lifetime Wagered</p>
                   <p className="mt-1 font-mono text-xl font-semibold text-[#F3F6F9] tabular-nums">
                     {formatUsdc(tierProfile?.lifetimeWageredUsdc ?? 0, { decimals: 0 })}
                   </p>
                 </div>
                 <div className="rounded-[10px] bg-[#151B22] p-3.5">
-                  <p className="text-xs text-[#7A899E]">Bonus-Back Rate</p>
-                  <p className="mt-1 font-mono text-xl font-semibold text-[#00C805] tabular-nums">
+                  <p className="text-xs text-[#8A9AB0]">Bonus-Back Rate</p>
+                  <p className="mt-1 font-mono text-xl font-semibold text-[#5CE08B] tabular-nums">
                     {((tierProfile?.bonusBackBps ?? 500) / 100).toFixed(0)}%
                   </p>
                 </div>
                 <div className="rounded-[10px] bg-[#151B22] p-3.5">
-                  <p className="text-xs text-[#7A899E]">Effective Fee</p>
+                  <p className="text-xs text-[#8A9AB0]">Effective Fee</p>
                   <p className="mt-1 font-mono text-xl font-semibold text-[#F3F6F9] tabular-nums">
                     {((tierProfile?.effectiveFeeBps ?? 250) / 100).toFixed(2)}%
                   </p>
@@ -337,7 +337,7 @@ export default function ProfilePage() {
 
               <div className="mt-5">
                 <div className="mb-1.5 flex items-center justify-between text-xs">
-                  <span className="text-[#94A3B8]">
+                  <span className="text-[#A5B4C8]">
                     {nextTierMeta
                       ? `Progress to Tier ${nextTierMeta.id} (${nextTierMeta.name})`
                       : "Maximum tier reached (Apex)"}
@@ -350,7 +350,7 @@ export default function ProfilePage() {
                 </div>
                 <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#151B22]">
                   <div
-                    className="h-full rounded-full bg-[#00C805]"
+                    className="h-full rounded-full bg-[#22B55B]"
                     style={{
                       width: `${nextTierMeta ? Math.min(100, Math.max(0, tierProfile?.progressToNextPct ?? 0)) : 100}%`,
                     }}
@@ -363,12 +363,12 @@ export default function ProfilePage() {
             <section className="kyro-card p-5" aria-labelledby="inspector-heading">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <Award className="h-4 w-4 text-[#00C805]" aria-hidden="true" />
+                  <Award className="h-4 w-4 text-[#5CE08B]" aria-hidden="true" />
                   <h3 id="inspector-heading" className="text-base font-semibold text-[#F3F6F9]">
                     On-Chain Soulbound Badge Inspector
                   </h3>
                 </div>
-                <span className="rounded-full border border-[rgba(56,189,248,0.32)] bg-[rgba(56,189,248,0.12)] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.04em] text-[#38BDF8]">
+                <span className="rounded-full border border-[rgba(56,189,248,0.32)] bg-[rgba(56,189,248,0.12)] px-2.5 py-0.5 text-xs font-semibold uppercase tracking-[0.04em] text-[#38BDF8]">
                   Non-Transferable ERC-721
                 </span>
               </div>
@@ -376,14 +376,14 @@ export default function ProfilePage() {
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 <div className="space-y-2 rounded-[10px] bg-[#151B22] p-3.5 text-xs">
                   <div className="flex items-center justify-between">
-                    <span className="text-[#7A899E]">Token ID</span>
+                    <span className="text-[#8A9AB0]">Token ID</span>
                     <span className="font-mono font-semibold text-[#F3F6F9] tabular-nums">
                       {badgeTokenId ? `#${badgeTokenId}` : "Preview (unminted)"}
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-[#7A899E]">Contract</span>
-                    <span className="font-mono text-[#94A3B8] tabular-nums">
+                    <span className="text-[#8A9AB0]">Contract</span>
+                    <span className="font-mono text-[#A5B4C8] tabular-nums">
                       {deployment ? (
                         badgeExplorerUrl ? (
                           <a
@@ -404,14 +404,14 @@ export default function ProfilePage() {
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-[#7A899E]">Metadata source</span>
+                    <span className="text-[#8A9AB0]">Metadata source</span>
                     <span className="font-mono text-[#F3F6F9]">
                       {liveBadgeImageUri ? "Live tokenURI() SVG" : "On-chain SVG mirror"}
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-[#7A899E]">Transfers</span>
-                    <span className="inline-flex items-center gap-1 text-[#00C805]">
+                    <span className="text-[#8A9AB0]">Transfers</span>
+                    <span className="inline-flex items-center gap-1 text-[#5CE08B]">
                       <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                       Reverts in _update
                     </span>
@@ -421,7 +421,7 @@ export default function ProfilePage() {
                 <div className="flex items-center justify-between rounded-[10px] bg-[#151B22] p-3.5">
                   <div className="text-xs">
                     <p className="font-semibold text-[#F3F6F9]">SVG Badge Preview</p>
-                    <p className="mt-1 text-[#7A899E]">
+                    <p className="mt-1 text-[#8A9AB0]">
                       Updates automatically via ERC-4906 `MetadataUpdate` whenever tier or grant changes.
                     </p>
                   </div>
@@ -451,14 +451,14 @@ export default function ProfilePage() {
         {/* Tier History Timeline */}
         <section className="mt-8" aria-labelledby="tier-history-heading">
           <div className="mb-3 flex items-center gap-2">
-            <History className="h-4 w-4 text-[#00C805]" aria-hidden="true" />
+            <History className="h-4 w-4 text-[#5CE08B]" aria-hidden="true" />
             <h3 id="tier-history-heading" className="text-lg font-semibold text-[#F3F6F9]">
               Tier History
             </h3>
           </div>
 
           {tierHistory.length === 0 ? (
-            <div className="kyro-card p-6 text-sm text-[#94A3B8]">
+            <div className="kyro-card p-6 text-sm text-[#A5B4C8]">
               No tier transition events recorded for this wallet yet.
             </div>
           ) : (
@@ -476,7 +476,7 @@ export default function ProfilePage() {
                     />
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-xs font-semibold text-[#00C805]">
+                        <span className="font-mono text-xs font-semibold text-[#5CE08B]">
                           {ev.eventType}
                         </span>
                         <span className="text-sm font-semibold text-[#F3F6F9]">
@@ -486,23 +486,23 @@ export default function ProfilePage() {
                         </span>
                       </div>
                       {ev.reason && (
-                        <p className="mt-0.5 text-xs text-[#94A3B8]">{ev.reason}</p>
+                        <p className="mt-0.5 text-xs text-[#A5B4C8]">{ev.reason}</p>
                       )}
                       {ev.grantedBy && (
-                        <p className="mt-0.5 font-mono text-[11px] text-[#7A899E] tabular-nums">
+                        <p className="mt-0.5 font-mono text-xs text-[#8A9AB0] tabular-nums">
                           By {formatAddress(ev.grantedBy)}
                         </p>
                       )}
                     </div>
                   </div>
-                  <div className="text-left font-mono text-xs text-[#7A899E] tabular-nums sm:text-right">
+                  <div className="text-left font-mono text-xs text-[#8A9AB0] tabular-nums sm:text-right">
                     {new Date(ev.timestamp * 1000).toLocaleDateString("en-US", {
                       year: "numeric",
                       month: "short",
                       day: "numeric",
                     })}
                     {ev.expiresAt && ev.expiresAt > 0 && (
-                      <span className="block text-[11px]">
+                      <span className="block text-xs">
                         Exp:{" "}
                         {new Date(ev.expiresAt * 1000).toLocaleDateString("en-US", {
                           month: "short",
@@ -528,7 +528,7 @@ export default function ProfilePage() {
         {loadingBoard ? (
           <div className="h-64 animate-pulse rounded-[14px] bg-[#0F1318]" />
         ) : leaderboard.length === 0 ? (
-          <div className="kyro-card p-6 text-center text-sm text-[#94A3B8]">
+          <div className="kyro-card p-6 text-center text-sm text-[#A5B4C8]">
             No leaderboard entries yet.
           </div>
         ) : (
@@ -573,13 +573,13 @@ export default function ProfilePage() {
                                 {row.displayName || formatAddress(row.address)}
                               </span>
                               {isYou && (
-                                <span className="rounded-full bg-[rgba(0,200,5,0.14)] px-2 py-0.5 text-[10px] font-semibold uppercase text-[#00C805]">
+                                <span className="rounded-full bg-[rgba(34,181,91,0.14)] px-2 py-0.5 text-xs font-semibold uppercase text-[#5CE08B]">
                                   You
                                 </span>
                               )}
                             </div>
                             {row.displayName && (
-                              <span className="font-mono text-[11px] font-normal text-[#7A899E] tabular-nums">
+                              <span className="font-mono text-xs font-normal text-[#8A9AB0] tabular-nums">
                                 {formatAddress(row.address)}
                               </span>
                             )}
@@ -597,15 +597,15 @@ export default function ProfilePage() {
                       <td className="font-mono text-sm text-[#F3F6F9] tabular-nums">
                         {formatUsdc(row.lifetimeWageredUsdc, { decimals: 0 })}
                       </td>
-                      <td className="font-mono text-sm text-[#94A3B8] tabular-nums">
+                      <td className="font-mono text-sm text-[#A5B4C8] tabular-nums">
                         {row.winRatePct.toFixed(1)}%{" "}
-                        <span className="text-xs text-[#7A899E]">
+                        <span className="text-xs text-[#8A9AB0]">
                           ({row.winCount}/{row.totalBets})
                         </span>
                       </td>
                       <td
                         className={`font-mono text-sm font-semibold tabular-nums ${
-                          row.netProfitUsdc >= 0 ? "text-[#00C805]" : "text-[#FF3C7E]"
+                          row.netProfitUsdc >= 0 ? "text-[#5CE08B]" : "text-[#F48FB1]"
                         }`}
                       >
                         {row.netProfitUsdc >= 0 ? "+" : ""}

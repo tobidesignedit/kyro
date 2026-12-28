@@ -11,16 +11,24 @@ import {
   PoolStatePill,
   StatusPill,
 } from "@/components/ui/StatusPill";
+import {
+  formatUtcTimestamp,
+  getPoolCurrencyLabel,
+  getPoolDisplayTitle,
+} from "@/lib/pools/format";
 import { useNowSec } from "@/lib/web3/use-now";
 
 export interface PoolCardProps {
   pool: PoolDTO;
   onSelectBet?: (pool: PoolDTO, side: "beat" | "miss") => void;
+  eyebrow?: string;
 }
 
-export function PoolCard({ pool, onSelectBet }: PoolCardProps) {
+export function PoolCard({ pool, onSelectBet, eyebrow }: PoolCardProps) {
   const nowSec = useNowSec(1000);
   const isTokenPool = pool.poolType === "token";
+  const currencyLabel = getPoolCurrencyLabel(pool);
+  const displayTitle = getPoolDisplayTitle(pool);
   const canBet = pool.state === "Open" && (nowSec === null || nowSec < pool.lockTime);
 
   const lockDisplay =
@@ -34,62 +42,63 @@ export function PoolCard({ pool, onSelectBet }: PoolCardProps) {
     ? `${Math.round(pool.totalPool).toLocaleString()} KYRO`
     : formatUsdc(pool.totalPool, { decimals: 0 });
 
+  const updatedLabel = formatUtcTimestamp(pool.updatedAt);
+
   return (
     <article
       className={clsx(
         "flex flex-col justify-between p-5",
         isTokenPool ? "kyro-card-accent" : "kyro-card",
-        "hover:border-[rgba(255,255,255,0.14)]"
+        "hover:border-[rgba(255,255,255,0.18)]"
       )}
     >
       <div>
-        {/* Top row: ticker & badges */}
-        <div className="flex flex-wrap items-start justify-between gap-2">
+        {eyebrow ? (
+          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.05em] text-[#8A9AB0]">
+            {eyebrow}
+          </p>
+        ) : null}
+
+        {/* Top row: differentiated title & status pills */}
+        <div className="flex flex-wrap items-start justify-between gap-2.5">
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <Link
-                href={`/pools/${pool.address}`}
-                className="text-xl font-bold tracking-[-0.02em] text-[#F3F6F9] hover:text-[#00C805] focus-visible:outline-2 focus-visible:outline-[#00C805]"
-              >
-                {pool.ticker}
-              </Link>
-              <span className="text-xs font-medium text-[#7A899E]">
-                {pool.quarterLabel}
-              </span>
-            </div>
-            <p className="mt-0.5 truncate text-[13px] text-[#94A3B8]">
-              {pool.company}
+            <Link
+              href={`/pools/${pool.address}`}
+              className="block rounded-[6px] text-lg font-bold leading-snug tracking-[-0.02em] text-[#F3F6F9] hover:text-white"
+            >
+              {displayTitle}
+            </Link>
+            <p className="mt-0.5 truncate text-sm text-[#A5B4C8]">
+              {pool.company} · <span className="text-[#8A9AB0]">{pool.quarterLabel}</span>
             </p>
           </div>
           <div className="flex flex-wrap items-center justify-end gap-1.5">
             {isTokenPool ? <KyroPoolBadge /> : null}
             {pool.earlyAccessLabel ? (
-              <StatusPill tone="info" className="uppercase tracking-[0.04em]">
+              <StatusPill tone="info" className="uppercase tracking-[0.03em]">
                 {pool.earlyAccessLabel}
               </StatusPill>
             ) : null}
-            {!isTokenPool && !pool.earlyAccessLabel ? (
-              <PoolStatePill state={pool.state} disputed={pool.disputed} />
-            ) : null}
+            <PoolStatePill state={pool.state} disputed={pool.disputed} />
           </div>
         </div>
 
         {/* Metrics strip */}
         <div className="mt-4 grid grid-cols-2 gap-2.5">
           <div className="rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#151B22] px-3 py-2.5">
-            <span className="block text-[11px] font-semibold uppercase tracking-[0.04em] text-[#7A899E]">
+            <span className="block text-xs font-semibold uppercase tracking-[0.03em] text-[#8A9AB0]">
               Consensus EPS
             </span>
-            <span className="mt-0.5 block font-mono text-sm font-medium tabular-nums text-[#F3F6F9]">
+            <span className="mt-0.5 block font-mono text-[15px] font-semibold tabular-nums text-[#F3F6F9]">
               {pool.consensusEps}
             </span>
           </div>
           <div className="rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#151B22] px-3 py-2.5">
-            <span className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.04em] text-[#7A899E]">
-              <Clock className="h-3 w-3" aria-hidden="true" />
+            <span className="flex items-center gap-1 text-xs font-semibold uppercase tracking-[0.03em] text-[#8A9AB0]">
+              <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               {pool.state === "Open" ? "Locks in" : "Status"}
             </span>
-            <span className="mt-0.5 block font-mono text-sm font-medium tabular-nums text-[#F3F6F9]">
+            <span className="mt-0.5 block font-mono text-[15px] font-semibold tabular-nums text-[#F3F6F9]">
               {lockDisplay}
             </span>
           </div>
@@ -98,49 +107,96 @@ export function PoolCard({ pool, onSelectBet }: PoolCardProps) {
         {/* Beat / Miss split bar */}
         <BeatMissBar beatSharePct={pool.beatSharePct} className="mt-4" />
 
-        {/* Plain-language parimutuel quote */}
-        <div className="mt-3 flex flex-col gap-1 text-[12px] text-[#94A3B8]">
-          <p>
-            Beat win:{" "}
-            <span className="font-mono font-medium tabular-nums text-[#00C805]">
-              about {pool.quotes.beatPayoutPerUnit.toFixed(2)}
-            </span>{" "}
-            per 1 {pool.settlementSymbol}
-            {" · "}Miss win:{" "}
-            <span className="font-mono font-medium tabular-nums text-[#FF3C7E]">
-              about {pool.quotes.missPayoutPerUnit.toFixed(2)}
+        {/* Plain-language parimutuel payout block (13px min, white semibold numbers) */}
+        <div className="mt-4 space-y-2 rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#11161D] px-3.5 py-3">
+          <div className="grid grid-cols-1 gap-1.5 text-[13px] leading-[1.4] text-[#A5B4C8] sm:grid-cols-2 sm:gap-3">
+            <p className="flex flex-wrap items-baseline justify-between gap-1 sm:flex-col sm:justify-start sm:gap-0.5">
+              <span>Beat est. payout</span>
+              <span className="font-mono text-[13px] font-semibold tabular-nums text-[#F3F6F9]">
+                ~{pool.quotes.beatPayoutPerUnit.toFixed(2)}×{" "}
+                <span className="font-sans font-normal text-[#A5B4C8]">
+                  / 1 {pool.settlementSymbol}
+                </span>
+              </span>
+            </p>
+            <p className="flex flex-wrap items-baseline justify-between gap-1 sm:flex-col sm:justify-start sm:gap-0.5">
+              <span>Miss est. payout</span>
+              <span className="font-mono text-[13px] font-semibold tabular-nums text-[#F3F6F9]">
+                ~{pool.quotes.missPayoutPerUnit.toFixed(2)}×{" "}
+                <span className="font-sans font-normal text-[#A5B4C8]">
+                  / 1 {pool.settlementSymbol}
+                </span>
+              </span>
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-[rgba(255,255,255,0.07)] pt-2 text-xs text-[#8A9AB0]">
+            <span className="tabular-nums">
+              Pool{" "}
+              <span className="font-mono font-semibold text-[#F3F6F9]">
+                {poolTotalText}
+              </span>
+              {isTokenPool && pool.boostedPrizePool > 0 ? (
+                <span>
+                  {" "}
+                  (+
+                  <span className="font-mono font-semibold text-[#F3F6F9]">
+                    {Math.round(pool.boostedPrizePool).toLocaleString()}
+                  </span>{" "}
+                  boost)
+                </span>
+              ) : null}
+              {" · "}
+              <span className="font-mono font-semibold text-[#F3F6F9]">
+                {pool.bettorCount}
+              </span>{" "}
+              traders
             </span>
-          </p>
-          <p className="font-mono text-[11px] tabular-nums text-[#7A899E]">
-            Pool: {poolTotalText}
-            {isTokenPool && pool.boostedPrizePool > 0
-              ? ` (+${Math.round(pool.boostedPrizePool).toLocaleString()} boost)`
-              : ""}
-            {" · "}
-            {pool.bettorCount} traders
-          </p>
+          </div>
         </div>
+
+        {/* Source & timestamp proof link */}
+        <p className="mt-2.5 text-xs leading-snug text-[#8A9AB0]">
+          EPS source:{" "}
+          <Link
+            href="/docs#eps-sources"
+            className="font-medium text-[#A5B4C8] underline decoration-white/25 underline-offset-2 hover:text-[#F3F6F9]"
+          >
+            {pool.dataSource}
+          </Link>
+          {" · "}
+          <span className="font-mono tabular-nums">{updatedLabel}</span>
+        </p>
       </div>
 
-      {/* Actions */}
+      {/* Actions: dark-tinted BEAT/MISS buttons with currency sublabel */}
       <div className="mt-4 grid grid-cols-2 gap-2.5">
         <button
           type="button"
           disabled={!canBet}
           onClick={() => onSelectBet?.(pool, "beat")}
-          className="kyro-btn-primary w-full"
+          className="kyro-btn-beat min-h-[50px] w-full flex-col gap-0.5 py-2"
         >
-          <TrendingUp className="h-4 w-4" aria-hidden="true" />
-          BEAT
+          <span className="inline-flex items-center gap-1.5 text-sm font-semibold">
+            <TrendingUp className="h-4 w-4" aria-hidden="true" />
+            BEAT
+          </span>
+          <span className="font-mono text-xs font-medium text-[#A5B4C8]">
+            {currencyLabel}
+          </span>
         </button>
         <button
           type="button"
           disabled={!canBet}
           onClick={() => onSelectBet?.(pool, "miss")}
-          className="kyro-btn-miss w-full"
+          className="kyro-btn-miss min-h-[50px] w-full flex-col gap-0.5 py-2"
         >
-          <TrendingDown className="h-4 w-4" aria-hidden="true" />
-          MISS
+          <span className="inline-flex items-center gap-1.5 text-sm font-semibold">
+            <TrendingDown className="h-4 w-4" aria-hidden="true" />
+            MISS
+          </span>
+          <span className="font-mono text-xs font-medium text-[#A5B4C8]">
+            {currencyLabel}
+          </span>
         </button>
       </div>
     </article>

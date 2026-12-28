@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import {
   MIN_BET_USDC,
   MIN_TOKEN_POOL_BET_KYRO,
@@ -12,6 +13,7 @@ import {
 import { clsx } from "clsx";
 import { Sparkles, TrendingDown, TrendingUp } from "lucide-react";
 import { Dialog } from "@/components/ui/Dialog";
+import { getPoolCurrencyLabel, getPoolDisplayTitle } from "@/lib/pools/format";
 import { useKyroAuth } from "@/lib/web3/auth-context";
 import {
   executePlaceBet,
@@ -219,8 +221,8 @@ export function BetSlipDialog({
       open={open}
       onClose={onClose}
       id="kyro-betslip-dialog"
-      title={`${pool.ticker} · ${pool.quarterLabel}`}
-      description={`${pool.company} · Consensus EPS ${pool.consensusEps}`}
+      title={getPoolDisplayTitle(pool)}
+      description={`${pool.company} · ${pool.quarterLabel} · Consensus EPS ${pool.consensusEps}`}
       maxWidthClass="w-[min(480px,calc(100vw-24px))]"
     >
       <form onSubmit={handleSubmit} className="space-y-4">
@@ -231,38 +233,38 @@ export function BetSlipDialog({
             onClick={() => setSide("beat")}
             aria-pressed={side === "beat"}
             className={clsx(
-              "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[10px] border text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-[#00C805]",
+              "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[10px] border text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-[#E2E8F0]",
               side === "beat"
-                ? "border-transparent bg-[#00C805] text-[#041405]"
-                : "border-[rgba(255,255,255,0.08)] bg-[#151B22] text-[#94A3B8] hover:border-[rgba(0,200,5,0.32)] hover:text-[#00C805]"
+                ? "border-[rgba(34,181,91,0.65)] bg-[rgba(34,181,91,0.22)] text-[#5CE08B]"
+                : "border-[rgba(255,255,255,0.08)] bg-[#151B22] text-[#A5B4C8] hover:border-[rgba(34,181,91,0.40)] hover:text-[#5CE08B]"
             )}
           >
             <TrendingUp className="h-4 w-4" aria-hidden="true" />
-            BEAT
+            <span>BEAT · {getPoolCurrencyLabel(pool)}</span>
           </button>
           <button
             type="button"
             onClick={() => setSide("miss")}
             aria-pressed={side === "miss"}
             className={clsx(
-              "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[10px] border text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-[#FF3C7E]",
+              "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[10px] border text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-[#E2E8F0]",
               side === "miss"
-                ? "border-transparent bg-[#FF3C7E] text-[#09040A]"
-                : "border-[rgba(255,255,255,0.08)] bg-[#151B22] text-[#94A3B8] hover:border-[rgba(255,60,126,0.32)] hover:text-[#FF3C7E]"
+                ? "border-[rgba(224,82,133,0.65)] bg-[rgba(224,82,133,0.22)] text-[#F48FB1]"
+                : "border-[rgba(255,255,255,0.08)] bg-[#151B22] text-[#A5B4C8] hover:border-[rgba(224,82,133,0.40)] hover:text-[#F48FB1]"
             )}
           >
             <TrendingDown className="h-4 w-4" aria-hidden="true" />
-            MISS
+            <span>MISS · {getPoolCurrencyLabel(pool)}</span>
           </button>
         </div>
 
         {/* Funding currency selector */}
         <div>
           <div className="mb-1.5 flex items-center justify-between text-xs">
-            <span className="font-semibold uppercase tracking-[0.04em] text-[#94A3B8]">
+            <span className="font-semibold uppercase tracking-[0.04em] text-[#A5B4C8]">
               Pay with
             </span>
-            <span className="font-mono tabular-nums text-[#7A899E]">
+            <span className="font-mono tabular-nums text-[#8A9AB0]">
               Balance: {asset === "ETH" ? assetBalance.toFixed(4) : assetBalance.toLocaleString()} {asset}
             </span>
           </div>
@@ -278,10 +280,10 @@ export function BetSlipDialog({
                   else setAmountRaw("100");
                 }}
                 className={clsx(
-                  "min-h-[44px] rounded-[10px] border text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-[#00C805]",
+                  "min-h-[44px] rounded-[10px] border text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-[#E2E8F0]",
                   asset === item
-                    ? "border-[rgba(0,200,5,0.45)] bg-[rgba(0,200,5,0.12)] text-[#00C805]"
-                    : "border-[rgba(255,255,255,0.08)] bg-[#151B22] text-[#94A3B8] hover:text-[#F3F6F9]"
+                    ? "border-[rgba(255,255,255,0.32)] bg-[rgba(255,255,255,0.10)] text-[#F3F6F9]"
+                    : "border-[rgba(255,255,255,0.08)] bg-[#151B22] text-[#A5B4C8] hover:text-[#F3F6F9]"
                 )}
               >
                 {item}
@@ -297,15 +299,15 @@ export function BetSlipDialog({
             htmlFor="betslip-amount"
             className="mb-1.5 flex items-center justify-between text-xs"
           >
-            <span className="font-semibold uppercase tracking-[0.04em] text-[#94A3B8]">
+            <span className="font-semibold uppercase tracking-[0.04em] text-[#A5B4C8]">
               Amount ({asset})
             </span>
             {!isTokenPool ? (
-              <span className="font-mono tabular-nums text-[#7A899E]">
+              <span className="font-mono tabular-nums text-[#8A9AB0]">
                 Tier max: {formatUsdc(maxBetUsdc, { decimals: 0 })}
               </span>
             ) : (
-              <span className="font-mono tabular-nums text-[#7A899E]">
+              <span className="font-mono tabular-nums text-[#8A9AB0]">
                 Min: {minBet} KYRO
               </span>
             )}
@@ -318,7 +320,7 @@ export function BetSlipDialog({
             required
             value={amountRaw}
             onChange={(e) => setAmountRaw(e.target.value)}
-            className="min-h-[44px] w-full rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#151B22] px-3.5 font-mono text-base font-medium tabular-nums text-[#F3F6F9] focus:border-[#00C805] focus:outline-none"
+            className="min-h-[44px] w-full rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#151B22] px-3.5 font-mono text-base font-medium tabular-nums text-[#F3F6F9] focus:border-[#E2E8F0]"
           />
           <div className="mt-2 grid grid-cols-4 gap-2">
             {quickChips.map((chip) => (
@@ -326,24 +328,24 @@ export function BetSlipDialog({
                 key={chip.label}
                 type="button"
                 onClick={() => setAmountRaw(chip.val)}
-                className="min-h-[36px] rounded-[8px] border border-[rgba(255,255,255,0.08)] bg-[#151B22] font-mono text-xs font-medium text-[#94A3B8] transition-colors hover:border-[rgba(255,255,255,0.14)] hover:bg-[#1B222C] hover:text-[#F3F6F9]"
+                className="min-h-[44px] rounded-[8px] border border-[rgba(255,255,255,0.08)] bg-[#151B22] font-mono text-xs font-medium text-[#A5B4C8] transition-colors hover:border-[rgba(255,255,255,0.14)] hover:bg-[#1B222C] hover:text-[#F3F6F9]"
               >
                 {chip.label}
               </button>
             ))}
           </div>
           {belowMinBet ? (
-            <p className="mt-2 text-xs text-[#FF3C7E]">
+            <p className="mt-2 text-xs text-[#F48FB1]">
               Minimum bet is {minBet} {pool.settlementSymbol}.
             </p>
           ) : null}
           {exceedsMaxBet ? (
-            <p className="mt-2 text-xs text-[#FF3C7E]">
+            <p className="mt-2 text-xs text-[#F48FB1]">
               Exceeds your tier limit ({formatUsdc(maxBetUsdc, { decimals: 0 })} per pool).
             </p>
           ) : null}
           {insufficientBalance ? (
-            <p className="mt-2 text-xs text-[#FF3C7E]">
+            <p className="mt-2 text-xs text-[#F48FB1]">
               Insufficient {asset} balance. Use Wallet faucet to top up.
             </p>
           ) : null}
@@ -351,46 +353,50 @@ export function BetSlipDialog({
 
         {/* Payout breakdown */}
         <div className="space-y-2.5 rounded-[12px] border border-[rgba(255,255,255,0.08)] bg-[#151B22] p-3.5 text-sm">
-          <p className="text-[13px] font-medium text-[#F3F6F9]">
+          <p className="text-[13px] leading-relaxed text-[#A5B4C8]">
             If you win, you get about{" "}
-            <span
-              className={clsx(
-                "font-mono font-semibold tabular-nums",
-                side === "beat" ? "text-[#00C805]" : "text-[#FF3C7E]"
-              )}
-            >
-              {payoutPerUnit.toFixed(2)}
+            <span className="font-mono font-semibold tabular-nums text-[#F3F6F9]">
+              {payoutPerUnit.toFixed(2)}×
             </span>{" "}
-            per 1 {pool.settlementSymbol}
+            per{" "}
+            <span className="font-mono font-semibold tabular-nums text-[#F3F6F9]">
+              1 {pool.settlementSymbol}
+            </span>
           </p>
           <div className="space-y-1.5 border-t border-[rgba(255,255,255,0.08)] pt-2.5 text-xs">
             <div className="flex justify-between">
-              <span className="text-[#94A3B8]">Estimated payout</span>
-              <span className="font-mono tabular-nums text-[#F3F6F9]">
+              <span className="text-[#A5B4C8]">Estimated payout</span>
+              <span className="font-mono font-semibold tabular-nums text-[#F3F6F9]">
                 {estimatedPayout.toFixed(2)} {pool.settlementSymbol}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#94A3B8]">Estimated net profit</span>
-              <span className="font-mono tabular-nums text-[#00C805]">
+              <span className="text-[#A5B4C8]">Estimated net profit</span>
+              <span className="font-mono font-semibold tabular-nums text-[#F3F6F9]">
                 +{estimatedNetProfit.toFixed(2)} {pool.settlementSymbol}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#94A3B8]">
+              <Link
+                href="/docs#fees"
+                className="text-[#A5B4C8] underline decoration-white/25 underline-offset-2 hover:text-[#F3F6F9]"
+              >
                 Protocol fee {tierDiscountBps > 0 ? `(${tierProfile?.tierName} discount)` : ""}
-              </span>
-              <span className="font-mono tabular-nums text-[#F3F6F9]">
+              </Link>
+              <span className="font-mono font-semibold tabular-nums text-[#F3F6F9]">
                 {(effectiveFeeBps / 100).toFixed(2)}%
               </span>
             </div>
             {!isTokenPool ? (
-              <div className="flex items-center justify-between text-[#00C805]">
-                <span className="inline-flex items-center gap-1">
+              <div className="flex items-center justify-between text-[#7DD3FC]">
+                <Link
+                  href="/docs#bonuses"
+                  className="inline-flex items-center gap-1 underline decoration-[#7DD3FC]/35 underline-offset-2 hover:text-[#F3F6F9]"
+                >
                   <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                   $KYRO bonus back on profit
-                </span>
-                <span className="font-mono font-medium tabular-nums">
+                </Link>
+                <span className="font-mono font-semibold tabular-nums text-[#F3F6F9]">
                   {((bonusBackBps + convictionBps) / 100).toFixed(1)}%
                   {convictionBps > 0 ? " (incl. lock)" : ""}
                 </span>
@@ -400,7 +406,7 @@ export function BetSlipDialog({
         </div>
 
         {mode === "preview" ? (
-          <p className="text-[12px] text-[#7A899E]">
+          <p className="text-[12px] text-[#8A9AB0]">
             Preview mode: simulates bet confirmation locally without gas.
           </p>
         ) : null}
@@ -414,7 +420,11 @@ export function BetSlipDialog({
           }
           className={clsx(
             "w-full",
-            side === "beat" ? "kyro-btn-primary" : "kyro-btn-miss"
+            !isConnected
+              ? "kyro-btn-primary"
+              : side === "beat"
+                ? "kyro-btn-beat"
+                : "kyro-btn-miss"
           )}
         >
           {!isConnected

@@ -688,13 +688,13 @@ export default function WalletPage() {
     <div className="mx-auto max-w-[1280px] px-4 py-8 sm:px-6 lg:px-8">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#7A899E]">
+          <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#8A9AB0]">
             Account & Custody
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-[-0.02em] text-[#F3F6F9] sm:text-3xl">
             Wallet & Locked $KYRO
           </h1>
-          <p className="mt-1.5 text-sm text-[#94A3B8]">
+          <p className="mt-1.5 text-sm text-[#A5B4C8]">
             Manage betting balances, swap into USDC, run faucet credits, and control conviction locks.
           </p>
         </div>
@@ -738,10 +738,10 @@ export default function WalletPage() {
       {!isConnected && (
         <div className="kyro-card-accent mt-6 flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
-            <Wallet className="mt-0.5 h-5 w-5 shrink-0 text-[#00C805]" aria-hidden="true" />
+            <Wallet className="mt-0.5 h-5 w-5 shrink-0 text-[#5CE08B]" aria-hidden="true" />
             <div>
               <h2 className="text-base font-semibold text-[#F3F6F9]">Connect a wallet to manage funds</h2>
-              <p className="mt-0.5 text-sm text-[#94A3B8]">
+              <p className="mt-0.5 text-sm text-[#A5B4C8]">
                 Sign in with an injected wallet, Google, or email to receive a live address and faucet funds.
               </p>
             </div>
@@ -757,7 +757,7 @@ export default function WalletPage() {
         <div className="kyro-card flex flex-col justify-between p-5 lg:col-span-2">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold uppercase tracking-[0.05em] text-[#7A899E]">
+              <span className="text-xs font-semibold uppercase tracking-[0.05em] text-[#8A9AB0]">
                 Deposit Address
               </span>
               <span className="kyro-chip">
@@ -767,9 +767,9 @@ export default function WalletPage() {
             <span
               className="kyro-chip"
               style={{
-                borderColor: isLiveTxReady ? "rgba(0,200,5,0.32)" : "rgba(56,189,248,0.32)",
-                color: isLiveTxReady ? "#00C805" : "#38BDF8",
-                backgroundColor: isLiveTxReady ? "rgba(0,200,5,0.12)" : "rgba(56,189,248,0.12)",
+                borderColor: isLiveTxReady ? "rgba(34,181,91,0.40)" : "rgba(56,189,248,0.32)",
+                color: isLiveTxReady ? "#5CE08B" : "#38BDF8",
+                backgroundColor: isLiveTxReady ? "rgba(34,181,91,0.14)" : "rgba(56,189,248,0.12)",
               }}
             >
               {isLiveTxReady ? "Live On-Chain" : "Preview Mode"}
@@ -787,7 +787,7 @@ export default function WalletPage() {
                 onClick={handleCopyAddress}
                 className="kyro-btn-secondary px-3 text-xs"
               >
-                {copied ? <Check className="h-4 w-4 text-[#00C805]" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
+                {copied ? <Check className="h-4 w-4 text-[#5CE08B]" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
                 {copied ? "Copied" : "Copy"}
               </button>
               {explorerUrl ? (
@@ -813,7 +813,7 @@ export default function WalletPage() {
             </div>
           </div>
 
-          <p className="mt-3 text-xs text-[#7A899E]">
+          <p className="mt-3 text-xs text-[#8A9AB0]">
             Send USDC, USDT, ETH, or KYRO on {chain?.name ?? "Robinhood Chain"}. ETH and USDT auto-swap to USDC inside pool bet slips.
           </p>
         </div>
@@ -821,20 +821,20 @@ export default function WalletPage() {
         <div className="kyro-card-accent flex flex-col justify-between p-5">
           <div>
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-[0.05em] text-[#7A899E]">
+              <span className="text-xs font-semibold uppercase tracking-[0.05em] text-[#8A9AB0]">
                 Locked $KYRO
               </span>
-              <Lock className="h-4 w-4 text-[#00C805]" aria-hidden="true" />
+              <Lock className="h-4 w-4 text-[#5CE08B]" aria-hidden="true" />
             </div>
             <p className="mt-2 font-mono text-2xl font-semibold text-[#F3F6F9] tabular-nums">
               {formatKyro(totalLockedKyro)}
             </p>
-            <p className="mt-1 text-sm text-[#94A3B8]">
+            <p className="mt-1 text-sm text-[#A5B4C8]">
               Active boost:{" "}
-              <span className="font-mono font-semibold text-[#00C805] tabular-nums">
+              <span className="font-mono font-semibold text-[#5CE08B] tabular-nums">
                 +{(convictionBps / 100).toFixed(2)}%
               </span>{" "}
-              <span className="text-xs text-[#7A899E]">(max +15%)</span>
+              <span className="text-xs text-[#8A9AB0]">(max +15%)</span>
             </p>
           </div>
           <div className="mt-4 flex items-center gap-2">
@@ -857,7 +857,7 @@ export default function WalletPage() {
             Balances
           </h2>
           {tierProfile && (
-            <Link href="/tiers" className="inline-flex items-center gap-2 text-xs font-medium text-[#94A3B8] hover:text-[#F3F6F9]">
+            <Link href="/tiers" className="inline-flex items-center gap-2 text-xs font-medium text-[#A5B4C8] hover:text-[#F3F6F9]">
               <TierBadgeIcon
                 tier={tierProfile.effectiveTier}
                 size={24}
@@ -893,14 +893,14 @@ export default function WalletPage() {
                 <th scope="row">
                   <div className="flex flex-col">
                     <span className="text-sm font-semibold text-[#F3F6F9]">USDC</span>
-                    <span className="text-xs font-normal text-[#7A899E]">USD Coin</span>
+                    <span className="text-xs font-normal text-[#8A9AB0]">USD Coin</span>
                   </div>
                 </th>
                 <td className="font-mono text-sm font-medium text-[#F3F6F9] tabular-nums">
                   {formatUsdc(balances.usdc, { symbol: false })} USDC
                 </td>
-                <td className="text-sm text-[#94A3B8]">Primary settlement & dispute bond</td>
-                <td className="text-xs text-[#7A899E]">0% slippage in standard pools</td>
+                <td className="text-sm text-[#A5B4C8]">Primary settlement & dispute bond</td>
+                <td className="text-xs text-[#8A9AB0]">0% slippage in standard pools</td>
                 <td>
                   <div className="flex items-center gap-2">
                     <button
@@ -930,14 +930,14 @@ export default function WalletPage() {
                 <th scope="row">
                   <div className="flex flex-col">
                     <span className="text-sm font-semibold text-[#F3F6F9]">USDT</span>
-                    <span className="text-xs font-normal text-[#7A899E]">Tether USD</span>
+                    <span className="text-xs font-normal text-[#8A9AB0]">Tether USD</span>
                   </div>
                 </th>
                 <td className="font-mono text-sm font-medium text-[#F3F6F9] tabular-nums">
                   {balances.usdt.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USDT
                 </td>
-                <td className="text-sm text-[#94A3B8]">Auto-swaps 1:1 into USDC</td>
-                <td className="text-xs text-[#7A899E]">EntryRouter supported</td>
+                <td className="text-sm text-[#A5B4C8]">Auto-swaps 1:1 into USDC</td>
+                <td className="text-xs text-[#8A9AB0]">EntryRouter supported</td>
                 <td>
                   <button
                     type="button"
@@ -966,14 +966,14 @@ export default function WalletPage() {
                 <th scope="row">
                   <div className="flex flex-col">
                     <span className="text-sm font-semibold text-[#F3F6F9]">ETH</span>
-                    <span className="text-xs font-normal text-[#7A899E]">Robinhood Chain Gas</span>
+                    <span className="text-xs font-normal text-[#8A9AB0]">Robinhood Chain Gas</span>
                   </div>
                 </th>
                 <td className="font-mono text-sm font-medium text-[#F3F6F9] tabular-nums">
                   {balances.eth.toLocaleString("en-US", { minimumFractionDigits: 4, maximumFractionDigits: 4 })} ETH
                 </td>
-                <td className="text-sm text-[#94A3B8]">Network gas & swap betting</td>
-                <td className="font-mono text-xs text-[#7A899E] tabular-nums">
+                <td className="text-sm text-[#A5B4C8]">Network gas & swap betting</td>
+                <td className="font-mono text-xs text-[#8A9AB0] tabular-nums">
                   Ref: {formatUsdc(ethPriceUsd)} / ETH
                 </td>
                 <td>
@@ -1005,18 +1005,18 @@ export default function WalletPage() {
                   <div className="flex flex-col">
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-semibold text-[#F3F6F9]">$KYRO</span>
-                      <span className="rounded-full border border-[rgba(0,200,5,0.32)] bg-[rgba(0,200,5,0.12)] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#00C805] tabular-nums">
+                      <span className="rounded-full border border-[rgba(34,181,91,0.40)] bg-[rgba(34,181,91,0.14)] px-2 py-0.5 font-mono text-xs font-semibold text-[#5CE08B] tabular-nums">
                         {bonusBackPct}% bonus back
                       </span>
                     </div>
-                    <span className="text-xs font-normal text-[#7A899E]">Protocol Bonus Token</span>
+                    <span className="text-xs font-normal text-[#8A9AB0]">Protocol Bonus Token</span>
                   </div>
                 </th>
                 <td className="font-mono text-sm font-medium text-[#F3F6F9] tabular-nums">
                   {formatKyro(balances.kyro)}
                 </td>
-                <td className="text-sm text-[#94A3B8]">Bonds, boost locks, token pools, votes</td>
-                <td className="text-xs text-[#00C805]">
+                <td className="text-sm text-[#A5B4C8]">Bonds, boost locks, token pools, votes</td>
+                <td className="text-xs text-[#5CE08B]">
                   <span className="font-mono tabular-nums">{tierProfile?.tierName ?? "Scout"}</span> tier · Lock 4w for 2x base
                 </td>
                 <td>
@@ -1046,7 +1046,7 @@ export default function WalletPage() {
             <h2 id="locked-heading" className="text-lg font-semibold tracking-[-0.01em] text-[#F3F6F9]">
               Active Locks & Countdowns
             </h2>
-            <p className="text-xs text-[#7A899E]">
+            <p className="text-xs text-[#8A9AB0]">
               Conviction locks run 7+ days for up to +15% bonus multiplier at 10,000 KYRO. Unlocks always remain open even if betting pauses.
             </p>
           </div>
@@ -1055,7 +1055,7 @@ export default function WalletPage() {
             onClick={() => (isConnected ? setActiveModal("lock") : openAuthModal())}
             className="kyro-btn-secondary shrink-0"
           >
-            <Lock className="h-4 w-4 text-[#00C805]" aria-hidden="true" />
+            <Lock className="h-4 w-4 text-[#5CE08B]" aria-hidden="true" />
             New Conviction Lock
           </button>
         </div>
@@ -1065,13 +1065,13 @@ export default function WalletPage() {
           <div className="kyro-card p-5">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-semibold text-[#F3F6F9]">Conviction Locks</h3>
-              <span className="font-mono text-xs text-[#00C805] tabular-nums">
+              <span className="font-mono text-xs text-[#5CE08B] tabular-nums">
                 +{(convictionBps / 100).toFixed(2)}% active
               </span>
             </div>
 
             {projectedConvictionLocks.length === 0 ? (
-              <div className="mt-4 rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#151B22] p-4 text-sm text-[#94A3B8]">
+              <div className="mt-4 rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#151B22] p-4 text-sm text-[#A5B4C8]">
                 No conviction locks yet. Lock $KYRO for at least 7 days to boost winning bonus-back up to +15%.
               </div>
             ) : (
@@ -1093,11 +1093,11 @@ export default function WalletPage() {
                           <span className="font-mono text-sm font-semibold text-[#F3F6F9] tabular-nums">
                             {formatKyro(lock.amountKyro)}
                           </span>
-                          <span className="rounded-full border border-[rgba(0,200,5,0.28)] bg-[rgba(0,200,5,0.12)] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#00C805] tabular-nums">
+                          <span className="rounded-full border border-[rgba(34,181,91,0.32)] bg-[rgba(34,181,91,0.14)] px-2 py-0.5 font-mono text-xs font-semibold text-[#5CE08B] tabular-nums">
                             +{(shareBoost / 100).toFixed(2)}%
                           </span>
                         </div>
-                        <p className="mt-1 font-mono text-xs text-[#7A899E] tabular-nums">
+                        <p className="mt-1 font-mono text-xs text-[#8A9AB0] tabular-nums">
                           {lock.unlocked
                             ? "Unlocked"
                             : canUnlock
@@ -1125,13 +1125,13 @@ export default function WalletPage() {
           <div className="kyro-card p-5">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-semibold text-[#F3F6F9]">4-Week 2x Bonus Locks</h3>
-              <Link href="/rewards" className="text-xs font-medium text-[#00C805] hover:underline">
+              <Link href="/rewards" className="text-xs font-medium text-[#5CE08B] hover:underline">
                 View rewards
               </Link>
             </div>
 
             {activeBonusLocks.length === 0 ? (
-              <div className="mt-4 rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#151B22] p-4 text-sm text-[#94A3B8]">
+              <div className="mt-4 rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#151B22] p-4 text-sm text-[#A5B4C8]">
                 No 4-week bonus locks yet. Choose &ldquo;Lock 4 Weeks (2x Bonus)&rdquo; on Rewards to double your base tier bonus.
               </div>
             ) : (
@@ -1151,9 +1151,9 @@ export default function WalletPage() {
                           <span className="font-mono text-sm font-semibold text-[#F3F6F9] tabular-nums">
                             {formatKyro(bonus.lockedBonusKyro)}
                           </span>
-                          <span className="kyro-chip font-mono text-[11px]">{bonus.ticker}</span>
+                          <span className="kyro-chip font-mono text-xs">{bonus.ticker}</span>
                         </div>
-                        <p className="mt-1 font-mono text-xs text-[#7A899E] tabular-nums">
+                        <p className="mt-1 font-mono text-xs text-[#8A9AB0] tabular-nums">
                           {isClaimed
                             ? "Claimed"
                             : matured
@@ -1190,7 +1190,7 @@ export default function WalletPage() {
 
         {activityItems.length === 0 ? (
           <div className="kyro-card p-6 text-center">
-            <p className="text-sm text-[#94A3B8]">No wallet activity recorded yet.</p>
+            <p className="text-sm text-[#A5B4C8]">No wallet activity recorded yet.</p>
             <div className="mt-3 flex justify-center gap-2">
               <button
                 type="button"
@@ -1237,7 +1237,7 @@ export default function WalletPage() {
                       <th scope="row">
                         <span className="text-sm font-semibold text-[#F3F6F9]">{item.title}</span>
                       </th>
-                      <td className="max-w-[300px] truncate text-sm text-[#94A3B8]">
+                      <td className="max-w-[300px] truncate text-sm text-[#A5B4C8]">
                         {item.description}
                       </td>
                       <td className="font-mono text-sm font-medium text-[#F3F6F9] tabular-nums">
@@ -1249,7 +1249,7 @@ export default function WalletPage() {
                               : `${item.amount} ${item.symbol ?? ""}`
                           : "—"}
                       </td>
-                      <td className="font-mono text-xs text-[#7A899E] tabular-nums">
+                      <td className="font-mono text-xs text-[#8A9AB0] tabular-nums">
                         {new Date(item.timestamp * 1000).toLocaleString("en-US", {
                           month: "short",
                           day: "numeric",
@@ -1257,7 +1257,7 @@ export default function WalletPage() {
                           minute: "2-digit",
                         })}
                       </td>
-                      <td className="font-mono text-xs text-[#7A899E] tabular-nums">
+                      <td className="font-mono text-xs text-[#8A9AB0] tabular-nums">
                         {txUrl ? (
                           <a
                             href={txUrl}
@@ -1302,7 +1302,7 @@ export default function WalletPage() {
             <button
               type="submit"
               aria-label="Close modal"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#151B22] text-[#94A3B8] hover:bg-[#1B222C] hover:text-[#F3F6F9]"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#151B22] text-[#A5B4C8] hover:bg-[#1B222C] hover:text-[#F3F6F9]"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -1313,7 +1313,7 @@ export default function WalletPage() {
           {activeModal === "swap" && (
             <form onSubmit={handleSwap} className="space-y-4">
               <div>
-                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-[#7A899E]">
+                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-[#8A9AB0]">
                   Pay asset
                 </label>
                 <div className="grid grid-cols-2 gap-2">
@@ -1336,7 +1336,7 @@ export default function WalletPage() {
 
               <div>
                 <div className="mb-1.5 flex items-center justify-between">
-                  <label htmlFor="swap-amt" className="text-xs font-semibold uppercase tracking-[0.04em] text-[#7A899E]">
+                  <label htmlFor="swap-amt" className="text-xs font-semibold uppercase tracking-[0.04em] text-[#8A9AB0]">
                     Amount ({swapAsset})
                   </label>
                   <button
@@ -1348,7 +1348,7 @@ export default function WalletPage() {
                           : String(balances.usdt)
                       )
                     }
-                    className="font-mono text-xs text-[#00C805] hover:underline tabular-nums"
+                    className="font-mono text-xs text-[#5CE08B] hover:underline tabular-nums"
                   >
                     Avail: {swapAsset === "ETH" ? balances.eth.toFixed(4) : balances.usdt.toFixed(2)} {swapAsset}
                   </button>
@@ -1360,12 +1360,12 @@ export default function WalletPage() {
                   step="any"
                   value={swapAmount}
                   onChange={(e) => setSwapAmount(e.target.value)}
-                  className="h-11 w-full rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#151B22] px-3 font-mono text-sm text-[#F3F6F9] tabular-nums focus:border-[#00C805] focus:outline-none"
+                  className="h-11 w-full rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#151B22] px-3 font-mono text-sm text-[#F3F6F9] tabular-nums focus:border-[#22B55B]"
                 />
               </div>
 
               <div>
-                <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-[#7A899E]">
+                <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-[#8A9AB0]">
                   Slippage tolerance
                 </span>
                 <div className="flex gap-2">
@@ -1388,20 +1388,20 @@ export default function WalletPage() {
 
               <div className="space-y-2 rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#151B22] p-3.5 text-sm">
                 <div className="flex items-center justify-between">
-                  <span className="text-[#94A3B8]">Estimated output</span>
+                  <span className="text-[#A5B4C8]">Estimated output</span>
                   <span className="font-mono font-semibold text-[#F3F6F9] tabular-nums">
                     {formatUsdc(swapGrossUsdc, { symbol: false })} USDC
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-[#7A899E]">Minimum received</span>
-                  <span className="font-mono text-[#94A3B8] tabular-nums">
+                  <span className="text-[#8A9AB0]">Minimum received</span>
+                  <span className="font-mono text-[#A5B4C8] tabular-nums">
                     {formatUsdc(swapMinOutUsdc, { symbol: false })} USDC
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-[#7A899E]">Rate</span>
-                  <span className="font-mono text-[#94A3B8] tabular-nums">
+                  <span className="text-[#8A9AB0]">Rate</span>
+                  <span className="font-mono text-[#A5B4C8] tabular-nums">
                     {swapAsset === "ETH" ? `1 ETH = ${formatUsdc(ethPriceUsd)}` : "1 USDT = $1.00"}
                   </span>
                 </div>
@@ -1419,33 +1419,33 @@ export default function WalletPage() {
 
           {activeModal === "faucet" && (
             <div className="space-y-4">
-              <p className="text-sm text-[#94A3B8]">
+              <p className="text-sm text-[#A5B4C8]">
                 Request testnet balances to try earnings markets, conviction locks, and disputes. On local Anvil (chain 31337), live tokens are minted directly; in preview mode, demo credits are applied.
               </p>
               <div className="grid grid-cols-2 gap-2.5 rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#151B22] p-3.5 font-mono text-sm tabular-nums">
                 <div>
-                  <span className="block text-xs text-[#7A899E]">ETH</span>
+                  <span className="block text-xs text-[#8A9AB0]">ETH</span>
                   <span className="font-semibold text-[#F3F6F9]">+1.00 ETH</span>
                 </div>
                 <div>
-                  <span className="block text-xs text-[#7A899E]">USDC</span>
+                  <span className="block text-xs text-[#8A9AB0]">USDC</span>
                   <span className="font-semibold text-[#F3F6F9]">+5,000.00 USDC</span>
                 </div>
                 <div>
-                  <span className="block text-xs text-[#7A899E]">USDT</span>
+                  <span className="block text-xs text-[#8A9AB0]">USDT</span>
                   <span className="font-semibold text-[#F3F6F9]">+2,500.00 USDT</span>
                 </div>
                 <div>
-                  <span className="block text-xs text-[#7A899E]">$KYRO</span>
-                  <span className="font-semibold text-[#00C805]">+25,000 KYRO</span>
+                  <span className="block text-xs text-[#8A9AB0]">$KYRO</span>
+                  <span className="font-semibold text-[#5CE08B]">+25,000 KYRO</span>
                 </div>
               </div>
               {lastFaucetResult && (
-                <div className="rounded-[10px] border border-[rgba(0,200,5,0.32)] bg-[rgba(0,200,5,0.12)] p-3 text-xs text-[#F3F6F9]">
-                  <p className="font-semibold text-[#00C805]">
+                <div className="rounded-[10px] border border-[rgba(34,181,91,0.40)] bg-[rgba(34,181,91,0.14)] p-3 text-xs text-[#F3F6F9]">
+                  <p className="font-semibold text-[#5CE08B]">
                     {lastFaucetResult.mode === "live" ? "On-chain mint complete" : "Demo credits applied"}
                   </p>
-                  <p className="mt-1 text-[#94A3B8]">{lastFaucetResult.message}</p>
+                  <p className="mt-1 text-[#A5B4C8]">{lastFaucetResult.message}</p>
                 </div>
               )}
               <button
@@ -1462,7 +1462,7 @@ export default function WalletPage() {
 
           {activeModal === "deposit" && (
             <div className="space-y-4">
-              <p className="text-sm text-[#94A3B8]">
+              <p className="text-sm text-[#A5B4C8]">
                 Transfer USDC, USDT, ETH, or KYRO to your address on{" "}
                 <strong className="font-semibold text-[#F3F6F9]">
                   {chain?.name ?? `Chain ${chainId}`}
@@ -1470,7 +1470,7 @@ export default function WalletPage() {
                 .
               </p>
               <div className="rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#151B22] p-3.5">
-                <span className="block text-xs font-semibold uppercase tracking-[0.04em] text-[#7A899E]">
+                <span className="block text-xs font-semibold uppercase tracking-[0.04em] text-[#8A9AB0]">
                   Your Address
                 </span>
                 <code className="mt-1.5 block break-all font-mono text-sm text-[#F3F6F9] tabular-nums">
@@ -1481,27 +1481,27 @@ export default function WalletPage() {
                   onClick={handleCopyAddress}
                   className="kyro-btn-secondary mt-3 w-full"
                 >
-                  {copied ? <Check className="h-4 w-4 text-[#00C805]" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
+                  {copied ? <Check className="h-4 w-4 text-[#5CE08B]" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
                   {copied ? "Copied to clipboard" : "Copy address"}
                 </button>
               </div>
               {deployment && (
                 <div className="space-y-1.5 rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#151B22] p-3.5 text-xs">
                   <div className="flex items-center justify-between">
-                    <span className="text-[#7A899E]">USDC</span>
-                    <code className="font-mono text-[#94A3B8] tabular-nums">{formatAddress(deployment.usdc, 6)}</code>
+                    <span className="text-[#8A9AB0]">USDC</span>
+                    <code className="font-mono text-[#A5B4C8] tabular-nums">{formatAddress(deployment.usdc, 6)}</code>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-[#7A899E]">USDT</span>
-                    <code className="font-mono text-[#94A3B8] tabular-nums">{formatAddress(deployment.usdt, 6)}</code>
+                    <span className="text-[#8A9AB0]">USDT</span>
+                    <code className="font-mono text-[#A5B4C8] tabular-nums">{formatAddress(deployment.usdt, 6)}</code>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-[#7A899E]">$KYRO</span>
-                    <code className="font-mono text-[#94A3B8] tabular-nums">{formatAddress(deployment.kyroToken, 6)}</code>
+                    <span className="text-[#8A9AB0]">$KYRO</span>
+                    <code className="font-mono text-[#A5B4C8] tabular-nums">{formatAddress(deployment.kyroToken, 6)}</code>
                   </div>
                 </div>
               )}
-              <div className="flex items-start gap-2 rounded-[10px] border border-[rgba(56,189,248,0.28)] bg-[rgba(56,189,248,0.1)] p-3 text-xs text-[#94A3B8]">
+              <div className="flex items-start gap-2 rounded-[10px] border border-[rgba(56,189,248,0.28)] bg-[rgba(56,189,248,0.1)] p-3 text-xs text-[#A5B4C8]">
                 <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#38BDF8]" aria-hidden="true" />
                 <span>Only send assets on Robinhood Chain (or Local Anvil 31337 during development).</span>
               </div>
@@ -1511,7 +1511,7 @@ export default function WalletPage() {
           {activeModal === "withdraw" && (
             <form onSubmit={handleWithdraw} className="space-y-4">
               <div>
-                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-[#7A899E]">
+                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-[#8A9AB0]">
                   Asset
                 </label>
                 <div className="grid grid-cols-4 gap-2">
@@ -1532,7 +1532,7 @@ export default function WalletPage() {
                 </div>
               </div>
               <div>
-                <label htmlFor="withdraw-to" className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-[#7A899E]">
+                <label htmlFor="withdraw-to" className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.04em] text-[#8A9AB0]">
                   Recipient Address
                 </label>
                 <input
@@ -1541,15 +1541,15 @@ export default function WalletPage() {
                   placeholder="0x..."
                   value={withdrawTo}
                   onChange={(e) => setWithdrawTo(e.target.value)}
-                  className="h-11 w-full rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#151B22] px-3 font-mono text-sm text-[#F3F6F9] focus:border-[#00C805] focus:outline-none"
+                  className="h-11 w-full rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#151B22] px-3 font-mono text-sm text-[#F3F6F9] focus:border-[#22B55B]"
                 />
               </div>
               <div>
                 <div className="mb-1.5 flex items-center justify-between">
-                  <label htmlFor="withdraw-amt" className="text-xs font-semibold uppercase tracking-[0.04em] text-[#7A899E]">
+                  <label htmlFor="withdraw-amt" className="text-xs font-semibold uppercase tracking-[0.04em] text-[#8A9AB0]">
                     Amount ({withdrawAsset})
                   </label>
-                  <span className="font-mono text-xs text-[#7A899E] tabular-nums">
+                  <span className="font-mono text-xs text-[#8A9AB0] tabular-nums">
                     Avail:{" "}
                     {withdrawAsset === "USDC"
                       ? balances.usdc.toFixed(2)
@@ -1567,7 +1567,7 @@ export default function WalletPage() {
                   step="any"
                   value={withdrawAmount}
                   onChange={(e) => setWithdrawAmount(e.target.value)}
-                  className="h-11 w-full rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#151B22] px-3 font-mono text-sm text-[#F3F6F9] tabular-nums focus:border-[#00C805] focus:outline-none"
+                  className="h-11 w-full rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#151B22] px-3 font-mono text-sm text-[#F3F6F9] tabular-nums focus:border-[#22B55B]"
                 />
               </div>
               <button
@@ -1584,13 +1584,13 @@ export default function WalletPage() {
             <form onSubmit={handleLockKyro} className="space-y-4">
               <div>
                 <div className="mb-1.5 flex items-center justify-between">
-                  <label htmlFor="lock-amt" className="text-xs font-semibold uppercase tracking-[0.04em] text-[#7A899E]">
+                  <label htmlFor="lock-amt" className="text-xs font-semibold uppercase tracking-[0.04em] text-[#8A9AB0]">
                     Amount ($KYRO)
                   </label>
                   <button
                     type="button"
                     onClick={() => setLockAmount(String(Math.floor(balances.kyro)))}
-                    className="font-mono text-xs text-[#00C805] hover:underline tabular-nums"
+                    className="font-mono text-xs text-[#5CE08B] hover:underline tabular-nums"
                   >
                     Avail: {formatKyro(balances.kyro)}
                   </button>
@@ -1602,13 +1602,13 @@ export default function WalletPage() {
                   step="any"
                   value={lockAmount}
                   onChange={(e) => setLockAmount(e.target.value)}
-                  className="h-11 w-full rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#151B22] px-3 font-mono text-sm text-[#F3F6F9] tabular-nums focus:border-[#00C805] focus:outline-none"
+                  className="h-11 w-full rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#151B22] px-3 font-mono text-sm text-[#F3F6F9] tabular-nums focus:border-[#22B55B]"
                 />
               </div>
 
               <div>
                 <div className="mb-1.5 flex items-center justify-between">
-                  <label htmlFor="lock-days" className="text-xs font-semibold uppercase tracking-[0.04em] text-[#7A899E]">
+                  <label htmlFor="lock-days" className="text-xs font-semibold uppercase tracking-[0.04em] text-[#8A9AB0]">
                     Duration (min 7 days)
                   </label>
                   <span className="font-mono text-xs font-semibold text-[#F3F6F9] tabular-nums">
@@ -1623,7 +1623,7 @@ export default function WalletPage() {
                   step={1}
                   value={lockDays}
                   onChange={(e) => setLockDays(Number(e.target.value))}
-                  className="w-full accent-[#00C805]"
+                  className="w-full accent-[#22B55B]"
                 />
                 <div className="mt-2 grid grid-cols-4 gap-2">
                   {DURATION_PRESETS.map((preset) => (
@@ -1643,22 +1643,22 @@ export default function WalletPage() {
                 </div>
               </div>
 
-              <div className="space-y-2 rounded-[10px] border border-[rgba(0,200,5,0.28)] bg-[rgba(0,200,5,0.08)] p-3.5 text-sm">
+              <div className="space-y-2 rounded-[10px] border border-[rgba(34,181,91,0.32)] bg-[rgba(34,181,91,0.10)] p-3.5 text-sm">
                 <div className="flex items-center justify-between">
-                  <span className="text-[#94A3B8]">Current multiplier</span>
+                  <span className="text-[#A5B4C8]">Current multiplier</span>
                   <span className="font-mono font-medium text-[#F3F6F9] tabular-nums">
                     +{(convictionBps / 100).toFixed(2)}%
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-[#94A3B8]">Projected multiplier</span>
-                  <span className="font-mono font-semibold text-[#00C805] tabular-nums">
+                  <span className="text-[#A5B4C8]">Projected multiplier</span>
+                  <span className="font-mono font-semibold text-[#5CE08B] tabular-nums">
                     +{(projectedLockBoostBps / 100).toFixed(2)}%
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-[#7A899E]">Full +15% stake threshold</span>
-                  <span className="font-mono text-[#94A3B8] tabular-nums">
+                  <span className="text-[#8A9AB0]">Full +15% stake threshold</span>
+                  <span className="font-mono text-[#A5B4C8] tabular-nums">
                     {formatKyro(CONVICTION_FULL_STAKE_KYRO)}
                   </span>
                 </div>

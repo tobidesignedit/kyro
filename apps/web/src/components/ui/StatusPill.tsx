@@ -14,22 +14,26 @@ import {
 } from "lucide-react";
 
 export interface StatusPillProps {
-  tone?: "default" | "emerald" | "rose" | "warning" | "info";
+  tone?: "default" | "beat" | "miss" | "warning" | "info" | "emerald" | "rose";
   children: React.ReactNode;
   className?: string;
 }
 
 const TONE_CLASSES: Record<NonNullable<StatusPillProps["tone"]>, string> = {
   default:
-    "border-[rgba(255,255,255,0.08)] bg-[#151B22] text-[#94A3B8]",
+    "border-[rgba(255,255,255,0.16)] bg-[#151B22] text-[#E2E8F0]",
+  beat:
+    "border-[rgba(34,181,91,0.40)] bg-[rgba(34,181,91,0.14)] text-[#5CE08B]",
+  miss:
+    "border-[rgba(224,82,133,0.40)] bg-[rgba(224,82,133,0.14)] text-[#F48FB1]",
   emerald:
-    "border-[rgba(0,200,5,0.32)] bg-[rgba(0,200,5,0.12)] text-[#00C805]",
+    "border-[rgba(34,181,91,0.40)] bg-[rgba(34,181,91,0.14)] text-[#5CE08B]",
   rose:
-    "border-[rgba(255,60,126,0.32)] bg-[rgba(255,60,126,0.12)] text-[#FF3C7E]",
+    "border-[rgba(224,82,133,0.40)] bg-[rgba(224,82,133,0.14)] text-[#F48FB1]",
   warning:
-    "border-[rgba(245,158,11,0.32)] bg-[rgba(245,158,11,0.12)] text-[#F59E0B]",
+    "border-[rgba(240,178,74,0.36)] bg-[rgba(240,178,74,0.12)] text-[#F4C46B]",
   info:
-    "border-[rgba(56,189,248,0.32)] bg-[rgba(56,189,248,0.12)] text-[#38BDF8]",
+    "border-[rgba(96,194,240,0.34)] bg-[rgba(96,194,240,0.12)] text-[#7DD3FC]",
 };
 
 export function StatusPill({
@@ -40,7 +44,7 @@ export function StatusPill({
   return (
     <span
       className={clsx(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold leading-none whitespace-nowrap",
+        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold leading-none whitespace-nowrap",
         TONE_CLASSES[tone],
         className
       )}
@@ -60,44 +64,45 @@ export function PoolStatePill({
   if (disputed) {
     return (
       <StatusPill tone="warning">
-        <AlertTriangle className="h-3 w-3" aria-hidden="true" />
+        <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
         Disputed
       </StatusPill>
     );
   }
   switch (state) {
     case "Open":
+      // Neutral styling so green is strictly reserved for BEAT outcomes.
       return (
-        <StatusPill tone="emerald">
-          <Radio className="h-3 w-3" aria-hidden="true" />
+        <StatusPill tone="default">
+          <Radio className="h-3.5 w-3.5 text-[#A5B4C8]" aria-hidden="true" />
           Open
         </StatusPill>
       );
     case "Locked":
       return (
         <StatusPill tone="info">
-          <Lock className="h-3 w-3" aria-hidden="true" />
+          <Lock className="h-3.5 w-3.5" aria-hidden="true" />
           Locked
         </StatusPill>
       );
     case "Resolving":
       return (
         <StatusPill tone="warning">
-          <Clock className="h-3 w-3" aria-hidden="true" />
+          <Clock className="h-3.5 w-3.5" aria-hidden="true" />
           Resolving
         </StatusPill>
       );
     case "Settled":
       return (
         <StatusPill tone="default">
-          <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
           Settled
         </StatusPill>
       );
     case "Cancelled":
       return (
         <StatusPill tone="default">
-          <Ban className="h-3 w-3" aria-hidden="true" />
+          <Ban className="h-3.5 w-3.5" aria-hidden="true" />
           Cancelled
         </StatusPill>
       );
@@ -113,16 +118,16 @@ export function OutcomeBadge({
 }) {
   if (outcome === "Beat") {
     return (
-      <StatusPill tone="emerald" className="uppercase tracking-[0.04em]">
-        <TrendingUp className="h-3 w-3" aria-hidden="true" />
+      <StatusPill tone="beat" className="uppercase tracking-[0.04em]">
+        <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />
         {label ?? "BEAT"}
       </StatusPill>
     );
   }
   if (outcome === "Miss") {
     return (
-      <StatusPill tone="rose" className="uppercase tracking-[0.04em]">
-        <TrendingDown className="h-3 w-3" aria-hidden="true" />
+      <StatusPill tone="miss" className="uppercase tracking-[0.04em]">
+        <TrendingDown className="h-3.5 w-3.5" aria-hidden="true" />
         {label ?? "MISS"}
       </StatusPill>
     );
@@ -132,9 +137,9 @@ export function OutcomeBadge({
 
 export function KyroPoolBadge() {
   return (
-    <StatusPill tone="emerald" className="uppercase tracking-[0.05em]">
-      <Sparkles className="h-3 w-3" aria-hidden="true" />
-      $KYRO POOL
+    <StatusPill tone="info" className="uppercase tracking-[0.04em]">
+      <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+      $KYRO pool
     </StatusPill>
   );
 }

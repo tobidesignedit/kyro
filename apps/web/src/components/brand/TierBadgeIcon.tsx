@@ -24,21 +24,21 @@ export const TIER_META: Record<
   2: {
     name: "Runner",
     slug: "runner",
-    accent: "#00C805",
+    accent: "#22B55B",
     threshold: "$1,000",
     perk: "7% bonus · 10% fee off",
   },
   3: {
     name: "Operator",
     slug: "operator",
-    accent: "#00C805",
+    accent: "#5CE08B",
     threshold: "$10,000",
     perk: "10% bonus · 1h early",
   },
   4: {
     name: "Apex",
     slug: "apex",
-    accent: "#FF3C7E",
+    accent: "#E05285",
     threshold: "$50,000",
     perk: "12% bonus · 24h early",
   },
@@ -103,14 +103,14 @@ export function TierBadgeIcon({
             className={clsx(
               "font-semibold tracking-[-0.01em]",
               size === 24 ? "text-xs" : "text-sm",
-              locked ? "text-[#94A3B8]" : "text-[#F3F6F9]"
+              locked ? "text-[#A5B4C8]" : "text-[#F3F6F9]"
             )}
           >
             {meta.name}
           </span>
         )}
         {isTeamGranted && !locked && (
-          <span className="inline-flex items-center rounded-full border border-[rgba(0,200,5,0.32)] bg-[rgba(0,200,5,0.12)] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.05em] leading-none text-[#00C805]">
+          <span className="inline-flex items-center rounded-full border border-[rgba(34,181,91,0.40)] bg-[rgba(34,181,91,0.14)] px-1.5 py-0.5 text-xs font-semibold uppercase tracking-[0.05em] leading-none text-[#5CE08B]">
             Team
           </span>
         )}

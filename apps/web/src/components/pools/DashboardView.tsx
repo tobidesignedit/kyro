@@ -25,6 +25,7 @@ import { TierBadgeIcon, type TierLevel } from "@/components/brand/TierBadgeIcon"
 import { BetSlipDialog } from "@/components/pools/BetSlipDialog";
 import { StatCard } from "@/components/ui/StatCard";
 import { OutcomeBadge, PoolStatePill } from "@/components/ui/StatusPill";
+import { getPoolDisplayTitle } from "@/lib/pools/format";
 import { useKyroAuth } from "@/lib/web3/auth-context";
 import { useNowSec } from "@/lib/web3/use-now";
 
@@ -66,13 +67,13 @@ export function DashboardView() {
   if (!isConnected || !address) {
     return (
       <div className="kyro-card mx-auto max-w-2xl p-8 text-center">
-        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-[rgba(0,200,5,0.32)] bg-[rgba(0,200,5,0.12)] text-[#00C805]">
+        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-[rgba(34,181,91,0.40)] bg-[rgba(34,181,91,0.14)] text-[#5CE08B]">
           <Wallet className="h-6 w-6" aria-hidden="true" />
         </div>
         <h1 className="text-2xl font-bold tracking-[-0.02em] text-[#F3F6F9]">
           Sign in to view your dashboard
         </h1>
-        <p className="mx-auto mt-2 max-w-md text-sm text-[#94A3B8]">
+        <p className="mx-auto mt-2 max-w-md text-sm text-[#A5B4C8]">
           Connect a wallet or continue with Google or email to track your earnings positions, tier progress, and $KYRO bonuses.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
@@ -111,7 +112,7 @@ export function DashboardView() {
           <h1 className="text-[28px] font-bold leading-tight tracking-[-0.02em] text-[#F3F6F9]">
             Dashboard
           </h1>
-          <p className="mt-1 text-sm text-[#94A3B8]">
+          <p className="mt-1 text-sm text-[#A5B4C8]">
             Overview of your positions, upcoming locks, and tier rewards.
           </p>
         </div>
@@ -136,7 +137,7 @@ export function DashboardView() {
 
       {/* Upgrade notice banner */}
       {recentUpgrade ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-[rgba(0,200,5,0.32)] bg-[rgba(0,200,5,0.08)] px-5 py-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-[rgba(255,255,255,0.14)] bg-[#151B22] px-5 py-3.5">
           <div className="flex items-center gap-3">
             <TierBadgeIcon
               tier={recentUpgrade.newTier as TierLevel}
@@ -150,7 +151,7 @@ export function DashboardView() {
                   : `Tier upgraded to ${TIERS.find((t) => t.id === recentUpgrade.newTier)?.name ?? ""}`}
               </span>
               {recentUpgrade.reason ? (
-                <span className="ml-2 text-[#94A3B8]">
+                <span className="ml-2 text-[#A5B4C8]">
                   · {recentUpgrade.reason}
                 </span>
               ) : null}
@@ -158,7 +159,7 @@ export function DashboardView() {
           </div>
           <Link
             href="/tiers"
-            className="text-xs font-semibold text-[#00C805] hover:underline"
+            className="text-xs font-semibold text-[#5CE08B] hover:underline"
           >
             Compare tiers
           </Link>
@@ -215,12 +216,12 @@ export function DashboardView() {
                     {tierProfile?.tierName ?? "Scout"} Tier
                   </h2>
                   {tierProfile?.isGranted ? (
-                    <span className="rounded-full border border-[rgba(0,200,5,0.32)] bg-[rgba(0,200,5,0.12)] px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.05em] text-[#00C805]">
+                    <span className="rounded-full border border-[rgba(34,181,91,0.40)] bg-[rgba(34,181,91,0.14)] px-2 py-0.5 text-xs font-semibold uppercase tracking-[0.05em] text-[#5CE08B]">
                       Team
                     </span>
                   ) : null}
                 </div>
-                <p className="mt-0.5 text-[13px] text-[#94A3B8]">
+                <p className="mt-0.5 text-[13px] text-[#A5B4C8]">
                   <span className="font-mono tabular-nums text-[#F3F6F9]">
                     {((tierProfile?.bonusBackBps ?? 500) / 100).toFixed(0)}%
                   </span>{" "}
@@ -240,12 +241,12 @@ export function DashboardView() {
               <div className="flex items-center gap-2 rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#151B22] px-3 py-2">
                 <TierBadgeIcon tier={nextTierDef.id as TierLevel} size={24} locked />
                 <div className="text-xs">
-                  <span className="block text-[#7A899E]">Next tier</span>
+                  <span className="block text-[#8A9AB0]">Next tier</span>
                   <span className="font-semibold text-[#F3F6F9]">{nextTierDef.name}</span>
                 </div>
               </div>
             ) : (
-              <span className="kyro-chip border-[rgba(0,200,5,0.32)] text-[#00C805]">
+              <span className="kyro-chip border-[rgba(34,181,91,0.40)] text-[#5CE08B]">
                 Highest tier unlocked
               </span>
             )}
@@ -253,12 +254,12 @@ export function DashboardView() {
 
           <div className="mt-5">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="font-semibold text-[#94A3B8]">
+              <span className="font-semibold text-[#A5B4C8]">
                 {nextTierDef
                   ? `${Math.round(tierProfile?.lifetimeWageredUsdc ?? 0).toLocaleString()} / ${nextTierDef.thresholdUsdc.toLocaleString()} USDC wagered`
                   : `${Math.round(tierProfile?.lifetimeWageredUsdc ?? 0).toLocaleString()} USDC lifetime wagered`}
               </span>
-              <span className="font-mono font-medium tabular-nums text-[#00C805]">
+              <span className="font-mono font-medium tabular-nums text-[#5CE08B]">
                 {Math.round(tierProfile?.progressToNextPct ?? 0)}%
               </span>
             </div>
@@ -271,7 +272,7 @@ export function DashboardView() {
               className="h-2.5 w-full overflow-hidden rounded-full bg-[#151B22]"
             >
               <div
-                className="h-full rounded-full bg-[#00C805] transition-[width] duration-150"
+                className="h-full rounded-full bg-[#22B55B] transition-[width] duration-150"
                 style={{
                   width: `${Math.max(4, Math.min(100, tierProfile?.progressToNextPct ?? 0))}%`,
                 }}
@@ -282,21 +283,21 @@ export function DashboardView() {
           <div className="mt-4 flex flex-wrap gap-3 text-xs">
             <Link
               href="/tiers"
-              className="font-semibold text-[#00C805] hover:underline"
+              className="font-semibold text-[#5CE08B] hover:underline"
             >
               View tier ladder
             </Link>
-            <span className="text-[#64748B]">·</span>
+            <span className="text-[#8595AA]">·</span>
             <Link
               href="/rewards"
-              className="font-semibold text-[#94A3B8] hover:text-[#F3F6F9]"
+              className="font-semibold text-[#A5B4C8] hover:text-[#F3F6F9]"
             >
               Claim $KYRO bonuses
             </Link>
-            <span className="text-[#64748B]">·</span>
+            <span className="text-[#8595AA]">·</span>
             <Link
               href="/profile"
-              className="font-semibold text-[#94A3B8] hover:text-[#F3F6F9]"
+              className="font-semibold text-[#A5B4C8] hover:text-[#F3F6F9]"
             >
               Inspect soulbound badge
             </Link>
@@ -306,16 +307,16 @@ export function DashboardView() {
         {/* Ready to Claim summary */}
         <div className="kyro-card flex flex-col justify-between p-5">
           <div>
-            <span className="text-xs font-semibold uppercase tracking-[0.04em] text-[#94A3B8]">
+            <span className="text-xs font-semibold uppercase tracking-[0.04em] text-[#A5B4C8]">
               Claimable payouts
             </span>
-            <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-[#00C805]">
+            <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-[#5CE08B]">
               {formatUsdc(stats?.claimableUsdc ?? 0)}
             </p>
             <p className="mt-1 font-mono text-sm tabular-nums text-[#F3F6F9]">
               + {formatKyro(stats?.claimableKyro ?? 0)}
             </p>
-            <p className="mt-2 text-[13px] text-[#7A899E]">
+            <p className="mt-2 text-[13px] text-[#8A9AB0]">
               {userDashboard?.claimablePayouts.length ?? 0} settled pool(s) ready to claim in one batch transaction.
             </p>
           </div>
@@ -338,7 +339,7 @@ export function DashboardView() {
           </h2>
           <Link
             href="/pools"
-            className="text-xs font-semibold text-[#00C805] hover:underline"
+            className="inline-flex min-h-[44px] items-center text-xs font-semibold text-[#F3F6F9] underline decoration-white/30 underline-offset-2 hover:text-white"
           >
             All markets
           </Link>
@@ -351,7 +352,7 @@ export function DashboardView() {
             ))}
           </div>
         ) : nextToClose.length === 0 ? (
-          <div className="kyro-card p-6 text-sm text-[#94A3B8]">
+          <div className="kyro-card p-6 text-sm text-[#A5B4C8]">
             No open pools right now. Check back ahead of upcoming earnings reports.
           </div>
         ) : (
@@ -362,18 +363,18 @@ export function DashboardView() {
                 className="kyro-card flex flex-col justify-between p-4 hover:border-[rgba(255,255,255,0.14)]"
               >
                 <div>
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-start justify-between gap-2">
                     <Link
                       href={`/pools/${pool.address}`}
-                      className="text-base font-bold text-[#F3F6F9] hover:text-[#00C805]"
+                      className="text-sm font-bold leading-snug text-[#F3F6F9] hover:text-[#7DD3FC]"
                     >
-                      {pool.ticker}
+                      {getPoolDisplayTitle(pool)}
                     </Link>
-                    <span className="font-mono text-[11px] font-medium tabular-nums text-[#7A899E]">
+                    <span className="shrink-0 font-mono text-xs font-medium tabular-nums text-[#8A9AB0]">
                       EPS {pool.consensusEps}
                     </span>
                   </div>
-                  <div className="mt-1.5 flex items-center gap-1.5 font-mono text-xs tabular-nums text-[#38BDF8]">
+                  <div className="mt-1.5 flex items-center gap-1.5 font-mono text-xs tabular-nums text-[#7DD3FC]">
                     <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>
                       {nowSec === null ? "—" : formatCountdown(pool.lockTime, nowSec)}
@@ -385,7 +386,7 @@ export function DashboardView() {
                   <button
                     type="button"
                     onClick={() => setSelectedPool({ pool, side: "beat" })}
-                    className="inline-flex min-h-[36px] items-center justify-center gap-1 rounded-[8px] border border-[rgba(0,200,5,0.32)] bg-[rgba(0,200,5,0.12)] text-[11px] font-semibold text-[#00C805] hover:bg-[#00C805] hover:text-[#041405]"
+                    className="inline-flex min-h-[44px] items-center justify-center gap-1 rounded-[8px] border border-[rgba(34,181,91,0.40)] bg-[rgba(34,181,91,0.14)] text-xs font-semibold text-[#5CE08B] hover:bg-[rgba(34,181,91,0.24)]"
                   >
                     <TrendingUp className="h-3 w-3" aria-hidden="true" />
                     BEAT
@@ -393,7 +394,7 @@ export function DashboardView() {
                   <button
                     type="button"
                     onClick={() => setSelectedPool({ pool, side: "miss" })}
-                    className="inline-flex min-h-[36px] items-center justify-center gap-1 rounded-[8px] border border-[rgba(255,60,126,0.32)] bg-[rgba(255,60,126,0.12)] text-[11px] font-semibold text-[#FF3C7E] hover:bg-[#FF3C7E] hover:text-[#09040A]"
+                    className="inline-flex min-h-[44px] items-center justify-center gap-1 rounded-[8px] border border-[rgba(224,82,133,0.40)] bg-[rgba(224,82,133,0.14)] text-xs font-semibold text-[#F48FB1] hover:bg-[rgba(224,82,133,0.24)]"
                   >
                     <TrendingDown className="h-3 w-3" aria-hidden="true" />
                     MISS
@@ -424,7 +425,7 @@ export function DashboardView() {
               <p className="text-sm font-semibold text-[#F3F6F9]">
                 No active positions yet
               </p>
-              <p className="mt-1 text-[13px] text-[#94A3B8]">
+              <p className="mt-1 text-[13px] text-[#A5B4C8]">
                 Pick an upcoming earnings pool to predict Beat or Miss.
               </p>
             </div>
@@ -466,11 +467,11 @@ export function DashboardView() {
                     <th>
                       <Link
                         href={`/pools/${bet.poolAddress}`}
-                        className="text-[#F3F6F9] hover:text-[#00C805]"
+                        className="text-[#F3F6F9] hover:text-[#5CE08B]"
                       >
                         {bet.ticker}
                       </Link>
-                      <span className="ml-2 text-xs font-normal text-[#7A899E]">
+                      <span className="ml-2 text-xs font-normal text-[#8A9AB0]">
                         {bet.company}
                       </span>
                     </th>
@@ -480,7 +481,7 @@ export function DashboardView() {
                     <td className="font-mono tabular-nums">
                       {bet.amount.toLocaleString()} {bet.settlementSymbol}
                     </td>
-                    <td className="font-mono tabular-nums text-[#00C805]">
+                    <td className="font-mono tabular-nums text-[#5CE08B]">
                       {bet.estimatedPayout.toFixed(2)} {bet.settlementSymbol}
                     </td>
                     <td>
@@ -489,7 +490,7 @@ export function DashboardView() {
                     <td>
                       <Link
                         href={`/pools/${bet.poolAddress}`}
-                        className="text-xs font-semibold text-[#00C805] hover:underline"
+                        className="text-xs font-semibold text-[#5CE08B] hover:underline"
                       >
                         View pool
                       </Link>
