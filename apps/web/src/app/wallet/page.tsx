@@ -1005,7 +1005,7 @@ export default function WalletPage() {
                   <div className="flex flex-col">
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-semibold text-[#F3F6F9]">$KYRO</span>
-                      <span className="rounded-full border border-[rgba(34,181,91,0.40)] bg-[rgba(34,181,91,0.14)] px-2 py-0.5 font-mono text-xs font-semibold text-[#5CE08B] tabular-nums">
+                      <span className="font-mono text-xs font-semibold text-[#5CE08B] tabular-nums">
                         {bonusBackPct}% bonus back
                       </span>
                     </div>
@@ -1093,7 +1093,7 @@ export default function WalletPage() {
                           <span className="font-mono text-sm font-semibold text-[#F3F6F9] tabular-nums">
                             {formatKyro(lock.amountKyro)}
                           </span>
-                          <span className="rounded-full border border-[rgba(34,181,91,0.32)] bg-[rgba(34,181,91,0.14)] px-2 py-0.5 font-mono text-xs font-semibold text-[#5CE08B] tabular-nums">
+                          <span className="font-mono text-xs font-semibold text-[#5CE08B] tabular-nums">
                             +{(shareBoost / 100).toFixed(2)}%
                           </span>
                         </div>

@@ -20,20 +20,13 @@ export interface StatusPillProps {
 }
 
 const TONE_CLASSES: Record<NonNullable<StatusPillProps["tone"]>, string> = {
-  default:
-    "border-[rgba(255,255,255,0.16)] bg-[#151B22] text-[#E2E8F0]",
-  beat:
-    "border-[rgba(34,181,91,0.40)] bg-[rgba(34,181,91,0.14)] text-[#5CE08B]",
-  miss:
-    "border-[rgba(224,82,133,0.40)] bg-[rgba(224,82,133,0.14)] text-[#F48FB1]",
-  emerald:
-    "border-[rgba(34,181,91,0.40)] bg-[rgba(34,181,91,0.14)] text-[#5CE08B]",
-  rose:
-    "border-[rgba(224,82,133,0.40)] bg-[rgba(224,82,133,0.14)] text-[#F48FB1]",
-  warning:
-    "border-[rgba(240,178,74,0.36)] bg-[rgba(240,178,74,0.12)] text-[#F4C46B]",
-  info:
-    "border-[rgba(96,194,240,0.34)] bg-[rgba(96,194,240,0.12)] text-[#7DD3FC]",
+  default: "text-[#A5B4C8]",
+  beat: "text-[#5CE08B]",
+  miss: "text-[#F48FB1]",
+  emerald: "text-[#5CE08B]",
+  rose: "text-[#F48FB1]",
+  warning: "text-[#F4C46B]",
+  info: "text-[#7DD3FC]",
 };
 
 export function StatusPill({
@@ -44,7 +37,7 @@ export function StatusPill({
   return (
     <span
       className={clsx(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold leading-none whitespace-nowrap",
+        "inline-flex items-center gap-1.5 text-xs font-semibold leading-none whitespace-nowrap",
         TONE_CLASSES[tone],
         className
       )}

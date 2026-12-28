@@ -216,7 +216,7 @@ export function DashboardView() {
                     {tierProfile?.tierName ?? "Scout"} Tier
                   </h2>
                   {tierProfile?.isGranted ? (
-                    <span className="rounded-full border border-[rgba(34,181,91,0.40)] bg-[rgba(34,181,91,0.14)] px-2 py-0.5 text-xs font-semibold uppercase tracking-[0.05em] text-[#5CE08B]">
+                    <span className="text-xs font-semibold uppercase tracking-[0.05em] text-[#5CE08B]">
                       Team
                     </span>
                   ) : null}

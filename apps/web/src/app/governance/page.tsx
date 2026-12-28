@@ -387,7 +387,7 @@ export default function GovernancePage() {
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
                         <span
-                          className="rounded-full border px-2.5 py-0.5 text-xs font-semibold uppercase tracking-[0.04em]"
+                          className="text-xs font-semibold uppercase tracking-[0.04em]"
                           style={{
                             borderColor:
                               prop.status === "Active"
@@ -554,7 +554,7 @@ export default function GovernancePage() {
           {!canSuggestTicker && (
             <Link
               href="/tiers"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(240,178,74,0.34)] bg-[rgba(240,178,74,0.12)] px-3 py-1 text-xs font-semibold text-[#F4C46B]"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#F4C46B]"
             >
               <Lock className="h-3.5 w-3.5" aria-hidden="true" />
               Requires Operator (Tier 3) · View Tiers

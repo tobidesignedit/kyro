@@ -276,7 +276,7 @@ function PoolsContent() {
                     aria-pressed={active}
                     onClick={() => setPrimaryFilter(item.key)}
                     className={clsx(
-                      "inline-flex min-h-[44px] shrink-0 items-center rounded-full border px-4 text-sm font-semibold whitespace-nowrap transition-colors",
+                      "inline-flex min-h-[44px] shrink-0 items-center rounded-[8px] border px-4 text-sm font-semibold whitespace-nowrap transition-colors",
                       active
                         ? "border-transparent bg-[#F3F6F9] text-[#080A0D]"
                         : "border-[rgba(255,255,255,0.14)] bg-[#151B22] text-[#A5B4C8] hover:border-[rgba(255,255,255,0.24)] hover:text-[#F3F6F9]"
@@ -296,7 +296,7 @@ function PoolsContent() {
                 aria-controls="kyro-filters-popover"
                 onClick={() => setFiltersOpen((prev) => !prev)}
                 className={clsx(
-                  "inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-semibold whitespace-nowrap transition-colors",
+                  "inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-[8px] border px-4 text-sm font-semibold whitespace-nowrap transition-colors",
                   extraFilterCount > 0 || filtersOpen
                     ? "border-[rgba(96,194,240,0.45)] bg-[rgba(96,194,240,0.14)] text-[#7DD3FC]"
                     : "border-[rgba(255,255,255,0.14)] bg-[#151B22] text-[#E2E8F0] hover:border-[rgba(255,255,255,0.24)]"
@@ -343,7 +343,7 @@ function PoolsContent() {
                             aria-pressed={active}
                             onClick={() => toggleQuickFilter(item.key)}
                             className={clsx(
-                              "inline-flex min-h-[44px] items-center rounded-full border px-3.5 text-xs font-semibold transition-colors",
+                              "inline-flex min-h-[44px] items-center rounded-[8px] border px-3.5 text-xs font-semibold transition-colors",
                               active
                                 ? "border-[rgba(96,194,240,0.45)] bg-[rgba(96,194,240,0.16)] text-[#7DD3FC]"
                                 : "border-[rgba(255,255,255,0.14)] bg-[#151B22] text-[#A5B4C8] hover:text-[#F3F6F9]"

@@ -110,7 +110,7 @@ export function TierBadgeIcon({
           </span>
         )}
         {isTeamGranted && !locked && (
-          <span className="inline-flex items-center rounded-full border border-[rgba(34,181,91,0.40)] bg-[rgba(34,181,91,0.14)] px-1.5 py-0.5 text-xs font-semibold uppercase tracking-[0.05em] leading-none text-[#5CE08B]">
+          <span className="inline-flex items-center text-xs font-semibold uppercase tracking-[0.05em] leading-none text-[#5CE08B]">
             Team
           </span>
         )}

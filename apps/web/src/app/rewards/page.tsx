@@ -416,7 +416,7 @@ export default function RewardsPage() {
                     isTeamGranted={isGrantedHere}
                   />
                   {isCurrent && (
-                    <span className="rounded-full border border-[rgba(34,181,91,0.40)] bg-[rgba(34,181,91,0.14)] px-2.5 py-0.5 text-xs font-semibold uppercase tracking-[0.04em] text-[#5CE08B]">
+                    <span className="text-xs font-semibold uppercase tracking-[0.04em] text-[#5CE08B]">
                       Current
                     </span>
                   )}
@@ -574,7 +574,7 @@ export default function RewardsPage() {
                       </td>
                       <td>
                         {bonus.status === "pending" && (
-                          <span className="rounded-full border border-[rgba(240,178,74,0.34)] bg-[rgba(240,178,74,0.12)] px-2.5 py-0.5 text-xs font-semibold uppercase tracking-[0.04em] text-[#F4C46B]">
+                          <span className="text-xs font-semibold uppercase tracking-[0.04em] text-[#F4C46B]">
                             Pending
                           </span>
                         )}
@@ -582,7 +582,7 @@ export default function RewardsPage() {
                           <span className="kyro-chip text-xs text-[#A5B4C8]">Claimed</span>
                         )}
                         {bonus.status === "locked" && (
-                          <span className="rounded-full border border-[rgba(56,189,248,0.32)] bg-[rgba(56,189,248,0.12)] px-2.5 py-0.5 font-mono text-xs font-semibold text-[#38BDF8] tabular-nums">
+                          <span className="font-mono text-xs font-semibold text-[#38BDF8] tabular-nums">
                             {matured
                               ? "Matured"
                               : bonus.unlockTime
@@ -591,7 +591,7 @@ export default function RewardsPage() {
                           </span>
                         )}
                         {bonus.status === "lock_claimed" && (
-                          <span className="rounded-full border border-[rgba(34,181,91,0.40)] bg-[rgba(34,181,91,0.14)] px-2.5 py-0.5 text-xs font-semibold uppercase tracking-[0.04em] text-[#5CE08B]">
+                          <span className="text-xs font-semibold uppercase tracking-[0.04em] text-[#5CE08B]">
                             2x Claimed
                           </span>
                         )}

@@ -258,7 +258,7 @@ export default function ProfilePage() {
                   className="rounded-[12px]"
                 />
                 {tierProfile?.isGranted && (
-                  <span className="inline-flex items-center rounded-full border border-[rgba(34,181,91,0.40)] bg-[rgba(34,181,91,0.14)] px-2 py-0.5 text-xs font-semibold uppercase tracking-[0.05em] text-[#5CE08B]">
+                  <span className="inline-flex items-center text-xs font-semibold uppercase tracking-[0.05em] text-[#5CE08B]">
                     Team
                   </span>
                 )}
@@ -368,7 +368,7 @@ export default function ProfilePage() {
                     On-Chain Soulbound Badge Inspector
                   </h3>
                 </div>
-                <span className="rounded-full border border-[rgba(56,189,248,0.32)] bg-[rgba(56,189,248,0.12)] px-2.5 py-0.5 text-xs font-semibold uppercase tracking-[0.04em] text-[#38BDF8]">
+                <span className="text-xs font-semibold uppercase tracking-[0.04em] text-[#38BDF8]">
                   Non-Transferable ERC-721
                 </span>
               </div>
@@ -573,7 +573,7 @@ export default function ProfilePage() {
                                 {row.displayName || formatAddress(row.address)}
                               </span>
                               {isYou && (
-                                <span className="rounded-full bg-[rgba(34,181,91,0.14)] px-2 py-0.5 text-xs font-semibold uppercase text-[#5CE08B]">
+                                <span className="text-xs font-semibold uppercase text-[#5CE08B]">
                                   You
                                 </span>
                               )}

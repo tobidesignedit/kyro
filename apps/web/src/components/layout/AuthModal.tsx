@@ -54,7 +54,7 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
             <Wallet className="h-4 w-4" aria-hidden="true" />
             <span>{busy === "wallet" ? "Connecting..." : "Connect Wallet"}</span>
           </span>
-          <span className="rounded-full bg-[rgba(4,20,5,0.18)] px-2 py-0.5 text-xs font-semibold">
+          <span className="text-xs font-semibold">
             MetaMask / Rabby
           </span>
         </button>

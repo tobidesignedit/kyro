@@ -50,7 +50,7 @@ export default function DocsPage() {
       </div>
 
       {/* Quick anchor jump bar */}
-      <nav aria-label="Docs sections" className="flex flex-wrap gap-2">
+      <nav aria-label="Docs sections" className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-[rgba(255,255,255,0.08)] pb-3">
         {[
           { href: "#parimutuel", label: "Zero house edge" },
           { href: "#fees", label: "Fees & discounts" },
@@ -60,7 +60,7 @@ export default function DocsPage() {
           <a
             key={item.href}
             href={item.href}
-            className="inline-flex min-h-[44px] items-center rounded-full border border-[rgba(255,255,255,0.14)] bg-[#151B22] px-4 text-sm font-semibold text-[#E2E8F0] hover:bg-[#1B222C]"
+            className="inline-flex min-h-[44px] items-center text-sm font-semibold text-[#A5B4C8] transition-colors hover:text-[#F3F6F9] hover:underline hover:underline-offset-4"
           >
             {item.label}
           </a>

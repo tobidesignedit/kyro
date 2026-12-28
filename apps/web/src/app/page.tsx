@@ -78,10 +78,9 @@ export default function HomePage() {
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center lg:gap-10">
           {/* Left column (~60%) */}
           <div className="min-w-0 lg:col-span-7">
-            <div className="kyro-fade-up mb-4 inline-flex items-center gap-2 rounded-full border border-[rgba(255,255,255,0.14)] bg-[#151B22] px-3 py-1 text-xs font-semibold text-[#E2E8F0]">
-              <Sparkles className="h-3.5 w-3.5 text-[#7DD3FC]" aria-hidden="true" />
-              <span>Robinhood Chain · Parimutuel Earnings</span>
-            </div>
+            <p className="kyro-fade-up mb-4 text-xs font-semibold uppercase tracking-[0.08em] text-[#A5B4C8]">
+              Robinhood Chain · Parimutuel Earnings
+            </p>
 
             <h1 className="kyro-fade-up kyro-delay-1 text-[30px] font-bold leading-[1.12] tracking-[-0.03em] text-[#F3F6F9] sm:text-[40px] lg:text-[44px]">
               Trade tokenized stock earnings on-chain with transparent rules.

@@ -489,10 +489,6 @@ dialog::backdrop {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
-  border-radius: 9999px;
-  border: 1px solid var(--border-subtle);
-  background-color: var(--bg-elevated);
   color: var(--text-secondary);
   font-size: 0.75rem;
   font-weight: 600;

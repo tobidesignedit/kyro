@@ -95,7 +95,7 @@ export default function SignInPage() {
               <Wallet className="h-4 w-4" aria-hidden="true" />
               <span>{busy === "wallet" ? "Connecting wallet..." : "Connect Wallet"}</span>
             </span>
-            <span className="rounded-full bg-[rgba(4,20,5,0.18)] px-2 py-0.5 text-xs font-semibold">
+            <span className="text-xs font-semibold">
               Primary
             </span>
           </button>

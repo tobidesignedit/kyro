@@ -579,7 +579,7 @@ export default function CreateMarketPage() {
                 {formatKyro(bondKyro)}
               </span>
               {isApex && (
-                <span className="rounded-full border border-[rgba(34,181,91,0.40)] bg-[rgba(34,181,91,0.14)] px-2 py-0.5 text-xs font-semibold text-[#5CE08B]">
+                <span className="text-xs font-semibold text-[#5CE08B]">
                   Apex 50% off
                 </span>
               )}

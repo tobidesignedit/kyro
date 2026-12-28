@@ -313,7 +313,7 @@ export function AppShell({ children, openAuthModalRef }: AppShellProps) {
                 >
                   <TierBadgeIcon tier={effectiveTier} size={24} />
                   {tierProfile?.isGranted ? (
-                    <span className="hidden rounded-full border border-[rgba(96,194,240,0.34)] bg-[rgba(96,194,240,0.12)] px-2 py-0.5 text-xs font-semibold uppercase tracking-[0.04em] leading-none text-[#7DD3FC] sm:inline-flex">
+                    <span className="hidden text-xs font-semibold uppercase tracking-[0.04em] leading-none text-[#7DD3FC] sm:inline-flex">
                       Team
                     </span>
                   ) : null}

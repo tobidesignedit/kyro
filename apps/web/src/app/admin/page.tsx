@@ -615,7 +615,7 @@ export default function AdminPage() {
           ].map((role) => (
             <span
               key={role.label}
-              className="rounded-full border px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.04em]"
+              className="text-xs font-semibold uppercase tracking-[0.04em]"
               style={{
                 borderColor: role.active ? "rgba(34,181,91,0.40)" : "rgba(255,255,255,0.1)",
                 backgroundColor: role.active ? "rgba(34,181,91,0.14)" : "#151B22",
@@ -875,12 +875,12 @@ export default function AdminPage() {
                     </span>
                     <span className="kyro-chip text-xs uppercase">{pool.state}</span>
                     {pool.disputed && (
-                      <span className="rounded-full border border-[rgba(240,178,74,0.36)] bg-[rgba(240,178,74,0.14)] px-2.5 py-0.5 text-xs font-semibold uppercase text-[#F4C46B]">
+                      <span className="text-xs font-semibold uppercase text-[#F4C46B]">
                         Disputed
                       </span>
                     )}
                     {pool.poolType === "token" && (
-                      <span className="rounded-full border border-[rgba(34,181,91,0.40)] bg-[rgba(34,181,91,0.14)] px-2 py-0.5 text-xs font-semibold text-[#5CE08B]">
+                      <span className="text-xs font-semibold text-[#5CE08B]">
                         $KYRO POOL
                       </span>
                     )}
