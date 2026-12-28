@@ -83,6 +83,15 @@ cast wallet address --account kyro-testnet
    cast nonce "$DEPLOYER_ADDRESS" --rpc-url https://rpc.testnet.chain.robinhood.com/rpc
    ```
 
+### Option A (Recommended) — Browser-Wallet Signing Console (No CLI Needed)
+1. Open **`https://kyro-one-bice.vercel.app/deploy-testnet`** (strictly gated to `0x13B75f4119Daaa4c86d319244053373C8B1cB399` on chain `46630`).
+2. Connect MetaMask or Rabby on **Robinhood Chain Testnet (46630)** as `0x13B75f4119Daaa4c86d319244053373C8B1cB399`.
+3. Every transaction is backed by the exact 36-tx unsigned manifest at `/deploy/testnet-46630-plan.json` (generated via live-fork Foundry dry-run, starting nonce `0`, `41,453,999` simulated gas, `~0.000829 ETH` at `0.02 gwei`).
+4. Click **Simulate & Sign Next** (1 tx at a time) or **Run Guided Sequence (36)** — the page runs live `estimateGas` (+ `eth_call` for calls) before every wallet prompt, verifies each `CREATE` address against the expected deterministic address, and resumes automatically from the live on-chain nonce if paused/refreshed.
+5. After step 36/36 confirms and **16 / 16 contracts** show verified bytecode, click **Copy Summary for Chat** and paste it back so `deployments/46630.json` and Vercel env vars can be wired.
+
+### Option B — Local Foundry Keystore CLI
+
 ### Step C — Dry-run simulate first (no gas spent)
 ```bash
 cd packages/contracts
