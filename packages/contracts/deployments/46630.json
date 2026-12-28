@@ -1,0 +1,275 @@
+{
+  "chainId": 46630,
+  "deployer": "0x13B75f4119Daaa4c86d319244053373C8B1cB399",
+  "deployedAt": "2026-12-28",
+  "blockRange": {
+    "start": 169942147,
+    "end": 169943852
+  },
+  "usdc": "0x6D3Ed1E89586838bcf638c40DbEE1365B8E5F271",
+  "usdt": "0xFDd8ef1aaE55012D59e090adabc8b28611115413",
+  "swapRouter": "0x6FfE489A6f8D9BDB89419fabbB7f9F9d89792811",
+  "kyroToken": "0xB52F4cB8DaF740A078746902A9d2b52A7aCbB806",
+  "timelock": "0x25790BBC6fb6FD77Ab61b2BFfFD6c44B251c267B",
+  "governor": "0x1cA687b3a1A79d01b5D7477Cd6076bcd3cbA3f5a",
+  "treasury": "0x3BeD95078599a09D07ead9549E94Dfe55fD46fE6",
+  "tierBadge": "0xD07183A1B258Fce797C998cf73194c5BE1eC4a4E",
+  "tierRegistry": "0x8B93fD5175AB8D872C7Fb352f627c8a33D513d56",
+  "convictionLock": "0x62fDD14755D01eDEe142CEEb833A715967b5bd24",
+  "rewardsManager": "0x1E73A0C8F126dEAa6283eC99d03AB08188625961",
+  "earningsPoolImpl": "0xD80B2cB4e03EFe9d23514F6D68fAF5f661aD1f5A",
+  "tokenPoolImpl": "0xF1d30dC8B272AAF68d4F501d78C32e94740d3C12",
+  "poolFactory": "0xC84a3e95ff2624E083F9C5D7c026741B04f3c388",
+  "resolutionModule": "0xfe3C109d09ED3D6Fc04bD168eacFB0c9c4C8f69e",
+  "entryRouter": "0xa402083F705a09F1EB641E776d8B9BdC2478e014",
+  "implementations": {
+    "treasuryImpl": "0xbDbc75c59c22c2345f067747bAA4aDe3414651C9",
+    "tierRegistryImpl": "0x86752344fE9d9111d69c963f2f9d1Fa0990a3782",
+    "convictionLockImpl": "0xf00EaAf5e105ef5442DD7e5BbFC13BB1897F2A35",
+    "rewardsManagerImpl": "0x4e904CBcF81df1AD72f4fe82E91228021Bed6BCC",
+    "poolFactoryImpl": "0x4EF8Bc9C309f89b177d55126A7b05C4b150E12Dd",
+    "resolutionModuleImpl": "0x8fD7E3d5f59852150fBCAE2F58B1228Ea4be1068",
+    "entryRouterImpl": "0xccb790e9F5283a1d19c418c60efF13615713Da3F"
+  },
+  "transactions": [
+    {
+      "nonce": 0,
+      "hash": "0x98bf3683d2b88a3f013344651a36b56d561caa28776c28d05114d9e9fb3b6782",
+      "blockNumber": 169942147,
+      "status": "ok",
+      "createdContract": "0x6D3Ed1E89586838bcf638c40DbEE1365B8E5F271"
+    },
+    {
+      "nonce": 1,
+      "hash": "0x22aefacce45e53f493b0808e77ffc710f6ce268157b1952cc999981a78d80656",
+      "blockNumber": 169942200,
+      "status": "ok"
+    },
+    {
+      "nonce": 2,
+      "hash": "0xa53a23a4c26bb463512d8544e49d5bbbdbd7eb7e541cebc8de5b48408bd0cdbe",
+      "blockNumber": 169942238,
+      "status": "ok",
+      "createdContract": "0xFDd8ef1aaE55012D59e090adabc8b28611115413"
+    },
+    {
+      "nonce": 3,
+      "hash": "0xd988a7a7706506881e5cb56716ea717614a29b6431140bd89c82f40a9d870499",
+      "blockNumber": 169942269,
+      "status": "ok"
+    },
+    {
+      "nonce": 4,
+      "hash": "0xeb792c16d705f17f182c5bb028b058243cf3fdeef3abdb08f5b06c867a9447b2",
+      "blockNumber": 169942301,
+      "status": "ok",
+      "createdContract": "0x6FfE489A6f8D9BDB89419fabbB7f9F9d89792811"
+    },
+    {
+      "nonce": 5,
+      "hash": "0x674a2b0d949e790cd3527654026112cc597f45a3855c91499e7ace4f293fcded",
+      "blockNumber": 169942327,
+      "status": "ok",
+      "createdContract": "0x25790BBC6fb6FD77Ab61b2BFfFD6c44B251c267B"
+    },
+    {
+      "nonce": 6,
+      "hash": "0xf919c8b0b79037791711aed2ce9ca35659a0789c2f9710342756afaf1b2173f1",
+      "blockNumber": 169942407,
+      "status": "ok",
+      "createdContract": "0xB52F4cB8DaF740A078746902A9d2b52A7aCbB806"
+    },
+    {
+      "nonce": 7,
+      "hash": "0x3164f10cf5bdfd9eff8f10c2245256e1b1a914535107a1c47fabf9db0603bc79",
+      "blockNumber": 169942451,
+      "status": "ok",
+      "createdContract": "0x1cA687b3a1A79d01b5D7477Cd6076bcd3cbA3f5a"
+    },
+    {
+      "nonce": 8,
+      "hash": "0xc6d2ea94ea605b9642f77af8ab2b42fd95242a56ef9fd49f6135101f5c2113ea",
+      "blockNumber": 169942498,
+      "status": "ok"
+    },
+    {
+      "nonce": 9,
+      "hash": "0x5700df6389218801dab53c2149be920203680822adfc2f296f3a5b29736a95c9",
+      "blockNumber": 169942533,
+      "status": "ok"
+    },
+    {
+      "nonce": 10,
+      "hash": "0x320ebc3f69b6ea8a1dce302f9734ee27872e65e5bb8b79d6e6c9e8068e78e893",
+      "blockNumber": 169942572,
+      "status": "ok",
+      "createdContract": "0xbDbc75c59c22c2345f067747bAA4aDe3414651C9"
+    },
+    {
+      "nonce": 11,
+      "hash": "0xdcc83b3ab10e3237c020f37e38f29d44e2839739826caac6bb4d2236be2f46d8",
+      "blockNumber": 169942616,
+      "status": "ok",
+      "createdContract": "0x3BeD95078599a09D07ead9549E94Dfe55fD46fE6"
+    },
+    {
+      "nonce": 12,
+      "hash": "0x545f5c852286edd401fdae2933f62030d26096573a9db012d212c2b7ced533c0",
+      "blockNumber": 169942729,
+      "status": "ok",
+      "createdContract": "0xD07183A1B258Fce797C998cf73194c5BE1eC4a4E"
+    },
+    {
+      "nonce": 13,
+      "hash": "0x2a8ac102f6ec9452fae93ec8db375b5b74a1306765a2a25db9ef1192db993a14",
+      "blockNumber": 169942752,
+      "status": "ok",
+      "createdContract": "0x86752344fE9d9111d69c963f2f9d1Fa0990a3782"
+    },
+    {
+      "nonce": 14,
+      "hash": "0xac4a52a4fe231e863e0e89c228edba810abe954eb9c2919e1951870c56b43186",
+      "blockNumber": 169942799,
+      "status": "ok",
+      "createdContract": "0x8B93fD5175AB8D872C7Fb352f627c8a33D513d56"
+    },
+    {
+      "nonce": 15,
+      "hash": "0xd51d79eec487b19785988bb671ea3c0a9eb3fdf54783451d20a45083478dacbc",
+      "blockNumber": 169942843,
+      "status": "ok"
+    },
+    {
+      "nonce": 16,
+      "hash": "0x8cf537e46f7cd6b1bf0b3731234e165d5a5a3e222087904433e16a9adb738854",
+      "blockNumber": 169942888,
+      "status": "ok",
+      "createdContract": "0xf00EaAf5e105ef5442DD7e5BbFC13BB1897F2A35"
+    },
+    {
+      "nonce": 17,
+      "hash": "0x6fce4b6ea8f157ccaec7b38f9e404b6d2638a5e6f69d6b157dec2eb9bf115dcb",
+      "blockNumber": 169942922,
+      "status": "ok",
+      "createdContract": "0x62fDD14755D01eDEe142CEEb833A715967b5bd24"
+    },
+    {
+      "nonce": 18,
+      "hash": "0x5698894399eb098d1cdaa902761096abd80998ae4ff33003aa4363a946d1a648",
+      "blockNumber": 169943008,
+      "status": "ok",
+      "createdContract": "0x4e904CBcF81df1AD72f4fe82E91228021Bed6BCC"
+    },
+    {
+      "nonce": 19,
+      "hash": "0x91cce7648633e46017ba0dffe4c9caf21bef532c38fc4c6de9444f783eb9039e",
+      "blockNumber": 169943033,
+      "status": "ok",
+      "createdContract": "0x1E73A0C8F126dEAa6283eC99d03AB08188625961"
+    },
+    {
+      "nonce": 20,
+      "hash": "0xb827a2c3f6510dd81e9da9a26c8b0c699bfec15aeaa48d7a4b0e4bfdd67f18fe",
+      "blockNumber": 169943079,
+      "status": "ok",
+      "createdContract": "0xD80B2cB4e03EFe9d23514F6D68fAF5f661aD1f5A"
+    },
+    {
+      "nonce": 21,
+      "hash": "0x3a07e32de7b6c764957bf0535fb6ed34500516a085a4e2cb35749c0b0f88c0e8",
+      "blockNumber": 169943151,
+      "status": "ok",
+      "createdContract": "0xF1d30dC8B272AAF68d4F501d78C32e94740d3C12"
+    },
+    {
+      "nonce": 22,
+      "hash": "0xc8029b0044ba4887128a35f00692b78f571a80813200d1dfd1f8dd308ca3fc27",
+      "blockNumber": 169943188,
+      "status": "ok",
+      "createdContract": "0x4EF8Bc9C309f89b177d55126A7b05C4b150E12Dd"
+    },
+    {
+      "nonce": 23,
+      "hash": "0x3cf08971eca5d98d55c810e08fafe38a83f2c08aa9923432a2aa705dd10daea5",
+      "blockNumber": 169943250,
+      "status": "ok",
+      "createdContract": "0xC84a3e95ff2624E083F9C5D7c026741B04f3c388"
+    },
+    {
+      "nonce": 24,
+      "hash": "0x1d183c0013cc5b6a67ec8057f777ae4426a18b3252dc7d75250bdfe6c726d5e9",
+      "blockNumber": 169943283,
+      "status": "ok",
+      "createdContract": "0x8fD7E3d5f59852150fBCAE2F58B1228Ea4be1068"
+    },
+    {
+      "nonce": 25,
+      "hash": "0x86896de249a85c92e08b55956358bbe47193b78ddd971c6a910829396db58a32",
+      "blockNumber": 169943365,
+      "status": "ok",
+      "createdContract": "0xfe3C109d09ED3D6Fc04bD168eacFB0c9c4C8f69e"
+    },
+    {
+      "nonce": 26,
+      "hash": "0xc9dd11c30ccaf6c152bec95e4425b72a3744964778efa2d464874c0e7e4e636f",
+      "blockNumber": 169943400,
+      "status": "ok",
+      "createdContract": "0xccb790e9F5283a1d19c418c60efF13615713Da3F"
+    },
+    {
+      "nonce": 27,
+      "hash": "0x3dd5d43cb50ca09a37b09283af82279e1eaf17ae5a767daeaae3c90442300d59",
+      "blockNumber": 169943426,
+      "status": "ok",
+      "createdContract": "0xa402083F705a09F1EB641E776d8B9BdC2478e014"
+    },
+    {
+      "nonce": 28,
+      "hash": "0x1f5accb4db4390d08e1a9668bbd935dea333b9ac4d3add7df73b7d2e5364788e",
+      "blockNumber": 169943617,
+      "status": "ok"
+    },
+    {
+      "nonce": 29,
+      "hash": "0x19bf593555ad51b0e27e6949bb161c283837c343cb3014045ea77cff78c6b955",
+      "blockNumber": 169943701,
+      "status": "ok"
+    },
+    {
+      "nonce": 30,
+      "hash": "0xe45b9fc8b766fc589de1695fada10cae3c5b8594795ba64b254ad3f28dc93662",
+      "blockNumber": 169943722,
+      "status": "ok"
+    },
+    {
+      "nonce": 31,
+      "hash": "0xe88385c6c5cb1a6b34f3873863557a53e31255e2377ba1f7ddf97f0f1affd64b",
+      "blockNumber": 169943747,
+      "status": "ok"
+    },
+    {
+      "nonce": 32,
+      "hash": "0xadf816a63ea73872f4c772bab622566cd6a942807937d7ea42577681c905addc",
+      "blockNumber": 169943778,
+      "status": "ok"
+    },
+    {
+      "nonce": 33,
+      "hash": "0xca9acc28a043a12e74941a353749de211065d54741cc58340afe0b22fa84a4e7",
+      "blockNumber": 169943813,
+      "status": "ok"
+    },
+    {
+      "nonce": 34,
+      "hash": "0xc3a7e3fcd9bc42e858bde7ebe60d05a2a934e199401600b887004bb184f139d5",
+      "blockNumber": 169943832,
+      "status": "ok"
+    },
+    {
+      "nonce": 35,
+      "hash": "0xbec51ba1694a717d62984508a79b8ea1e2a56047b5989e31ad9657b09e77ebbe",
+      "blockNumber": 169943852,
+      "status": "ok"
+    }
+  ]
+}

@@ -1,15 +1,39 @@
 # Kyro Robinhood Chain Testnet (`46630`) Deploy Checklist
 
-> **Status:** Pre-deployment. Contracts are **unaudited**. Never paste private keys or seed phrases into chat, Git, or Vercel env vars. Deploy locally using Foundry's encrypted keystore (`--account`) or a hardware wallet (`--ledger`).
+> **Status:** **Deployed on Robinhood Chain Testnet (`46630`)** — **unaudited testnet contracts, test funds only (no real money).** Never paste private keys or seed phrases into chat, Git, or Vercel env vars.
 
-## Funded Testnet Deployer Status (Chain `46630`)
+## Deployed Testnet Status (Chain `46630`)
 
 - **Public Deployer Address (testnet only — no secrets):** `0x13b75f4119daaa4c86d319244053373c8b1cb399` (checksum: `0x13B75f4119Daaa4c86d319244053373C8B1cB399`)
-- **Verified RPC Snapshot (`https://rpc.testnet.chain.robinhood.com/rpc`, chain `46630`, block `169,926,695`, `2026-12-28`):**
-  - **Balance:** `0.010000000000000000` testnet ETH (`10000000000000000 wei`)
-  - **Nonce:** `0`
-  - **Gas Price:** `0.01 gwei` (`10000000 wei`) · `maxPriorityFeePerGas`: `0`
-- **Buffer Verdict:** **`0.01 ETH` is sufficient (~12× buffer)** over Foundry's simulated max-fee deploy cost (`~0.000829 ETH` at `0.020000001 gwei` across `36` transactions / `41,453,713` gas). No additional faucet claim is needed before deploying.
+- **Deployment Completed:** `2026-12-28`, blocks `169,942,147–169,943,852` (`36 / 36` transactions `ok`, nonces `0..35`)
+- **Final Tx (nonce `35`, mint `250,000` test USDC to Treasury):** [`0xbec51ba1694a717d62984508a79b8ea1e2a56047b598e9b31ad9657b09e77ebbe`](https://explorer.testnet.chain.robinhood.com/tx/0xbec51ba1694a717d62984508a79b8ea1e2a56047b598e9b31ad9657b09e77ebbe) (block `169,943,852`)
+- **Post-Deploy RPC Snapshot (`https://rpc.testnet.chain.robinhood.com/rpc`, chain `46630`, block `169,944,206`):**
+  - **Remaining Balance:** `0.00967834` testnet ETH (`9678337640000000 wei`; total deploy gas spent: `~0.00032166 ETH`)
+  - **Nonce:** `36`
+  - **Post-Setup Balances & Roles Verified:** Deployer `1,000,000` test USDC, `500,000` test USDT, `20,000,000` test `$KYRO` (self-delegated); Treasury `250,000` test USDC, `80,000,000` test `$KYRO`; `PoolFactory.resolutionModule()` = `0xfe3C109d09ED3D6Fc04bD168eacFB0c9c4C8f69e`; `PoolFactory.poolCount()` = `0`.
+- **Canonical Address Registry:** [`packages/contracts/deployments/46630.json`](../packages/contracts/deployments/46630.json)
+- **Blockscout Verification:** Submitted `23 / 23` contracts (9 standalone/mocks/clone-impls + 7 UUPS impls + 7 `ERC1967Proxy` proxies) via `forge verify-contract --verifier blockscout`; all 23 submissions returned `OK`.
+
+### Deployed Contracts (`46630`)
+
+| Key | Address | Notes |
+| --- | --- | --- |
+| `usdc` | [`0x6D3Ed1E89586838bcf638c40DbEE1365B8E5F271`](https://explorer.testnet.chain.robinhood.com/address/0x6D3Ed1E89586838bcf638c40DbEE1365B8E5F271) | `MockERC20` (6 decimals, testnet only) |
+| `usdt` | [`0xFDd8ef1aaE55012D59e090adabc8b28611115413`](https://explorer.testnet.chain.robinhood.com/address/0xFDd8ef1aaE55012D59e090adabc8b28611115413) | `MockERC20` (6 decimals, testnet only) |
+| `swapRouter` | [`0x6FfE489A6f8D9BDB89419fabbB7f9F9d89792811`](https://explorer.testnet.chain.robinhood.com/address/0x6FfE489A6f8D9BDB89419fabbB7f9F9d89792811) | `MockSwapRouter` (testnet only) |
+| `timelock` | [`0x25790BBC6fb6FD77Ab61b2BFfFD6c44B251c267B`](https://explorer.testnet.chain.robinhood.com/address/0x25790BBC6fb6FD77Ab61b2BFfFD6c44B251c267B) | `KyroTimelock` (48h delay) |
+| `kyroToken` | [`0xB52F4cB8DaF740A078746902A9d2b52A7aCbB806`](https://explorer.testnet.chain.robinhood.com/address/0xB52F4cB8DaF740A078746902A9d2b52A7aCbB806) | `KyroToken` |
+| `governor` | [`0x1cA687b3a1A79d01b5D7477Cd6076bcd3cbA3f5a`](https://explorer.testnet.chain.robinhood.com/address/0x1cA687b3a1A79d01b5D7477Cd6076bcd3cbA3f5a) | `KyroGovernor` |
+| `treasury` | [`0x3BeD95078599a09D07ead9549E94Dfe55fD46fE6`](https://explorer.testnet.chain.robinhood.com/address/0x3BeD95078599a09D07ead9549E94Dfe55fD46fE6) | UUPS proxy (impl [`0xbDbc75c59c22c2345f067747bAA4aDe3414651C9`](https://explorer.testnet.chain.robinhood.com/address/0xbDbc75c59c22c2345f067747bAA4aDe3414651C9)) |
+| `tierBadge` | [`0xD07183A1B258Fce797C998cf73194c5BE1eC4a4E`](https://explorer.testnet.chain.robinhood.com/address/0xD07183A1B258Fce797C998cf73194c5BE1eC4a4E) | `TierBadge` (immutable soulbound) |
+| `tierRegistry` | [`0x8B93fD5175AB8D872C7Fb352f627c8a33D513d56`](https://explorer.testnet.chain.robinhood.com/address/0x8B93fD5175AB8D872C7Fb352f627c8a33D513d56) | UUPS proxy (impl [`0x86752344fE9d9111d69c963f2f9d1Fa0990a3782`](https://explorer.testnet.chain.robinhood.com/address/0x86752344fE9d9111d69c963f2f9d1Fa0990a3782)) |
+| `convictionLock` | [`0x62fDD14755D01eDEe142CEEb833A715967b5bd24`](https://explorer.testnet.chain.robinhood.com/address/0x62fDD14755D01eDEe142CEEb833A715967b5bd24) | UUPS proxy (impl [`0xf00EaAf5e105ef5442DD7e5BbFC13BB1897F2A35`](https://explorer.testnet.chain.robinhood.com/address/0xf00EaAf5e105ef5442DD7e5BbFC13BB1897F2A35)) |
+| `rewardsManager` | [`0x1E73A0C8F126dEAa6283eC99d03AB08188625961`](https://explorer.testnet.chain.robinhood.com/address/0x1E73A0C8F126dEAa6283eC99d03AB08188625961) | UUPS proxy (impl [`0x4e904CBcF81df1AD72f4fe82E91228021Bed6BCC`](https://explorer.testnet.chain.robinhood.com/address/0x4e904CBcF81df1AD72f4fe82E91228021Bed6BCC)) |
+| `earningsPoolImpl` | [`0xD80B2cB4e03EFe9d23514F6D68fAF5f661aD1f5A`](https://explorer.testnet.chain.robinhood.com/address/0xD80B2cB4e03EFe9d23514F6D68fAF5f661aD1f5A) | `EarningsPool` clone impl |
+| `tokenPoolImpl` | [`0xF1d30dC8B272AAF68d4F501d78C32e94740d3C12`](https://explorer.testnet.chain.robinhood.com/address/0xF1d30dC8B272AAF68d4F501d78C32e94740d3C12) | `TokenPool` clone impl |
+| `poolFactory` | [`0xC84a3e95ff2624E083F9C5D7c026741B04f3c388`](https://explorer.testnet.chain.robinhood.com/address/0xC84a3e95ff2624E083F9C5D7c026741B04f3c388) | UUPS proxy (impl [`0x4EF8Bc9C309f89b177d55126A7b05C4b150E12Dd`](https://explorer.testnet.chain.robinhood.com/address/0x4EF8Bc9C309f89b177d55126A7b05C4b150E12Dd)) |
+| `resolutionModule` | [`0xfe3C109d09ED3D6Fc04bD168eacFB0c9c4C8f69e`](https://explorer.testnet.chain.robinhood.com/address/0xfe3C109d09ED3D6Fc04bD168eacFB0c9c4C8f69e) | UUPS proxy (impl [`0x8fD7E3d5f59852150fBCAE2F58B1228Ea4be1068`](https://explorer.testnet.chain.robinhood.com/address/0x8fD7E3d5f59852150fBCAE2F58B1228Ea4be1068)) |
+| `entryRouter` | [`0xa402083F705a09F1EB641E776d8B9BdC2478e014`](https://explorer.testnet.chain.robinhood.com/address/0xa402083F705a09F1EB641E776d8B9BdC2478e014) | UUPS proxy (impl [`0xccb790e9F5283a1d19c418c60efF13615713Da3F`](https://explorer.testnet.chain.robinhood.com/address/0xccb790e9F5283a1d19c418c60efF13615713Da3F)) |
 
 ## 1. Verified Official Network & Faucet Details
 
