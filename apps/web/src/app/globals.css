@@ -570,6 +570,57 @@ dialog::backdrop {
   pointer-events: none;
 }
 
+/* Landing page staggered entrance & subtle float motion */
+@keyframes kyro-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes kyro-card-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.kyro-fade-up {
+  animation: kyro-fade-up 580ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.kyro-card-reveal {
+  animation: kyro-card-reveal 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.kyro-delay-1 {
+  animation-delay: 70ms;
+}
+
+.kyro-delay-2 {
+  animation-delay: 140ms;
+}
+
+.kyro-delay-3 {
+  animation-delay: 210ms;
+}
+
+.kyro-delay-4 {
+  animation-delay: 280ms;
+}
+
+.kyro-delay-5 {
+  animation-delay: 350ms;
+}
+
 @media (forced-colors: active) {
   .kyro-card,
   .kyro-card-accent,

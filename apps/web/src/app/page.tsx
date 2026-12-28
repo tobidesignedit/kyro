@@ -78,16 +78,16 @@ export default function HomePage() {
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center lg:gap-10">
           {/* Left column (~60%) */}
           <div className="min-w-0 lg:col-span-7">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[rgba(255,255,255,0.14)] bg-[#151B22] px-3 py-1 text-xs font-semibold text-[#E2E8F0]">
+            <div className="kyro-fade-up mb-4 inline-flex items-center gap-2 rounded-full border border-[rgba(255,255,255,0.14)] bg-[#151B22] px-3 py-1 text-xs font-semibold text-[#E2E8F0]">
               <Sparkles className="h-3.5 w-3.5 text-[#7DD3FC]" aria-hidden="true" />
               <span>Robinhood Chain · Parimutuel Earnings</span>
             </div>
 
-            <h1 className="text-[30px] font-bold leading-[1.12] tracking-[-0.03em] text-[#F3F6F9] sm:text-[40px] lg:text-[44px]">
+            <h1 className="kyro-fade-up kyro-delay-1 text-[30px] font-bold leading-[1.12] tracking-[-0.03em] text-[#F3F6F9] sm:text-[40px] lg:text-[44px]">
               Trade tokenized stock earnings on-chain with transparent rules.
             </h1>
 
-            <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-[#A5B4C8] sm:text-base">
+            <p className="kyro-fade-up kyro-delay-2 mt-4 max-w-2xl text-[15px] leading-relaxed text-[#A5B4C8] sm:text-base">
               Predict whether major tickers Beat or Miss consensus EPS before the bell.{" "}
               <Link
                 href="/docs#parimutuel"
@@ -113,7 +113,7 @@ export default function HomePage() {
             </p>
 
             {/* One primary CTA + Explore (duplicate Sign-in options link removed) */}
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+            <div className="kyro-fade-up kyro-delay-3 mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               <button
                 type="button"
                 onClick={openAuthModal}
@@ -132,7 +132,7 @@ export default function HomePage() {
             </div>
 
             {/* 2x2 Hero Stats Grid (linked to docs/rules with timestamp) */}
-            <div className="mt-8 grid grid-cols-2 gap-3 border-t border-[rgba(255,255,255,0.08)] pt-6">
+            <div className="kyro-fade-up kyro-delay-4 mt-8 grid grid-cols-2 gap-3 border-t border-[rgba(255,255,255,0.08)] pt-6">
               <Link
                 href="/docs#eps-sources"
                 className="group rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#11161D] p-3.5 transition-colors hover:border-[rgba(255,255,255,0.2)]"
@@ -186,7 +186,7 @@ export default function HomePage() {
               </Link>
             </div>
 
-            <p className="mt-3 text-xs text-[#8A9AB0]">
+            <p className="kyro-fade-up kyro-delay-5 mt-3 text-xs text-[#8A9AB0]">
               Rules &amp; fee parameters verified{" "}
               <span className="font-mono text-[#A5B4C8]">{RULES_REVIEWED_AT}</span>{" "}
               ·{" "}
@@ -207,11 +207,11 @@ export default function HomePage() {
           </div>
 
           {/* Right column (~40%): Live mini market card with Beat/Miss visual */}
-          <div className="min-w-0 lg:col-span-5">
+          <div className="kyro-card-reveal kyro-delay-2 min-w-0 lg:col-span-5">
             {previewQuery.isLoading || !heroPool ? (
               <PoolCardSkeleton />
             ) : (
-              <div className="rounded-[16px] border border-[rgba(255,255,255,0.12)] bg-[#0B0F14] p-1">
+              <div className="rounded-[16px] border border-[rgba(255,255,255,0.12)] bg-[#0B0F14] p-1 transition-transform duration-300 ease-out hover:-translate-y-0.5">
                 <PoolCard
                   pool={heroPool}
                   eyebrow="Live mini market preview"
@@ -224,7 +224,7 @@ export default function HomePage() {
       </section>
 
       {/* 3-step explainer */}
-      <section className="space-y-4">
+      <section className="kyro-fade-up kyro-delay-3 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-xl font-bold tracking-[-0.02em] text-[#F3F6F9]">
             How kyro works
@@ -238,8 +238,11 @@ export default function HomePage() {
           </Link>
         </div>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          {STEPS.map((step) => (
-            <div key={step.num} className="kyro-card p-5">
+          {STEPS.map((step, idx) => (
+            <div
+              key={step.num}
+              className={`kyro-card kyro-fade-up kyro-delay-${Math.min(idx + 3, 5)} p-5 transition-transform duration-300 ease-out hover:-translate-y-0.5`}
+            >
               <span className="font-mono text-xs font-semibold text-[#8A9AB0]">
                 {step.num}
               </span>
