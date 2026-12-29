@@ -185,6 +185,14 @@ export default function HomePage() {
           style={{ color: "var(--text-secondary)" }}
         >
           Status &amp; disclosures
+        </Link>{" "}
+        ·{" "}
+        <Link
+          href="/testers"
+          className="underline underline-offset-2 hover:opacity-80"
+          style={{ color: "var(--text-secondary)" }}
+        >
+          Testers guide
         </Link>
       </p>
 

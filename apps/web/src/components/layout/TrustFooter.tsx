@@ -15,6 +15,7 @@ const TRUST_LINKS = [
   { href: "/trust#audits", label: "Audits" },
   { href: "/trust#contracts", label: "Contracts" },
   { href: "/docs", label: "Docs" },
+  { href: "/testers", label: "Testers" },
   { href: "/trust#contact", label: "Contact" },
 ] as const;
 
