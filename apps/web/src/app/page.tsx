@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import type { PoolDTO } from "@kyro/shared";
 import { ArrowRight, Wallet } from "lucide-react";
+import { TickerLogo } from "@/components/brand/TickerLogo";
 import { HeroMarketMotion } from "@/components/charts/HeroMarketMotion";
 import { BetSlipDialog } from "@/components/pools/BetSlipDialog";
 import { DashboardView } from "@/components/pools/DashboardView";
@@ -120,10 +121,11 @@ export default function HomePage() {
           {tickerLoop.map((symbol, idx) => (
             <span
               key={`${symbol}-${idx}`}
-              className="font-mono text-xs font-semibold tracking-[0.12em]"
+              className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-[0.12em]"
               style={{ color: "var(--text-caption)" }}
             >
-              {symbol}
+              <TickerLogo symbol={symbol} />
+              <span>{symbol}</span>
             </span>
           ))}
         </div>

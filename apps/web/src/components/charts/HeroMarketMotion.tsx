@@ -10,6 +10,9 @@ export interface HeroMarketMotionProps {
   onSelectBet?: (pool: PoolDTO, side: "beat" | "miss") => void;
 }
 
+const CURVE_PATH =
+  "M 0 78 C 38 72, 62 60, 102 64 C 142 68, 168 42, 212 46 C 254 50, 286 24, 344 20";
+
 export function HeroMarketMotion({ pool, onSelectBet }: HeroMarketMotionProps) {
   const isLive = Boolean(pool);
   const ticker = pool?.ticker ?? "NVDA";
@@ -33,14 +36,20 @@ export function HeroMarketMotion({ pool, onSelectBet }: HeroMarketMotionProps) {
 
   return (
     <div
-      className="kyro-card relative overflow-hidden p-5 sm:p-6"
+      className="kyro-card kyro-hero-float relative overflow-hidden p-5 sm:p-6"
       style={{
         backgroundColor: "var(--bg-card)",
         borderColor: "var(--border-subtle)",
       }}
     >
+      {/* Subtle ambient glow sweep behind card content */}
+      <div
+        aria-hidden="true"
+        className="kyro-hero-ambient pointer-events-none absolute inset-0 opacity-60"
+      />
+
       {/* Top header */}
-      <div className="flex items-start justify-between gap-3">
+      <div className="relative flex items-start justify-between gap-3">
         <div>
           <p
             className="text-xs font-semibold uppercase tracking-[0.06em]"
@@ -75,8 +84,8 @@ export function HeroMarketMotion({ pool, onSelectBet }: HeroMarketMotionProps) {
         ) : null}
       </div>
 
-      {/* Big tabular probability readout */}
-      <div className="mt-5 flex items-end justify-between gap-4">
+      {/* Big tabular probability readout (real pool values, never fake-changed) */}
+      <div className="relative mt-5 flex items-end justify-between gap-4">
         <div>
           <p
             className="text-xs font-semibold uppercase tracking-[0.05em]"
@@ -107,8 +116,8 @@ export function HeroMarketMotion({ pool, onSelectBet }: HeroMarketMotionProps) {
         </div>
       </div>
 
-      {/* Animated SVG curve (clearly marked illustrative) */}
-      <div className="mt-4">
+      {/* Always-moving SVG curve (clearly marked illustrative) */}
+      <div className="relative mt-4">
         <svg
           viewBox="0 0 360 110"
           className="h-[104px] w-full overflow-visible"
@@ -117,8 +126,13 @@ export function HeroMarketMotion({ pool, onSelectBet }: HeroMarketMotionProps) {
         >
           <defs>
             <linearGradient id="kyroHeroArea" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="var(--beat-green)" stopOpacity="0.22" />
+              <stop offset="0%" stopColor="var(--beat-green)" stopOpacity="0.26" />
               <stop offset="100%" stopColor="var(--beat-green)" stopOpacity="0.0" />
+            </linearGradient>
+            <linearGradient id="kyroHeroFlow" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="var(--beat-green)" stopOpacity="0.2" />
+              <stop offset="50%" stopColor="var(--beat-green-text)" stopOpacity="1" />
+              <stop offset="100%" stopColor="var(--beat-green)" stopOpacity="0.2" />
             </linearGradient>
           </defs>
 
@@ -148,28 +162,54 @@ export function HeroMarketMotion({ pool, onSelectBet }: HeroMarketMotionProps) {
             strokeDasharray="4 4"
           />
 
-          {/* Area fill */}
+          {/* Breathing area fill */}
           <path
-            d="M 0 78 C 38 72, 62 60, 102 64 C 142 68, 168 42, 212 46 C 254 50, 286 24, 344 20 L 344 106 L 0 106 Z"
+            d={`${CURVE_PATH} L 344 106 L 0 106 Z`}
             fill="url(#kyroHeroArea)"
+            className="kyro-area-breathe"
           />
 
-          {/* Animated line */}
+          {/* Base curve line */}
           <path
-            d="M 0 78 C 38 72, 62 60, 102 64 C 142 68, 168 42, 212 46 C 254 50, 286 24, 344 20"
+            d={CURVE_PATH}
             fill="none"
             stroke="var(--beat-green)"
-            strokeWidth="2.5"
+            strokeWidth="2.2"
             strokeLinecap="round"
             strokeLinejoin="round"
             className="kyro-curve-line"
+            opacity="0.72"
           />
+
+          {/* Continuously flowing highlight pulse along the curve */}
+          <path
+            d={CURVE_PATH}
+            fill="none"
+            stroke="url(#kyroHeroFlow)"
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="kyro-curve-flow"
+          />
+
+          {/* Traveling dot along the curve */}
+          <circle
+            r="4.5"
+            fill="var(--beat-green-text)"
+            className="kyro-travel-dot"
+          >
+            <animateMotion
+              dur="4.6s"
+              repeatCount="indefinite"
+              path={CURVE_PATH}
+            />
+          </circle>
 
           {/* Pulsing live endpoint */}
           <circle
             cx="344"
             cy="20"
-            r="9"
+            r="10"
             fill="var(--beat-green)"
             className="kyro-pulse-ring"
           />
@@ -189,7 +229,10 @@ export function HeroMarketMotion({ pool, onSelectBet }: HeroMarketMotionProps) {
         >
           <span>Illustrative curve</span>
           {isLive ? (
-            <span className="font-mono tabular-nums" style={{ color: "var(--text-secondary)" }}>
+            <span
+              className="font-mono tabular-nums"
+              style={{ color: "var(--text-secondary)" }}
+            >
               {totalLiquidity.toLocaleString()} {currencyLabel} pool
             </span>
           ) : (
@@ -198,9 +241,9 @@ export function HeroMarketMotion({ pool, onSelectBet }: HeroMarketMotionProps) {
         </div>
       </div>
 
-      {/* Beat / Miss split bar */}
+      {/* Beat / Miss split bar with flowing shine */}
       <div
-        className="kyro-bar-shimmer mt-4 flex h-2 w-full overflow-hidden rounded-full"
+        className="kyro-bar-shimmer relative mt-4 flex h-2 w-full overflow-hidden rounded-full"
         style={{ backgroundColor: "var(--bg-elevated)" }}
       >
         <div
@@ -221,11 +264,11 @@ export function HeroMarketMotion({ pool, onSelectBet }: HeroMarketMotionProps) {
 
       {/* Actions */}
       {pool && onSelectBet ? (
-        <div className="mt-5 grid grid-cols-2 gap-2.5">
+        <div className="relative mt-5 grid grid-cols-2 gap-2.5">
           <button
             type="button"
             onClick={() => onSelectBet(pool, "beat")}
-            className="kyro-btn-beat w-full justify-between"
+            className="kyro-btn-beat kyro-btn-glow-beat w-full justify-between"
           >
             <span>Beat</span>
             <span className="font-mono text-xs tabular-nums">
@@ -244,7 +287,7 @@ export function HeroMarketMotion({ pool, onSelectBet }: HeroMarketMotionProps) {
           </button>
         </div>
       ) : (
-        <div className="mt-5">
+        <div className="relative mt-5">
           <Link href="/pools" className="kyro-btn-secondary w-full justify-center">
             Browse markets
           </Link>
