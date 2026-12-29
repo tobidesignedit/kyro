@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AlertCircle, ExternalLink, ShieldAlert } from "lucide-react";
 import { KyroLogo } from "@/components/brand/KyroLogo";
 import { RULES_REVIEWED_AT } from "@/lib/pools/format";
+import { useKyroTheme, type ThemePreference } from "@/lib/theme";
 
 const TRUST_LINKS = [
   { href: "/trust#terms", label: "Terms" },
@@ -28,6 +29,7 @@ export function TrustFooter({
   chainId,
   contractsReady = false,
 }: TrustFooterProps) {
+  const { preference, setPreference } = useKyroTheme();
   const isLocal = mode === "live" && chainId === 31337;
   const isTestnet = chainId === 46630;
   const isMainnet = chainId === 4663;
@@ -134,13 +136,51 @@ export function TrustFooter({
           </nav>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 text-xs text-[#8A9AB0]">
+        <div className="flex flex-wrap items-center justify-between gap-4 text-xs text-[#8A9AB0]">
           <p className="inline-flex items-center gap-1.5">
             <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>
               Prediction markets involve risk of total stake loss. Do not deposit real funds into unaudited preview software.
             </span>
           </p>
+
+          <div
+            role="group"
+            aria-label="Appearance"
+            className="inline-flex items-center gap-1 rounded-[10px] border p-1"
+            style={{
+              borderColor: "var(--border-subtle)",
+              backgroundColor: "var(--bg-elevated)",
+            }}
+          >
+            {(["auto", "light", "dark"] as const satisfies readonly ThemePreference[]).map(
+              (option) => {
+                const active = preference === option;
+                const label =
+                  option === "auto"
+                    ? "Auto"
+                    : option === "light"
+                      ? "Light"
+                      : "Dark";
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    aria-pressed={active}
+                    aria-label={`Theme: ${label}`}
+                    onClick={() => setPreference(option)}
+                    className="min-h-[36px] rounded-[7px] px-2.5 text-xs font-semibold transition-colors"
+                    style={{
+                      backgroundColor: active ? "var(--bg-card)" : "transparent",
+                      color: active ? "var(--text-primary)" : "var(--text-secondary)",
+                    }}
+                  >
+                    {label}
+                  </button>
+                );
+              }
+            )}
+          </div>
         </div>
       </div>
     </footer>

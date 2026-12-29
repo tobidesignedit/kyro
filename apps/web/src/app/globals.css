@@ -113,8 +113,60 @@
   scrollbar-width: thin;
 }
 
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  accent-color: #a5b4c8;
+
+  --bg-canvas: #080a0d;
+  --bg-card: #0f1318;
+  --bg-elevated: #151b22;
+  --bg-inset: #11161d;
+  --bg-hover: #1b222c;
+
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+
+  --beat-green: #22b55b;
+  --beat-green-text: #5ce08b;
+  --beat-green-bg: rgba(34, 181, 91, 0.14);
+  --beat-green-bg-hover: rgba(34, 181, 91, 0.24);
+  --beat-green-border: rgba(34, 181, 91, 0.4);
+
+  --miss-rose: #dc2626;
+  --miss-rose-text: #f87171;
+  --miss-rose-bg: rgba(220, 38, 38, 0.14);
+  --miss-rose-bg-hover: rgba(220, 38, 38, 0.24);
+  --miss-rose-border: rgba(220, 38, 38, 0.4);
+
+  --brand-emerald: #22b55b;
+  --brand-emerald-hover: #29c766;
+  --brand-emerald-soft: rgba(34, 181, 91, 0.14);
+  --brand-emerald-border: rgba(34, 181, 91, 0.4);
+  --brand-on-emerald: #041405;
+
+  --miss-on-rose: #140707;
+
+  --status-warning: #f0b24a;
+  --status-info: #60c2f0;
+  --status-info-soft: rgba(96, 194, 240, 0.12);
+  --status-info-border: rgba(96, 194, 240, 0.34);
+
+  --text-primary: #f3f6f9;
+  --text-secondary: #a5b4c8;
+  --text-caption: #8a9ab0;
+  --text-muted: #8595aa;
+
+  --popover-bg: #11161d;
+  --popover-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  --focus-ring: #e2e8f0;
+  --btn-primary-hover: #ffffff;
+
+  --scrollbar-thumb: #63748b;
+  --scrollbar-track: #0f1318;
+}
+
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     accent-color: #a5b4c8;
 
     --bg-canvas: #080a0d;
@@ -822,8 +874,8 @@ dialog::backdrop {
   animation-play-state: paused;
 }
 
-/* Adapt hardcoded obsidian hex utility classes when device prefers light mode */
-@media (prefers-color-scheme: light) {
+/* Adapt hardcoded obsidian hex utility classes when resolved theme is light */
+html[data-theme="light"] {
   .bg-\[\#080A0D\],
   .bg-\[\#080A0D\]\/92,
   .bg-\[\#080A0D\]\/95,
