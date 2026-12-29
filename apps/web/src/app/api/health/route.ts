@@ -83,6 +83,18 @@ export async function GET() {
       databaseConfigured: Boolean(
         process.env.DATABASE_URL?.trim()?.startsWith("postgres")
       ),
+      authSecretConfigured: Boolean(
+        process.env.AUTH_SECRET?.trim() || process.env.NEXTAUTH_SECRET?.trim()
+      ),
+      emailAuthConfigured: Boolean(
+        process.env.DATABASE_URL?.trim()?.startsWith("postgres")
+      ),
+      googleOAuthConfigured: Boolean(
+        process.env.GOOGLE_CLIENT_ID?.trim() &&
+          process.env.GOOGLE_CLIENT_SECRET?.trim() &&
+          (process.env.AUTH_SECRET?.trim() || process.env.NEXTAUTH_SECRET?.trim()) &&
+          process.env.DATABASE_URL?.trim()?.startsWith("postgres")
+      ),
     },
     { status: 200 }
   );

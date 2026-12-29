@@ -62,6 +62,8 @@ export function AppShell({ children, openAuthModalRef }: AppShellProps) {
     tierProfile,
     isAdmin,
     disconnect,
+    accountUser,
+    signOutAccount,
   } = useKyroAuth();
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -328,6 +330,27 @@ export function AppShell({ children, openAuthModalRef }: AppShellProps) {
                 <button
                   type="button"
                   onClick={disconnect}
+                  aria-label="Sign out"
+                  title="Sign out"
+                  className="hidden h-[44px] w-[44px] items-center justify-center rounded-[10px] border border-[rgba(255,255,255,0.12)] bg-[#151B22] text-[#A5B4C8] transition-colors hover:border-[rgba(255,255,255,0.22)] hover:bg-[#1B222C] hover:text-[#F3F6F9] sm:inline-flex"
+                >
+                  <LogOut className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+            ) : accountUser ? (
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={openModal}
+                  className="inline-flex min-h-[44px] max-w-[180px] items-center gap-2 rounded-[10px] border border-[rgba(255,255,255,0.12)] bg-[#151B22] px-3 text-xs font-medium text-[#F3F6F9] transition-colors hover:border-[rgba(255,255,255,0.22)] hover:bg-[#1B222C]"
+                >
+                  <span className="truncate">
+                    {accountUser.name || accountUser.email}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void signOutAccount()}
                   aria-label="Sign out"
                   title="Sign out"
                   className="hidden h-[44px] w-[44px] items-center justify-center rounded-[10px] border border-[rgba(255,255,255,0.12)] bg-[#151B22] text-[#A5B4C8] transition-colors hover:border-[rgba(255,255,255,0.22)] hover:bg-[#1B222C] hover:text-[#F3F6F9] sm:inline-flex"

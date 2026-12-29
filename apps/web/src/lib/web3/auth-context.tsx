@@ -36,6 +36,8 @@ import {
   wagmiConfig,
 } from "./wagmi-config";
 
+import type { PublicAuthUser } from "@/lib/auth/db";
+
 export interface KyroToast {
   id: string;
   message: string;
@@ -47,6 +49,10 @@ export interface KyroAuthContextValue {
   isConnected: boolean;
   authMethod: "wallet" | "google" | "email" | "demo" | null;
   email: string | null;
+  accountUser: PublicAuthUser | null;
+  emailAuthConfigured: boolean;
+  googleAuthConfigured: boolean;
+  loadingAccount: boolean;
   chainId: number;
   targetChainId: number;
   isWrongNetwork: boolean;
@@ -61,6 +67,8 @@ export interface KyroAuthContextValue {
   switchToAppChain: () => Promise<void>;
   signInWithGoogle: (email?: string) => Promise<void>;
   signInWithEmail: (email: string) => Promise<void>;
+  refreshAccount: () => Promise<void>;
+  signOutAccount: () => Promise<void>;
   disconnect: () => void;
   refreshUser: () => Promise<void>;
   openAuthModal: () => void;
@@ -93,6 +101,10 @@ export function AuthProvider({ children, onOpenAuthModalRef }: AuthProviderProps
   const [hydrated, setHydrated] = useState(false);
   const [userDashboard, setUserDashboard] = useState<UserDashboardDTO | null>(null);
   const [loadingUser, setLoadingUser] = useState(false);
+  const [accountUser, setAccountUser] = useState<PublicAuthUser | null>(null);
+  const [emailAuthConfigured, setEmailAuthConfigured] = useState(true);
+  const [googleAuthConfigured, setGoogleAuthConfigured] = useState(false);
+  const [loadingAccount, setLoadingAccount] = useState(false);
   const [toasts, setToasts] = useState<KyroToast[]>([]);
   const localModalListeners = useRef<Set<() => void>>(new Set());
   const wcProviderRef = useRef<Eip1193Provider | null>(null);
@@ -112,6 +124,37 @@ export function AuthProvider({ children, onOpenAuthModalRef }: AuthProviderProps
     setToasts((prev) => prev.filter((item) => item.id !== id));
   }, []);
 
+  const refreshAccount = useCallback(async () => {
+    setLoadingAccount(true);
+    try {
+      const res = await fetch("/api/auth/session", { cache: "no-store" });
+      if (!res.ok) return;
+      const data = (await res.json()) as {
+        authenticated?: boolean;
+        user?: PublicAuthUser | null;
+        emailAuthConfigured?: boolean;
+        googleConfigured?: boolean;
+      };
+      setAccountUser(data.authenticated && data.user ? data.user : null);
+      setEmailAuthConfigured(Boolean(data.emailAuthConfigured));
+      setGoogleAuthConfigured(Boolean(data.googleConfigured));
+    } catch {
+      // Leave previous state untouched on transient network failure
+    } finally {
+      setLoadingAccount(false);
+    }
+  }, []);
+
+  const signOutAccount = useCallback(async () => {
+    try {
+      await fetch("/api/auth/signout", { method: "POST" });
+    } catch {
+      // Always clear local state
+    }
+    setAccountUser(null);
+    notify("Signed out of account.", "info");
+  }, [notify]);
+
   useEffect(() => {
     const stored = loadStoredSession();
     if (stored) {
@@ -128,7 +171,8 @@ export function AuthProvider({ children, onOpenAuthModalRef }: AuthProviderProps
       }
     }
     setHydrated(true);
-  }, []);
+    void refreshAccount();
+  }, [refreshAccount]);
 
   const chainId = session?.chainId ?? APP_CHAIN_ID;
   const address = session?.address ?? null;
@@ -562,7 +606,11 @@ export function AuthProvider({ children, onOpenAuthModalRef }: AuthProviderProps
       address,
       isConnected: Boolean(address),
       authMethod: session?.method ?? null,
-      email: session?.email ?? null,
+      email: session?.email ?? accountUser?.email ?? null,
+      accountUser,
+      emailAuthConfigured,
+      googleAuthConfigured,
+      loadingAccount,
       chainId,
       targetChainId: APP_CHAIN_ID,
       isWrongNetwork,
@@ -577,6 +625,8 @@ export function AuthProvider({ children, onOpenAuthModalRef }: AuthProviderProps
       switchToAppChain,
       signInWithGoogle,
       signInWithEmail,
+      refreshAccount,
+      signOutAccount,
       disconnect,
       refreshUser,
       openAuthModal,
@@ -588,6 +638,10 @@ export function AuthProvider({ children, onOpenAuthModalRef }: AuthProviderProps
       address,
       session?.method,
       session?.email,
+      accountUser,
+      emailAuthConfigured,
+      googleAuthConfigured,
+      loadingAccount,
       chainId,
       isWrongNetwork,
       mode,
@@ -599,6 +653,8 @@ export function AuthProvider({ children, onOpenAuthModalRef }: AuthProviderProps
       switchToAppChain,
       signInWithGoogle,
       signInWithEmail,
+      refreshAccount,
+      signOutAccount,
       disconnect,
       refreshUser,
       openAuthModal,
