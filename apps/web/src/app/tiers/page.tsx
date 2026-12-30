@@ -18,7 +18,7 @@ import { useKyroAuth } from "@/lib/web3/auth-context";
 import { TierBadgeIcon } from "@/components/brand/TierBadgeIcon";
 
 export default function TiersPage() {
-  const { tierProfile } = useKyroAuth();
+  const { tierProfile, isConnected } = useKyroAuth();
 
   const [monthlyVolume, setMonthlyVolume] = useState(10000);
   const [winRatePct, setWinRatePct] = useState(60);
@@ -114,7 +114,7 @@ export default function TiersPage() {
                       />
                       <span className={tier.id === effectiveTier ? "text-[#5CE08B]" : "text-[#F3F6F9]"}>
                         {tier.name}
-                        {tier.id === effectiveTier ? " (You)" : ""}
+                        {isConnected && tier.id === effectiveTier ? " (You)" : ""}
                       </span>
                     </div>
                   </th>

@@ -129,7 +129,7 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
       description={`Connect a browser wallet for ${APP_CHAIN.name} (chain ${APP_CHAIN_ID}) or sign in with your Kyro account.`}
       maxWidthClass="w-[min(460px,calc(100vw-24px))]"
     >
-      <div className="space-y-4">
+      <div className="kyro-auth-fields space-y-4">
         <button
           type="button"
           disabled={busy !== null}
