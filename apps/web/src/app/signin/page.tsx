@@ -60,7 +60,7 @@ export default function SignInPage() {
   return (
     <div className="mx-auto grid max-w-5xl grid-cols-1 gap-8 py-4 lg:grid-cols-12">
       {/* Left auth card */}
-      <div className="kyro-card kyro-auth p-6 sm:p-8 lg:col-span-6">
+      <div className="kyro-card p-6 sm:p-8 lg:col-span-6">
         <KyroLogo variant="full" size="md" />
         <h1 className="mt-5 text-2xl font-bold tracking-[-0.02em] text-[#F3F6F9]">
           Connect wallet
