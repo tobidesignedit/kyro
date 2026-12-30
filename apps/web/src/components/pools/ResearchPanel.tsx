@@ -93,7 +93,7 @@ export function ResearchPanel({
         if (event.target === dialogRef.current) dialogRef.current?.close();
       }}
       className={clsx(
-        "fixed inset-y-0 right-0 m-0 h-dvh max-h-dvh w-full max-w-[560px] overflow-hidden border-l border-[var(--border-strong)] bg-[var(--bg-card)] p-0 text-[var(--text-primary)] shadow-2xl backdrop:bg-slate-950/50"
+        "kyro-research-dialog fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-dvh w-full max-w-[560px] overflow-hidden border-l border-[var(--border-strong)] bg-[var(--bg-card)] p-0 text-[var(--text-primary)] shadow-2xl backdrop:bg-slate-950/50"
       )}
     >
       <div className="flex h-full flex-col">
