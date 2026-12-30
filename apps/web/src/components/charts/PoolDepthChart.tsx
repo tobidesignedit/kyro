@@ -30,7 +30,7 @@ export function PoolDepthChart({
   const maxSide = Math.max(1, beatTotal, missTotal);
 
   const curveData = useMemo(() => {
-    const stakes = [50, 250, 500, 1000, 2500, 5000];
+    const stakes = Array.from({ length: 25 }, (_, index) => 50 + index * 206.25);
     const points = stakes.map((stake) => {
       const beatMult = estimatePayoutPerUnit(
         true,
@@ -58,18 +58,19 @@ export function PoolDepthChart({
   }, [beatTotal, missTotal, protocolFeeBps, tierDiscountBps, boostedPrizePool]);
 
   const w = 560;
-  const h = 156;
+  const h = 184;
   const padL = 44;
   const padR = 16;
   const padT = 16;
-  const padB = 28;
+  const padB = 48;
   const innerW = w - padL - padR;
   const innerH = h - padT - padB;
   const minY = 1.0;
   const ySpan = Math.max(0.5, curveData.maxY - minY);
 
   const xAt = (idx: number) =>
-    padL + (idx / Math.max(1, curveData.points.length - 1)) * innerW;
+    padL +
+    ((curveData.points[idx].stake - 50) / (5000 - 50)) * innerW;
   const yAt = (val: number) =>
     padT + innerH - Math.min(1, Math.max(0, (val - minY) / ySpan)) * innerH;
 
@@ -146,6 +147,11 @@ export function PoolDepthChart({
       </div>
 
       {/* Pure-SVG payout multiplier curve */}
+      {(beatTotal === 0 || missTotal === 0) ? (
+        <p className="mb-2 text-xs leading-relaxed text-[#8A9AB0]">
+          One side currently has no liquidity. Payout estimates reflect the current pool and may change sharply as stake enters.
+        </p>
+      ) : null}
       <div className="w-full overflow-x-auto">
         <svg
           viewBox={`0 0 ${w} ${h}`}
@@ -153,8 +159,12 @@ export function PoolDepthChart({
           aria-label="Estimated Beat and Miss payout multiplier curve by added stake size"
           className="h-auto w-full min-w-[320px]"
         >
+          <title>Estimated payout by added stake size</title>
+          <desc>
+            Curves use the existing pool payout formula at 25 sample stake amounts. Hover a plotted point to inspect its estimate.
+          </desc>
           {/* Horizontal grid ticks */}
-          {[0, 0.5, 1].map((t) => {
+          {[0, 0.25, 0.5, 0.75, 1].map((t) => {
             const val = minY + ySpan * t;
             const y = padT + innerH - t * innerH;
             return (
@@ -199,11 +209,14 @@ export function PoolDepthChart({
             strokeLinecap="round"
           />
 
-          {/* Data dots & X-axis labels */}
+          {/* Data dots and estimate tooltips */}
           {curveData.points.map((p, i) => {
             const cx = xAt(i);
             return (
               <g key={p.stake}>
+                <title>
+                  +{p.stake.toFixed(0)} {settlementSymbol}: Beat {p.beatMult.toFixed(2)}×, Miss {p.missMult.toFixed(2)}×
+                </title>
                 <circle
                   cx={cx}
                   cy={yAt(p.beatMult)}
@@ -216,19 +229,34 @@ export function PoolDepthChart({
                   r="3"
                   fill="#F87171"
                 />
-                <text
-                  x={cx}
-                  y={h - 6}
-                  textAnchor="middle"
-                  fill="#8A9AB0"
-                  fontSize="12"
-                  fontFamily="var(--font-mono), monospace"
-                >
-                  +{p.stake >= 1000 ? `${p.stake / 1000}k` : p.stake}
-                </text>
               </g>
             );
           })}
+          {[50, 1000, 2500, 4000, 5000].map((stake) => {
+            const x = padL + ((stake - 50) / (5000 - 50)) * innerW;
+            return (
+              <text
+                key={stake}
+                x={x}
+                y={h - 24}
+                textAnchor="middle"
+                fill="#8A9AB0"
+                fontSize="11"
+                fontFamily="var(--font-mono), monospace"
+              >
+                +{stake >= 1000 ? `${stake / 1000}k` : stake}
+              </text>
+            );
+          })}
+          <text
+            x={padL + innerW / 2}
+            y={h - 6}
+            textAnchor="middle"
+            fill="#8A9AB0"
+            fontSize="10"
+          >
+            Additional stake ({settlementSymbol})
+          </text>
         </svg>
       </div>
     </div>

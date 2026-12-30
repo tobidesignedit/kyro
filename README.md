@@ -144,3 +144,5 @@ For **Mainnet (`4663`)**, also pass `USDC_ADDRESS`, `USDT_ADDRESS`, and `SWAP_RO
 | `NEXT_PUBLIC_ENABLE_DEMO_SWITCHER` | Set `true` to enable local/preview demo account switching |
 | `DATABASE_URL` | Optional Postgres/Neon URL. Local dev defaults to SQLite (`data/kyro.db`); stateless Vercel previews fall back gracefully to the seeded in-memory store. |
 | `FINNHUB_API_KEY` / `FMP_API_KEY` | Optional live stock earnings calendar API keys (falls back to curated tokenized-stock feed). |
+| `KYRO_AI_API_KEY` | Optional server-only key for EPS-data-only AI thesis generation in pool Research panels. |
+| `KYRO_AI_BASE_URL` / `KYRO_AI_MODEL` | Optional OpenAI-compatible endpoint and model for the Research thesis. |
