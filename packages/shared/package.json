@@ -14,7 +14,7 @@
     "./generated": "./src/generated/index.ts"
   },
   "scripts": {
-    "test": "tsx --test src/math.test.ts",
+    "test": "tsx --test src/math.test.ts src/research.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

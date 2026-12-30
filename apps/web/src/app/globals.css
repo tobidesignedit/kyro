@@ -909,6 +909,10 @@ html[data-theme="light"] {
     color: #0b1220 !important;
   }
 
+  .text-\[var\(--text-primary\)\] {
+    color: var(--text-primary) !important;
+  }
+
   .text-\[\#A5B4C8\],
   .text-\[\#a5b4c8\] {
     color: #475569 !important;

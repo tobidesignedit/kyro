@@ -280,6 +280,9 @@ export default function DocsPage() {
           <li>
             <span className="text-[#F4C46B]">Source status (Preview):</span> This preview displays curated/seeded consensus EPS timestamps for demonstration. Production oracle provider SLA, SEC Form 8-K automated fetcher, and resolver multisig signers are <span className="font-medium text-[#F4C46B]">to be confirmed before mainnet</span>.
           </li>
+          <li>
+            Pool Research history is fetched on demand from Finnhub or FMP when a server-only provider key is configured. Provider-plan public-display rights are not verified; the Research panel includes attribution and does not claim a licence. Optional AI thesis generation is disabled unless a server-only <code className="font-mono">KYRO_AI_API_KEY</code> is configured.
+          </li>
         </ul>
         <div className="flex flex-wrap gap-4 border-t border-[rgba(255,255,255,0.08)] pt-3 text-xs font-medium text-[#A5B4C8]">
           <a

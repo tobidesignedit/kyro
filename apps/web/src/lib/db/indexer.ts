@@ -732,11 +732,11 @@ export async function syncIndexer(): Promise<SyncResultDTO> {
 
         const poolBets = await store.getBetsByPool(poolAddr, 100);
         const distinctBettors = new Set(poolBets.map((b) => b.bettor.toLowerCase())).size;
-        const bettorCount = Math.max(
-          existing?.bettorCount ?? 0,
-          distinctBettors,
-          beatTotal + missTotal > 0 ? 1 : 0
-        );
+        const storedBettorCount =
+          existing?.bettorCount === 1 && distinctBettors === 0
+            ? 0
+            : existing?.bettorCount ?? 0;
+        const bettorCount = Math.max(storedBettorCount, distinctBettors);
 
         await store.upsertPool({
           address: poolAddr,

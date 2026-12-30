@@ -9,6 +9,8 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { RULES_REVIEWED_AT } from "@/lib/pools/format";
+import { DEFAULT_CHAIN_ID } from "@kyro/shared";
+import { resolveDeploymentAddresses } from "@/lib/web3/deployments";
 
 const REPO_URL = "https://github.com/tobidesignedit/kyro";
 
@@ -24,6 +26,11 @@ const SECTIONS = [
 ] as const;
 
 export default function TrustPage() {
+  const chainId = Number(process.env.NEXT_PUBLIC_CHAIN_ID ?? DEFAULT_CHAIN_ID);
+  const poolFactoryAddress =
+    chainId === 46630
+      ? resolveDeploymentAddresses(chainId)?.poolFactory ?? null
+      : null;
   return (
     <div className="mx-auto max-w-4xl space-y-8 py-2">
       <header className="space-y-3">
@@ -67,10 +74,10 @@ export default function TrustPage() {
               Network
             </p>
             <p className="mt-1.5 text-[15px] font-semibold text-[#F3F6F9]">
-              Pre-deployment (Robinhood Chain)
+              Robinhood Chain Testnet
             </p>
             <p className="mt-1 text-xs leading-relaxed text-[#A5B4C8]">
-              Smart contracts are <strong className="text-[#F4C46B]">not yet deployed</strong> on Robinhood Chain Testnet (<code className="font-mono text-[12px] text-[#F3F6F9]">46630</code>) or Mainnet (<code className="font-mono text-[12px] text-[#F3F6F9]">4663</code>). See <code className="font-mono text-[12px] text-[#F3F6F9]">/api/health</code> for live status.
+              Contracts are deployed on Robinhood Chain Testnet (<code className="font-mono text-[12px] text-[#F3F6F9]">46630</code>) only. Robinhood Chain Mainnet (<code className="font-mono text-[12px] text-[#F3F6F9]">4663</code>) is not deployed. A testnet pool is live; see <code className="font-mono text-[12px] text-[#F3F6F9]">/api/health</code> for current status.
             </p>
           </div>
           <div className="rounded-[10px] border border-[rgba(240,178,74,0.34)] bg-[rgba(240,178,74,0.08)] p-4">
@@ -89,10 +96,10 @@ export default function TrustPage() {
               Funds
             </p>
             <p className="mt-1.5 text-[15px] font-semibold text-[#F3F6F9]">
-              No live deposits or trading yet
+              Testnet tokens only · no real money
             </p>
             <p className="mt-1 text-xs leading-relaxed text-[#A5B4C8]">
-              Simulated demo balances are disabled in production. Real-money markets remain locked until contracts are deployed, audited, and legally approved.
+              Any deposits or positions are on the unaudited testnet and use test tokens only. Mainnet and real-money markets are not available.
             </p>
           </div>
         </div>
@@ -153,13 +160,26 @@ export default function TrustPage() {
         <div className="rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#11161D] p-4 text-[14px] text-[#A5B4C8]">
           <p>
             <strong className="text-[#F3F6F9]">Robinhood Chain Testnet (<code className="font-mono text-[13px]">46630</code>):</strong>{" "}
-            <span className="text-[#F4C46B]">Not yet published / to be confirmed.</span>
+            <span className="text-[#5CE08B]">Deployed on Robinhood Chain Testnet only.</span>
           </p>
           <p className="mt-1">
             <strong className="text-[#F3F6F9]">Robinhood Chain Mainnet (<code className="font-mono text-[13px]">4663</code>):</strong>{" "}
             <span className="text-[#F4C46B]">Not deployed.</span>
           </p>
         </div>
+        {poolFactoryAddress ? (
+          <p className="break-all text-xs text-[#A5B4C8]">
+            Configured pool factory:{" "}
+            <a
+              href={`https://explorer.testnet.chain.robinhood.com/address/${poolFactoryAddress}`}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="font-mono underline underline-offset-2"
+            >
+              {poolFactoryAddress}
+            </a>
+          </p>
+        ) : null}
       </section>
 
       {/* Risk */}

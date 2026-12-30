@@ -1,17 +1,20 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import {
   DISPUTE_BOND_USDC,
+  DEFAULT_TRADE_AMOUNT,
   STALE_CANCEL_SECONDS,
   calculateEffectiveFeeBps,
   estimatePayoutPerUnit,
   formatAddress,
   formatCountdown,
+  formatTraderCount,
   formatUsdc,
+  validateTradeAmount,
   type BetDTO,
   type PoolDTO,
 } from "@kyro/shared";
@@ -28,9 +31,11 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { PoolDepthChart } from "@/components/charts/PoolDepthChart";
+import { TickerLogo } from "@/components/brand/TickerLogo";
 import { BeatMissBar } from "@/components/ui/BeatMissBar";
 import { Dialog } from "@/components/ui/Dialog";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { ResearchPanel } from "@/components/pools/ResearchPanel";
 import {
   KyroPoolBadge,
   OutcomeBadge,
@@ -97,7 +102,8 @@ export default function PoolDetailPage() {
 
   const [side, setSide] = useState<"beat" | "miss">("beat");
   const [asset, setAsset] = useState<FundingAsset>("USDC");
-  const [amountRaw, setAmountRaw] = useState("100");
+  const [amountRaw, setAmountRaw] = useState(DEFAULT_TRADE_AMOUNT);
+  const [researchOpen, setResearchOpen] = useState(false);
   const [placing, setPlacing] = useState(false);
 
   const [disputeOpen, setDisputeOpen] = useState(false);
@@ -123,8 +129,13 @@ export default function PoolDetailPage() {
   const recentBets = detailQuery.data?.recentBets ?? [];
 
   const isTokenPool = pool?.poolType === "token";
+  useEffect(() => {
+    if (!pool) return;
+    setAmountRaw(DEFAULT_TRADE_AMOUNT);
+    setAsset(pool.poolType === "token" ? "KYRO" : "USDC");
+  }, [pool?.address, pool?.poolType]);
   const effectiveAsset: FundingAsset = isTokenPool ? "KYRO" : asset;
-  const amountNum = Number.parseFloat(amountRaw);
+  const amountNum = Number(amountRaw);
   const validNum = Number.isFinite(amountNum) && amountNum > 0 ? amountNum : 0;
   const unitStake = isTokenPool
     ? validNum
@@ -156,6 +167,19 @@ export default function PoolDetailPage() {
     usdt: 0,
     kyro: 0,
   };
+  const assetBalance =
+    effectiveAsset === "USDC"
+      ? balances.usdc
+      : effectiveAsset === "USDT"
+        ? balances.usdt
+        : effectiveAsset === "ETH"
+          ? balances.eth
+          : balances.kyro;
+  const amountIssue = validateTradeAmount(
+    amountRaw,
+    assetBalance,
+    isConnected && Boolean(userDashboard?.balances)
+  );
 
   if (detailQuery.isLoading) {
     return (
@@ -207,7 +231,7 @@ export default function PoolDetailPage() {
       );
       return;
     }
-    if (validNum <= 0 || !canBet) return;
+    if (amountIssue !== null || !canBet) return;
     setPlacing(true);
     try {
       const walletClient = await getWalletClient();
@@ -449,6 +473,9 @@ export default function PoolDetailPage() {
               <div>
                 <div className="flex flex-wrap items-center gap-2.5">
                   <h1 className="text-2xl font-bold tracking-[-0.02em] text-[#F3F6F9] sm:text-3xl">
+                    <span className="mr-2 inline-flex h-6 w-8 shrink-0 items-center justify-center align-middle">
+                      <TickerLogo symbol={pool.ticker} />
+                    </span>
                     {getPoolDisplayTitle(pool)}
                   </h1>
                   <span className="text-sm font-medium text-[#8A9AB0]">
@@ -461,6 +488,16 @@ export default function PoolDetailPage() {
                     </StatusPill>
                   ) : null}
                   <PoolStatePill state={pool.state} disputed={pool.disputed} />
+                  <button
+                    type="button"
+                    aria-haspopup="dialog"
+                    aria-expanded={researchOpen}
+                    onClick={() => setResearchOpen(true)}
+                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)] focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]"
+                  >
+                    <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                    Research
+                  </button>
                 </div>
                 <p className="mt-1 text-[15px] text-[#A5B4C8]">
                   {pool.company} · {pool.sector}
@@ -470,6 +507,12 @@ export default function PoolDetailPage() {
                 <OutcomeBadge outcome={pool.finalOutcome} label={`Final: ${pool.finalOutcome}`} />
               ) : null}
             </div>
+            <p className="mt-2 text-xs text-[#8A9AB0]">
+              {formatTraderCount(pool.bettorCount)}
+              {pool.bettorCount === 0 && pool.totalPool > 0
+                ? " · Pool totals include seed/creator liquidity; no bet events recorded"
+                : ""}
+            </p>
 
             <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
               <div className="rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#151B22] p-3">
@@ -510,17 +553,17 @@ export default function PoolDetailPage() {
               <p>
                 <span className="font-semibold text-[#F3F6F9]">Fixed rule:</span>{" "}
                 Reported EPS above consensus = Beat. Equal or below = Miss.{" "}
-                <Link href="/docs#eps-sources" className="underline decoration-white/25 underline-offset-2 hover:text-[#F3F6F9]">
+                <Link href="/docs#eps-sources" className="break-all underline decoration-white/25 underline-offset-2 hover:text-[#F3F6F9]">
                   Rules ({RULES_REVIEWED_AT})
                 </Link>
               </p>
-              <p>
+              <p className="min-w-0 break-words [overflow-wrap:anywhere]">
                 <span className="font-semibold text-[#F3F6F9]">Data source:</span>{" "}
                 <Link href="/docs#eps-sources" className="underline decoration-white/25 underline-offset-2 hover:text-[#F3F6F9]">
                   {pool.dataSource}
                 </Link>{" "}
                 · Pool address{" "}
-                <span className="font-mono text-xs text-[#F3F6F9]">
+                <span className="break-all font-mono text-xs text-[#F3F6F9]">
                   {formatAddress(pool.address, 6)}
                 </span>
               </p>
@@ -546,7 +589,9 @@ export default function PoolDetailPage() {
             </h2>
             {recentBets.length === 0 ? (
               <div className="kyro-card p-6 text-sm text-[#A5B4C8]">
-                No bets recorded yet. Be the first to seed a Beat or Miss position.
+                {pool.totalPool > 0
+                  ? "No bet events have been recorded yet. The displayed pool liquidity is seed/creator liquidity, not a bet."
+                  : "No bets recorded yet. Be the first to place a Beat or Miss position."}
               </div>
             ) : (
               <div
@@ -656,13 +701,14 @@ export default function PoolDetailPage() {
                       type="button"
                       onClick={() => {
                         setAsset(a);
-                        setAmountRaw(a === "ETH" ? "0.05" : "100");
+                        setAmountRaw(DEFAULT_TRADE_AMOUNT);
                       }}
+                      aria-pressed={asset === a}
                       className={clsx(
                         "min-h-[44px] rounded-[8px] border text-xs font-semibold",
                         asset === a
-                          ? "border-[rgba(255,255,255,0.32)] bg-[rgba(255,255,255,0.10)] text-[#F3F6F9]"
-                          : "border-[rgba(255,255,255,0.08)] bg-[#151B22] text-[#A5B4C8]"
+                          ? "border-[var(--border-strong)] bg-[var(--bg-hover)] text-[var(--text-primary)]"
+                          : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]"
                       )}
                     >
                       {a}
@@ -700,10 +746,22 @@ export default function PoolDetailPage() {
                   min="0"
                   step="any"
                   value={amountRaw}
+                  placeholder="Enter amount"
                   onChange={(e) => setAmountRaw(e.target.value)}
                   className="min-h-[44px] w-full rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#151B22] px-3.5 font-mono text-base tabular-nums text-[#F3F6F9] focus:border-[#E2E8F0]"
                 />
               </div>
+              {amountIssue === "empty" ? (
+                <p className="text-xs text-[#8A9AB0]">Enter an amount to continue.</p>
+              ) : amountIssue === "zero" ? (
+                <p className="text-xs text-[#F87171]">Amount must be greater than zero.</p>
+              ) : amountIssue === "invalid" ? (
+                <p className="text-xs text-[#F87171]">Enter a valid amount.</p>
+              ) : amountIssue === "over-balance" ? (
+                <p className="text-xs text-[#F87171]">
+                  Insufficient {effectiveAsset} balance. Reduce the amount or use the faucet.
+                </p>
+              ) : null}
 
               <div className="space-y-2 rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#151B22] p-3 text-xs">
                 <p className="text-[13px] leading-relaxed text-[#A5B4C8]">
@@ -754,7 +812,7 @@ export default function PoolDetailPage() {
 
               <button
                 type="submit"
-                disabled={placing || (isConnected && (!canBet || validNum <= 0))}
+                disabled={placing || amountIssue !== null || (isConnected && !canBet)}
                 className={clsx(
                   "w-full",
                   !isConnected
@@ -866,6 +924,11 @@ export default function PoolDetailPage() {
           </div>
         </form>
       </Dialog>
+      <ResearchPanel
+        pool={pool}
+        open={researchOpen}
+        onClose={() => setResearchOpen(false)}
+      />
     </div>
   );
 }
