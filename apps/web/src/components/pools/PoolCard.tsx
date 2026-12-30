@@ -2,9 +2,15 @@
 
 import React from "react";
 import Link from "next/link";
-import { formatCountdown, formatUsdc, type PoolDTO } from "@kyro/shared";
+import {
+  formatCountdown,
+  formatTraderCount,
+  formatUsdc,
+  type PoolDTO,
+} from "@kyro/shared";
 import { clsx } from "clsx";
 import { Clock, TrendingDown, TrendingUp } from "lucide-react";
+import { TickerLogo } from "@/components/brand/TickerLogo";
 import { BeatMissBar } from "@/components/ui/BeatMissBar";
 import {
   KyroPoolBadge,
@@ -64,8 +70,11 @@ export function PoolCard({ pool, onSelectBet, eyebrow }: PoolCardProps) {
           <div className="min-w-0">
             <Link
               href={`/pools/${pool.address}`}
-              className="block rounded-[6px] text-lg font-bold leading-snug tracking-[-0.02em] text-[#F3F6F9] hover:text-white"
+              className="inline-flex items-center gap-2 rounded-[6px] text-lg font-bold leading-snug tracking-[-0.02em] text-[#F3F6F9] hover:text-white"
             >
+              <span className="inline-flex h-6 w-8 shrink-0 items-center justify-center">
+                <TickerLogo symbol={pool.ticker} />
+              </span>
               {displayTitle}
             </Link>
             <p className="mt-0.5 truncate text-sm text-[#A5B4C8]">
@@ -147,19 +156,21 @@ export function PoolCard({ pool, onSelectBet, eyebrow }: PoolCardProps) {
               ) : null}
               {" · "}
               <span className="font-mono font-semibold text-[#F3F6F9]">
-                {pool.bettorCount}
-              </span>{" "}
-              traders
+                {formatTraderCount(pool.bettorCount)}
+              </span>
+              {pool.bettorCount === 0 && pool.totalPool > 0 ? (
+                <span> · Seed/creator liquidity</span>
+              ) : null}
             </span>
           </div>
         </div>
 
         {/* Source & timestamp proof link */}
-        <p className="mt-2.5 text-xs leading-snug text-[#8A9AB0]">
+        <p className="mt-2.5 break-words text-xs leading-snug text-[#8A9AB0] [overflow-wrap:anywhere]">
           EPS source:{" "}
           <Link
             href="/docs#eps-sources"
-            className="font-medium text-[#A5B4C8] underline decoration-white/25 underline-offset-2 hover:text-[#F3F6F9]"
+            className="break-all font-medium text-[#A5B4C8] underline decoration-white/25 underline-offset-2 hover:text-[#F3F6F9]"
           >
             {pool.dataSource}
           </Link>

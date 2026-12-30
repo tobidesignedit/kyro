@@ -43,4 +43,4 @@ export function formatUtcDate(unixSec: number | null | undefined): string {
   return new Date(unixSec * 1000).toISOString().slice(0, 10);
 }
 
-export const RULES_REVIEWED_AT = "2026-12-28 UTC";
+export const RULES_REVIEWED_AT = "2026-12-30 UTC";

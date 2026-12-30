@@ -147,7 +147,7 @@ export function AppShell({ children, openAuthModalRef }: AppShellProps) {
 
   const utilityLinks = [
     { href: "/docs", label: "Protocol Docs & Rules", icon: BookOpen },
-    { href: "/trust", label: "Trust, Status & Audits", icon: ShieldCheck },
+    { href: "/trust", label: "Trust Status & Audits", icon: ShieldCheck },
   ];
 
   const isActiveRoute = (item: NavItem) => {
@@ -261,7 +261,7 @@ export function AppShell({ children, openAuthModalRef }: AppShellProps) {
                               "flex min-h-[44px] items-center gap-3 rounded-[10px] px-3 py-2 transition-colors",
                               active
                                 ? "bg-[#1B222C] text-[#F3F6F9]"
-                                : "text-[#E2E8F0] hover:bg-[#151B22]"
+                                : "text-[var(--text-primary)] hover:bg-[#151B22]"
                             )}
                           >
                             <Icon className="h-4 w-4 shrink-0 text-[#A5B4C8]" aria-hidden="true" />
@@ -492,7 +492,7 @@ export function AppShell({ children, openAuthModalRef }: AppShellProps) {
                   "flex min-h-[48px] items-center gap-3 rounded-[10px] px-3 py-2",
                   pathname === "/tiers"
                     ? "bg-[#1B222C] text-[#F3F6F9]"
-                    : "text-[#E2E8F0] hover:bg-[#151B22]"
+                    : "text-[var(--text-primary)] hover:bg-[#151B22]"
                 )}
               >
                 <Award className="h-4 w-4 text-[#A5B4C8]" aria-hidden="true" />
@@ -518,7 +518,7 @@ export function AppShell({ children, openAuthModalRef }: AppShellProps) {
                       "flex min-h-[48px] items-center gap-3 rounded-[10px] px-3 py-2",
                       active
                         ? "bg-[#1B222C] text-[#F3F6F9]"
-                        : "text-[#E2E8F0] hover:bg-[#151B22]"
+                        : "text-[var(--text-primary)] hover:bg-[#151B22]"
                     )}
                   >
                     <Icon className="h-4 w-4 text-[#A5B4C8]" aria-hidden="true" />

@@ -6,8 +6,10 @@ import {
   MIN_BET_USDC,
   MIN_TOKEN_POOL_BET_KYRO,
   calculateEffectiveFeeBps,
+  DEFAULT_TRADE_AMOUNT,
   estimatePayoutPerUnit,
   formatUsdc,
+  validateTradeAmount,
   type PoolDTO,
 } from "@kyro/shared";
 import { clsx } from "clsx";
@@ -57,7 +59,7 @@ export function BetSlipDialog({
   const [asset, setAsset] = useState<FundingAsset>(
     pool?.poolType === "token" ? "KYRO" : "USDC"
   );
-  const [amountRaw, setAmountRaw] = useState("100");
+  const [amountRaw, setAmountRaw] = useState(DEFAULT_TRADE_AMOUNT);
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
@@ -68,11 +70,10 @@ export function BetSlipDialog({
     if (!pool) return;
     if (pool.poolType === "token") {
       setAsset("KYRO");
-      setAmountRaw("500");
     } else {
       setAsset("USDC");
-      setAmountRaw("100");
     }
+    setAmountRaw(DEFAULT_TRADE_AMOUNT);
   }, [pool?.address, pool?.poolType]);
 
   const balances = userDashboard?.balances ?? {
@@ -82,7 +83,7 @@ export function BetSlipDialog({
     kyro: 0,
   };
 
-  const amountNum = Number.parseFloat(amountRaw);
+  const amountNum = Number(amountRaw);
   const validNum = Number.isFinite(amountNum) && amountNum > 0 ? amountNum : 0;
 
   const effectiveUnitAmount = useMemo(() => {
@@ -131,6 +132,12 @@ export function BetSlipDialog({
         : asset === "ETH"
           ? balances.eth
           : balances.kyro;
+  const balanceKnown = isConnected && Boolean(userDashboard?.balances);
+  const amountIssue = validateTradeAmount(
+    amountRaw,
+    assetBalance,
+    balanceKnown
+  );
 
   const quickChips = isTokenPool
     ? [
@@ -160,7 +167,7 @@ export function BetSlipDialog({
 
   const exceedsMaxBet = !isTokenPool && effectiveUnitAmount > maxBetUsdc;
   const belowMinBet = effectiveUnitAmount > 0 && effectiveUnitAmount < minBet;
-  const insufficientBalance = isConnected && validNum > assetBalance;
+  const insufficientBalance = balanceKnown && validNum > assetBalance;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -270,15 +277,14 @@ export function BetSlipDialog({
                 type="button"
                 onClick={() => {
                   setAsset(item);
-                  if (item === "ETH") setAmountRaw("0.05");
-                  else if (item === "KYRO") setAmountRaw("500");
-                  else setAmountRaw("100");
+                  setAmountRaw(DEFAULT_TRADE_AMOUNT);
                 }}
+                aria-pressed={asset === item}
                 className={clsx(
                   "min-h-[44px] rounded-[10px] border text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-[#E2E8F0]",
                   asset === item
-                    ? "border-[rgba(255,255,255,0.32)] bg-[rgba(255,255,255,0.10)] text-[#F3F6F9]"
-                    : "border-[rgba(255,255,255,0.08)] bg-[#151B22] text-[#A5B4C8] hover:text-[#F3F6F9]"
+                    ? "border-[var(--border-strong)] bg-[var(--bg-hover)] text-[var(--text-primary)]"
+                    : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 )}
               >
                 {item}
@@ -312,8 +318,8 @@ export function BetSlipDialog({
             type="number"
             min="0"
             step="any"
-            required
             value={amountRaw}
+            placeholder="Enter amount"
             onChange={(e) => setAmountRaw(e.target.value)}
             className="min-h-[44px] w-full rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#151B22] px-3.5 font-mono text-base font-medium tabular-nums text-[#F3F6F9] focus:border-[#E2E8F0]"
           />
@@ -343,6 +349,13 @@ export function BetSlipDialog({
             <p className="mt-2 text-xs text-[#F87171]">
               Insufficient {asset} balance. Use Wallet faucet to top up.
             </p>
+          ) : null}
+          {amountIssue === "empty" ? (
+            <p className="mt-2 text-xs text-[#8A9AB0]">Enter an amount to continue.</p>
+          ) : amountIssue === "zero" ? (
+            <p className="mt-2 text-xs text-[#F87171]">Amount must be greater than zero.</p>
+          ) : amountIssue === "invalid" ? (
+            <p className="mt-2 text-xs text-[#F87171]">Enter a valid amount.</p>
           ) : null}
         </div>
 
@@ -410,8 +423,8 @@ export function BetSlipDialog({
           type="submit"
           disabled={
             submitting ||
-            (isConnected &&
-              (validNum <= 0 || belowMinBet || exceedsMaxBet || insufficientBalance))
+            amountIssue !== null ||
+            (isConnected && (belowMinBet || exceedsMaxBet || insufficientBalance))
           }
           className={clsx(
             "w-full",

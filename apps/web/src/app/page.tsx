@@ -124,7 +124,9 @@ export default function HomePage() {
               className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-[0.12em]"
               style={{ color: "var(--text-caption)" }}
             >
-              <TickerLogo symbol={symbol} />
+              <span className="inline-flex h-6 w-8 shrink-0 items-center justify-center">
+                <TickerLogo symbol={symbol} />
+              </span>
               <span>{symbol}</span>
             </span>
           ))}
