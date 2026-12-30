@@ -336,7 +336,7 @@ export default function CreateMarketPage() {
                       ? "Earnings calendar feed is temporarily rate-limited. Retry shortly or switch to Custom Ticker."
                       : calendarStatus === "error"
                         ? "Earnings calendar feed returned an error. Switch to Custom Ticker to configure manually."
-                        : "Live earnings calendar is unconfigured (FINNHUB_API_KEY / FMP_API_KEY not set). Switch to Custom Ticker to configure manually."}
+                        : "The live earnings calendar isn’t available right now. Switch to Custom Ticker to set up your market."}
                   </p>
                 ) : (
                   <div className="grid gap-2.5 sm:grid-cols-2">
