@@ -3,15 +3,12 @@ import Link from "next/link";
 import {
   BookOpen,
   Clock,
-  ExternalLink,
   Scale,
   ShieldAlert,
   Sparkles,
   TrendingUp,
 } from "lucide-react";
 import { RULES_REVIEWED_AT } from "@/lib/pools/format";
-
-const REPO_BASE = "https://github.com/tobidesignedit/kyro/blob/main";
 
 export default function DocsPage() {
   return (
@@ -31,7 +28,7 @@ export default function DocsPage() {
           Kyro Mechanics, Fees &amp; Settlement Rules
         </h1>
         <p className="max-w-3xl text-[15px] leading-relaxed text-[#A5B4C8]">
-          Every claim on the Kyro interface maps directly to the smart contract source in the public repository. No legal entity, audit firm, or mainnet address is invented — pending items are marked explicitly.
+          These docs explain Kyro&apos;s mechanics and preview limitations. Pending legal, audit, and mainnet deployment details are marked explicitly.
         </p>
       </header>
 
@@ -97,26 +94,6 @@ export default function DocsPage() {
             If the protocol is paused by emergency <code className="font-mono text-[13px] text-[#F3F6F9]">PAUSER_ROLE</code>, only new bets stop — winner claims, refunds, and token unlocks remain permanently unblocked.
           </li>
         </ul>
-        <div className="flex flex-wrap gap-4 border-t border-[rgba(255,255,255,0.08)] pt-3 text-xs font-medium text-[#A5B4C8]">
-          <a
-            href={`${REPO_BASE}/packages/contracts/src/EarningsPool.sol`}
-            target="_blank"
-            rel="noreferrer noopener"
-            className="inline-flex items-center gap-1 underline decoration-white/25 underline-offset-2 hover:text-[#F3F6F9]"
-          >
-            EarningsPool.sol
-            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
-          <a
-            href={`${REPO_BASE}/packages/contracts/test/KyroInvariants.t.sol`}
-            target="_blank"
-            rel="noreferrer noopener"
-            className="inline-flex items-center gap-1 underline decoration-white/25 underline-offset-2 hover:text-[#F3F6F9]"
-          >
-            KyroInvariants.t.sol (solvency tests)
-            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
-        </div>
       </section>
 
       {/* Section 2: Fees & Discounts */}
@@ -182,26 +159,6 @@ export default function DocsPage() {
         <p className="text-[13px] text-[#8A9AB0]">
           Community-created markets share <span className="font-mono font-semibold text-[#F3F6F9]">20%</span> of the collected protocol fee with the market creator after clean settlement.
         </p>
-        <div className="flex flex-wrap gap-4 border-t border-[rgba(255,255,255,0.08)] pt-3 text-xs font-medium text-[#A5B4C8]">
-          <a
-            href={`${REPO_BASE}/packages/contracts/src/PoolFactory.sol`}
-            target="_blank"
-            rel="noreferrer noopener"
-            className="inline-flex items-center gap-1 underline decoration-white/25 underline-offset-2 hover:text-[#F3F6F9]"
-          >
-            PoolFactory.sol (MAX_FEE_BPS = 300)
-            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
-          <a
-            href={`${REPO_BASE}/packages/contracts/src/TierRegistry.sol`}
-            target="_blank"
-            rel="noreferrer noopener"
-            className="inline-flex items-center gap-1 underline decoration-white/25 underline-offset-2 hover:text-[#F3F6F9]"
-          >
-            TierRegistry.sol
-            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
-        </div>
       </section>
 
       {/* Section 3: Bonuses */}
@@ -232,26 +189,6 @@ export default function DocsPage() {
             <span className="text-[#F4C46B]">Important caveat:</span> Bonus conversion rate (<code className="font-mono text-[13px] text-[#F3F6F9]">kyroPerUsdc</code>) and Treasury reserve sufficiency are admin-configurable and not guaranteed to match live market spot prices.
           </li>
         </ul>
-        <div className="flex flex-wrap gap-4 border-t border-[rgba(255,255,255,0.08)] pt-3 text-xs font-medium text-[#A5B4C8]">
-          <a
-            href={`${REPO_BASE}/packages/contracts/src/RewardsManager.sol`}
-            target="_blank"
-            rel="noreferrer noopener"
-            className="inline-flex items-center gap-1 underline decoration-white/25 underline-offset-2 hover:text-[#F3F6F9]"
-          >
-            RewardsManager.sol
-            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
-          <a
-            href={`${REPO_BASE}/packages/contracts/src/ConvictionLock.sol`}
-            target="_blank"
-            rel="noreferrer noopener"
-            className="inline-flex items-center gap-1 underline decoration-white/25 underline-offset-2 hover:text-[#F3F6F9]"
-          >
-            ConvictionLock.sol
-            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
-        </div>
       </section>
 
       {/* Section 4: EPS Sources & Dispute Window */}
@@ -284,16 +221,7 @@ export default function DocsPage() {
             Pool Research history is fetched on demand from Finnhub or FMP when a server-only provider key is configured. Provider-plan public-display rights are not verified; the Research panel includes attribution and does not claim a licence. Optional AI thesis generation is disabled unless a server-only <code className="font-mono">KYRO_AI_API_KEY</code> is configured.
           </li>
         </ul>
-        <div className="flex flex-wrap gap-4 border-t border-[rgba(255,255,255,0.08)] pt-3 text-xs font-medium text-[#A5B4C8]">
-          <a
-            href={`${REPO_BASE}/packages/contracts/src/ResolutionModule.sol`}
-            target="_blank"
-            rel="noreferrer noopener"
-            className="inline-flex items-center gap-1 underline decoration-white/25 underline-offset-2 hover:text-[#F3F6F9]"
-          >
-            ResolutionModule.sol
-            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
+        <div className="border-t border-[rgba(255,255,255,0.08)] pt-3">
           <Link
             href="/trust#audits"
             className="underline decoration-white/25 underline-offset-2 hover:text-[#F3F6F9]"

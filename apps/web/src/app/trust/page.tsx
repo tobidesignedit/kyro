@@ -11,8 +11,7 @@ import {
 import { RULES_REVIEWED_AT } from "@/lib/pools/format";
 import { DEFAULT_CHAIN_ID } from "@kyro/shared";
 import { resolveDeploymentAddresses } from "@/lib/web3/deployments";
-
-const REPO_URL = "https://github.com/tobidesignedit/kyro";
+import { SocialLinks } from "@/components/layout/SocialLinks";
 
 const SECTIONS = [
   { id: "status", label: "Preview status" },
@@ -116,12 +115,12 @@ export default function TrustPage() {
           No independent third-party smart contract audit has been completed or published yet.
         </p>
         <p className="text-[14px] leading-relaxed text-[#A5B4C8]">
-          Verified automated checks currently in the repository:
+          Automated validation includes:
         </p>
         <ul className="list-disc space-y-1.5 pl-5 text-[14px] text-[#A5B4C8]">
-          <li>Foundry unit/lifecycle tests (<code className="font-mono text-[13px] text-[#F3F6F9]">KyroProtocol.t.sol</code>): 15 tests passing as of {RULES_REVIEWED_AT}.</li>
-          <li>Foundry stateful invariants (<code className="font-mono text-[13px] text-[#F3F6F9]">KyroInvariants.t.sol</code>): 3 invariants (solvency, 3% fee cap, soulbound badges).</li>
-          <li>Shared math unit tests (<code className="font-mono text-[13px] text-[#F3F6F9]">packages/shared/src/math.test.ts</code>): 17 tests passing.</li>
+          <li>Foundry unit and lifecycle tests: 15 tests passing as of {RULES_REVIEWED_AT}.</li>
+          <li>Stateful invariants covering solvency, the 3% fee cap, and soulbound badges.</li>
+          <li>Shared math unit tests: 17 tests passing.</li>
         </ul>
       </section>
 
@@ -132,7 +131,7 @@ export default function TrustPage() {
           <h2 className="text-xl font-bold text-[#F3F6F9]">Contracts</h2>
         </div>
         <p className="text-[15px] leading-relaxed text-[#A5B4C8]">
-          Source code for all 12 core contracts (
+          Kyro&apos;s protocol uses core contracts such as{" "}
           <code className="font-mono text-[13px] text-[#F3F6F9]">KyroToken</code>,{" "}
           <code className="font-mono text-[13px] text-[#F3F6F9]">KyroTimelock</code>,{" "}
           <code className="font-mono text-[13px] text-[#F3F6F9]">KyroGovernor</code>,{" "}
@@ -146,17 +145,8 @@ export default function TrustPage() {
           <code className="font-mono text-[13px] text-[#F3F6F9]">TokenPool</code>,{" "}
           <code className="font-mono text-[13px] text-[#F3F6F9]">ResolutionModule</code>,{" "}
           <code className="font-mono text-[13px] text-[#F3F6F9]">EntryRouter</code>
-          ) is public on GitHub:
+          .
         </p>
-        <a
-          href={`${REPO_URL}/tree/main/packages/contracts/src`}
-          target="_blank"
-          rel="noreferrer noopener"
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-[10px] border border-[rgba(255,255,255,0.14)] bg-[#151B22] px-4 text-sm font-semibold text-[#F3F6F9] hover:bg-[#1B222C]"
-        >
-          <span>View Solidity source on GitHub</span>
-          <ExternalLink className="h-4 w-4" aria-hidden="true" />
-        </a>
         <div className="rounded-[10px] border border-[rgba(255,255,255,0.08)] bg-[#11161D] p-4 text-[14px] text-[#A5B4C8]">
           <p>
             <strong className="text-[#F3F6F9]">Robinhood Chain Testnet (<code className="font-mono text-[13px]">46630</code>):</strong>{" "}
@@ -226,17 +216,9 @@ export default function TrustPage() {
           </div>
           <p className="text-[14px] leading-relaxed text-[#A5B4C8]">
             <span className="font-semibold text-[#F4C46B]">Support &amp; security email: placeholder / to be confirmed.</span>{" "}
-            For code review or public issues during preview, use the GitHub repository:
+            For feedback or preview questions, reach us through our official social channels:
           </p>
-          <a
-            href={`${REPO_URL}/issues`}
-            target="_blank"
-            rel="noreferrer noopener"
-            className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-[#F3F6F9] underline decoration-white/30 underline-offset-2 hover:text-white"
-          >
-            <span>github.com/tobidesignedit/kyro/issues</span>
-            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
+          <SocialLinks />
         </section>
       </div>
 
