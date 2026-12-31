@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { AlertCircle, ExternalLink, ShieldAlert } from "lucide-react";
 import { KyroLogo } from "@/components/brand/KyroLogo";
+import { SocialLinks } from "@/components/layout/SocialLinks";
 import { RULES_REVIEWED_AT } from "@/lib/pools/format";
 import { useKyroTheme, type ThemePreference } from "@/lib/theme";
 
@@ -145,42 +146,45 @@ export function TrustFooter({
             </span>
           </p>
 
-          <div
-            role="group"
-            aria-label="Appearance"
-            className="inline-flex items-center gap-1 rounded-[10px] border p-1"
-            style={{
-              borderColor: "var(--border-subtle)",
-              backgroundColor: "var(--bg-elevated)",
-            }}
-          >
-            {(["auto", "light", "dark"] as const satisfies readonly ThemePreference[]).map(
-              (option) => {
-                const active = preference === option;
-                const label =
-                  option === "auto"
-                    ? "Auto"
-                    : option === "light"
-                      ? "Light"
-                      : "Dark";
-                return (
-                  <button
-                    key={option}
-                    type="button"
-                    aria-pressed={active}
-                    aria-label={`Theme: ${label}`}
-                    onClick={() => setPreference(option)}
-                    className="min-h-[36px] rounded-[7px] px-2.5 text-xs font-semibold transition-colors"
-                    style={{
-                      backgroundColor: active ? "var(--bg-card)" : "transparent",
-                      color: active ? "var(--text-primary)" : "var(--text-secondary)",
-                    }}
-                  >
-                    {label}
-                  </button>
-                );
-              }
-            )}
+          <div className="flex flex-wrap items-center gap-3">
+            <SocialLinks />
+            <div
+              role="group"
+              aria-label="Appearance"
+              className="inline-flex items-center gap-1 rounded-[10px] border p-1"
+              style={{
+                borderColor: "var(--border-subtle)",
+                backgroundColor: "var(--bg-elevated)",
+              }}
+            >
+              {(["auto", "light", "dark"] as const satisfies readonly ThemePreference[]).map(
+                (option) => {
+                  const active = preference === option;
+                  const label =
+                    option === "auto"
+                      ? "Auto"
+                      : option === "light"
+                        ? "Light"
+                        : "Dark";
+                  return (
+                    <button
+                      key={option}
+                      type="button"
+                      aria-pressed={active}
+                      aria-label={`Theme: ${label}`}
+                      onClick={() => setPreference(option)}
+                      className="min-h-[36px] rounded-[7px] px-2.5 text-xs font-semibold transition-colors"
+                      style={{
+                        backgroundColor: active ? "var(--bg-card)" : "transparent",
+                        color: active ? "var(--text-primary)" : "var(--text-secondary)",
+                      }}
+                    >
+                      {label}
+                    </button>
+                  );
+                }
+              )}
+            </div>
           </div>
         </div>
       </div>
