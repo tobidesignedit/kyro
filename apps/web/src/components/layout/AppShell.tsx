@@ -166,8 +166,8 @@ export function AppShell({ children, openAuthModalRef }: AppShellProps) {
   const effectiveTier = (tierProfile?.effectiveTier ?? 1) as TierLevel;
 
   return (
-    <div className="flex min-h-dvh flex-col bg-[#080A0D] text-[#F3F6F9]">
-      <header className="sticky top-0 z-40 border-b border-[rgba(255,255,255,0.08)] bg-[#080A0D]/95 backdrop-blur-md">
+    <div className="kyro-shell flex min-h-dvh flex-col bg-[#080A0D] text-[#F3F6F9]">
+      <header className="kyro-header sticky top-0 z-40 border-b border-[rgba(255,255,255,0.08)] bg-[#080A0D]/95 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-3 px-4 md:px-6 lg:px-8">
           <div className="flex min-w-0 shrink-0 items-center gap-6 lg:gap-8">
             <Link
@@ -192,7 +192,7 @@ export function AppShell({ children, openAuthModalRef }: AppShellProps) {
                     href={item.href}
                     aria-current={active ? "page" : undefined}
                     className={clsx(
-                      "relative inline-flex min-h-[44px] items-center whitespace-nowrap rounded-[8px] px-3 text-sm font-semibold transition-colors",
+                      "kyro-navlink relative inline-flex min-h-[44px] items-center whitespace-nowrap rounded-[8px] px-3 text-sm font-semibold transition-colors",
                       active
                         ? "text-[#F3F6F9]"
                         : "text-[#A5B4C8] hover:bg-[#151B22] hover:text-[#F3F6F9]"
@@ -217,7 +217,7 @@ export function AppShell({ children, openAuthModalRef }: AppShellProps) {
                   aria-controls="kyro-more-menu"
                   onClick={() => setMoreOpen((prev) => !prev)}
                   className={clsx(
-                    "relative inline-flex min-h-[44px] items-center gap-1 whitespace-nowrap rounded-[8px] px-3 text-sm font-semibold transition-colors",
+                    "kyro-navlink relative inline-flex min-h-[44px] items-center gap-1 whitespace-nowrap rounded-[8px] px-3 text-sm font-semibold transition-colors",
                     isMoreActive || moreOpen
                       ? "bg-[#151B22] text-[#F3F6F9]"
                       : "text-[#A5B4C8] hover:bg-[#151B22] hover:text-[#F3F6F9]"

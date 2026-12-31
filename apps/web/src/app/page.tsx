@@ -29,7 +29,7 @@ const STEPS = [
 ];
 
 export default function HomePage() {
-  const { isConnected, openAuthModal } = useKyroAuth();
+  const { isConnected, accountUser, openAuthModal } = useKyroAuth();
   const [selectedPool, setSelectedPool] = useState<{
     pool: PoolDTO;
     side: "beat" | "miss";
@@ -90,7 +90,7 @@ export default function HomePage() {
               className="kyro-btn-primary w-full px-6 sm:w-auto"
             >
               <Wallet className="h-4 w-4" aria-hidden="true" />
-              <span>Sign in &amp; trade</span>
+              <span>{accountUser ? "Connect wallet & trade" : "Sign in & trade"}</span>
             </button>
             <Link
               href="/pools"
